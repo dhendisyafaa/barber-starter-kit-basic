@@ -1,0 +1,90 @@
+[
+  {
+    "id": "table.SiteSetting",
+    "label": "Create table \"SiteSetting\"",
+    "summary": "Creates table \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SiteSetting\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteSetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SiteSetting\"",
+        "sql": "CREATE TABLE \"public\".\"SiteSetting\" (\n  \"facebookUrl\" text,\n  \"id\" text DEFAULT 'default' NOT NULL,\n  \"instagramUrl\" text,\n  \"logoPath\" text,\n  \"tiktokUrl\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"whatsappPhone\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SiteSetting\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SiteSetting\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SiteSetting\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.SiteSetting",
+    "label": "Enable row-level security on \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"SiteSetting\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"SiteSetting\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"SiteSetting\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-asphalt-black: #09090b;
+  --color-garage-gray: #1a1a1d;
+  --color-chrome-gray: #27272a;
+  --color-checkerboard-white: #fafafa;
+  --color-royal-blue: #0033a0;
+  --color-royal-blue-hover: #00277f;
+  --color-crimson-red: #ff2a2a;
+  --color-muted-gray: #a1a1aa;
+  --color-disabled-gray: #52525b;
+
+  --font-oswald: "Oswald", sans-serif;
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Oswald", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-inset: var(--inset);
+  --color-hover: var(--hover);
+  --color-subtle: var(--subtle);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+:root {
+  color-scheme: light;
+  --background: #eef2f7;
+  --foreground: #132038;
+  --card: #ffffff;
+  --card-foreground: #132038;
+  --popover: #ffffff;
+  --popover-foreground: #132038;
+  --primary: #d72f3f;
+  --primary-foreground: #fafafa;
+  --primary-hover: #b92534;
+  --secondary: #dfe6f0;
+  --secondary-foreground: #132038;
+  --muted: #e4eaf2;
+  --muted-foreground: #53627a;
+  --accent: #d7e0ec;
+  --accent-foreground: #132038;
+  --destructive: #d72f3f;
+  --destructive-foreground: #fff;
+  --destructive-soft: #ff9aa4;
+  --border: #c4cfdd;
+  --input: #aebdce;
+  --ring: #d72f3f;
+  --inset: #e3eaf3;
+  --hover: #e0e8f2;
+  --subtle: #687891;
+  --subtle-foreground: #34445e;
+  --info: #294db8;
+  --success: #047857;
+  --warning: #a16207;
+  --shadow: #aebdce;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0c1528;
+  --foreground: #f5f7fb;
+  --card: #172238;
+  --card-foreground: #f5f7fb;
+  --popover: #172238;
+  --popover-foreground: #f5f7fb;
+  --primary: #d72f3f;
+  --primary-foreground: #fafafa;
+  --primary-hover: #b92534;
+  --secondary: #202c42;
+  --secondary-foreground: #f5f7fb;
+  --muted: #202c42;
+  --muted-foreground: #aeb8ca;
+  --accent: #26344d;
+  --accent-foreground: #f5f7fb;
+  --destructive: #d72f3f;
+  --destructive-foreground: #fff;
+  --destructive-soft: #ff9aa4;
+  --border: #2c3a52;
+  --input: #35445e;
+  --ring: #d72f3f;
+  --inset: #101b30;
+  --hover: #202d45;
+  --subtle: #748199;
+  --subtle-foreground: #d2d9e5;
+  --info: #aebdff;
+  --success: #6ee7b7;
+  --warning: #fcd34d;
+  --shadow: #050a14;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), sans-serif;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-oswald), sans-serif;
+  }
+}
+
+.hero-surface {
+  background:
+    radial-gradient(circle at 75% 35%, rgba(215, 47, 63, 0.1), transparent 32%),
+    linear-gradient(180deg, #f8fafc 0%, var(--background) 75%);
+}
+
+.dark .hero-surface {
+  background:
+    radial-gradient(circle at 75% 35%, rgba(215, 47, 63, 0.18), transparent 32%),
+    linear-gradient(180deg, #0f1b31 0%, var(--background) 75%);
+}
+
+/* Custom Racing & Industrial Dividers */
+.racing-divider {
+  height: 1px;
+  width: 100%;
+  background: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--foreground) 10px, var(--foreground) 20px);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.racing-divider-red {
+  height: 2px;
+  width: 100%;
+  background: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--destructive) 10px, var(--destructive) 20px);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Hard Drop Shadow with 0px blur per design.md */
+.hard-shadow-blue {
+  box-shadow: 4px 4px 0px 0px var(--primary);
+}
+
+.hard-shadow-white {
+  box-shadow: 4px 4px 0px 0px var(--foreground);
+}
+
+.hard-shadow-red {
+  box-shadow: 4px 4px 0px 0px var(--destructive);
+}
+
+/* Theme-aware decorative patterns */
+.checkerboard-default {
+  background-image: linear-gradient(90deg, var(--border), var(--border));
+}
+
+.checkerboard-crimson {
+  background-image: linear-gradient(90deg, var(--primary), var(--primary));
+}
+
+.checkerboard-blue {
+  background-image: linear-gradient(90deg, var(--primary), var(--primary));
+}
+
+.stripe-blue {
+  background-image: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--primary) 10px, var(--primary) 20px);
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
