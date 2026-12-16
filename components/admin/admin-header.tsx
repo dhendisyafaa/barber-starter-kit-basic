@@ -1,26 +1,34 @@
 "use client";
 
-import { Store, Calendar } from "lucide-react";
+import { Calendar, Store } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { BranchOption } from "./admin-types";
+import { DEFAULT_LOCALE } from "@/lib/money";
+import { DEFAULT_TIMEZONE, normalizeTimeZone } from "@/lib/timezone";
 
 interface AdminHeaderProps {
   branches: BranchOption[];
   selectedBranch: string;
   onBranchChange: (branchId: string) => void;
+  locale?: string;
 }
 
 export function AdminHeader({
   branches,
   selectedBranch,
   onBranchChange,
+  locale = DEFAULT_LOCALE,
 }: AdminHeaderProps) {
-  const currentDate = new Date()
-    .toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    })
+  const selectedBranchTimeZone = normalizeTimeZone(
+    branches.find((branch) => branch.id === selectedBranch)?.timezone ?? "",
+  ) ?? DEFAULT_TIMEZONE;
+  const currentDate = new Intl.DateTimeFormat(locale, {
+    timeZone: selectedBranchTimeZone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
+    .format(new Date())
     .toUpperCase();
 
   return (
@@ -39,7 +47,7 @@ export function AdminHeader({
             className="max-w-[42vw] truncate bg-transparent text-[10px] font-semibold uppercase tracking-wider text-foreground focus:outline-none cursor-pointer pr-2 sm:max-w-none sm:pr-4 sm:text-xs"
           >
             <option value="all" className="bg-card text-foreground">
-              SEMUA CABANG (BDG RAYA)
+              SEMUA CABANG
             </option>
             {branches.map((b) => (
               <option

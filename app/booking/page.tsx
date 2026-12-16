@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "/booking",
   },
   openGraph: {
-    title: "Booking Jadwal Online Zeus BarberHouse",
+    title: "Booking Jadwal Online",
     description:
       "Reservasi kursi dan capster andalan secara online dengan sistem soft-lock 15 menit.",
     url: "/booking",
@@ -30,10 +30,10 @@ export default async function BookingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       {/* Header Navigation */}
-      <Navbar logoUrl={settings.logoUrl} />
+      <Navbar logoUrl={settings.logoUrl} businessName={settings.businessName} />
 
       {/* Main Content with Suspense Boundary for useSearchParams */}
-      <main className="flex-1 w-full pt-20">
+      <main id="main-content" className="flex-1 w-full pt-20">
         <Suspense
           fallback={
             <div className="w-full py-32 flex items-center justify-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -41,7 +41,11 @@ export default async function BookingPage() {
             </div>
           }
         >
-          <BookingFormWorkbench whatsappUrl={settings.whatsappUrl} />
+          <BookingFormWorkbench
+            whatsappUrl={settings.whatsappUrl}
+            currency={settings.currency}
+            locale={settings.locale}
+          />
         </Suspense>
       </main>
 

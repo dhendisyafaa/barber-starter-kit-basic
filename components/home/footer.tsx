@@ -9,7 +9,16 @@ export function Footer({
 }: {
   settings: Pick<
     SiteSettingsData,
-    "logoUrl" | "instagramUrl" | "tiktokUrl" | "facebookUrl" | "whatsappUrl"
+    | "businessName"
+    | "tagline"
+    | "description"
+    | "logoUrl"
+    | "contactPhone"
+    | "contactEmail"
+    | "instagramUrl"
+    | "tiktokUrl"
+    | "facebookUrl"
+    | "whatsappUrl"
   >;
 }) {
   return (
@@ -25,27 +34,37 @@ export function Footer({
               <div className="relative w-8 h-8 overflow-hidden border border-border bg-background shrink-0">
                 <Image
                   src={settings.logoUrl}
-                  alt="Zeus BarberHouse"
+                  alt={settings.businessName}
                   fill
                   unoptimized
                   className="object-cover"
                 />
               </div>
               <span className="font-heading text-lg font-bold uppercase tracking-wider text-foreground">
-                ZEUS BARBERHOUSE
+                {settings.businessName}
               </span>
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Tempat potong rambut pria dengan standar presisi tinggi, disiplin
-              mekanik, dan kenyamanan maksimal.
+              {settings.description}
             </p>
 
-            <div className="flex items-center gap-2 mt-2">
-              <span className="px-2.5 py-1 bg-background border border-border text-foreground text-xs font-semibold uppercase tracking-wider">
-                EST. 2024 • BANDUNG
-              </span>
-            </div>
+            {settings.contactPhone && (
+              <a
+                href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                {settings.contactPhone}
+              </a>
+            )}
+            {settings.contactEmail && (
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                {settings.contactEmail}
+              </a>
+            )}
 
             {/* Social Media Icons */}
             <div className="flex items-center gap-4 mt-2">
@@ -184,24 +203,6 @@ export function Footer({
                 Lokasi Cabang
               </Link>
               <Link
-                href="/haircut-models"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Inspirasi Model Rambut
-              </Link>
-              <Link
-                href="/careers"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Karier
-              </Link>
-              <a
-                href="#about"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Zeus VIP Club Membership
-              </a>
-              <Link
                 href="/booking"
                 className="text-destructive hover:underline font-bold mt-2 inline-flex items-center gap-1"
               >
@@ -215,13 +216,11 @@ export function Footer({
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>
-            &copy; {new Date().getFullYear()} Zeus BarberHouse. All rights
+            &copy; {new Date().getFullYear()} {settings.businessName}. All rights
             reserved.
           </p>
           <div className="flex items-center gap-6 font-semibold uppercase text-[11px]">
-            <span className="text-foreground">Bandung, Jawa Barat</span>
-            <span>&bull;</span>
-            <span>Feel at Home. Leave Refreshed.</span>
+            <span>{settings.tagline}</span>
           </div>
         </div>
       </div>

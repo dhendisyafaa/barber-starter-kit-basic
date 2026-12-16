@@ -1,0 +1,76 @@
+# Toolchain and Dependency Versions (Issue #12)
+
+This document records the verified dependency and toolchain choices for Basic and any accepted exceptions.
+
+## Supported runtime and versions
+
+| Component | Version | Notes |
+| --- | --- | --- |
+| Node.js | `>=24.11.0` (`engines.node`), CI uses Node 24 LTS | One supported LTS line is documented: **Node 24**. Local verification in this workspace ran with Node v26.13.0; CI pins Node 24. |
+| Next.js | `16.4.5` | App Router, `proxy.ts` convention, `next build --webpack`, `next dev --webpack`. |
+| React / React DOM | `19.3.0` | |
+| TypeScript | `5.9.3` | `tsc --noEmit` used for typecheck. |
+| PostgreSQL | `18` (CI: `postgres:18-alpine`) | Required capabilities: Prisma `postgres18` + `postgresDriver` (see `prisma.config.ts`). Local/self-hosted PostgreSQL 18 recommended. |
+| Prisma CLI | `8.0.0-rc.43` (exact) | RC pin documented below. |
+| `@prisma/orm-postgres` | `8.0.0-rc.28` (exact) | RC pin documented below. |
+| `@prisma/cli-engine` | `0.10.4` (exact) | CLI config helper. |
+| `pg` | `8.23.1` (exact) | PostgreSQL driver. |
+| Supabase JS / SSR | `@supabase/supabase-js 2.119.0`, `@supabase/ssr 0.12.7` (exact) | |
+| Tests | Node built-in `node --test`, `@playwright/test 1.66.0` (exact, dev) | See [testing.md](./testing.md) and [e2e.md](./e2e.md). |
+
+All direct dependencies are pinned to exact versions in `package.json` (no `^`/`~` ranges), and `package-lock.json` is committed and kept in sync. `engines.node` enforces the minimum Node 24.11 runtime.
+
+## Accepted exceptions (Prisma 8 release candidates)
+
+At implementation time, Prisma ORM 8 had not published a stable release line alongside the required Postgres driver/CLI compatibility (`prisma`, `@prisma/orm-postgres`, `@prisma/cli-engine`). Rather than mixing unverified versions, Basic pins one mutually verified RC set:
+
+- `prisma@8.0.0-rc.43`
+- `@prisma/orm-postgres@8.0.0-rc.28`
+- `@prisma/cli-engine@0.10.4`
+- `@prisma/orm-postgres` generates the typed `src/prisma/contract.json` and client used at runtime.
+
+Why accepted: the repository's existing Prisma integration and contract workflow depend on Prisma 8's contract/`prisma.config.ts` API; downgrading to an older stable Prisma would require an unreviewed migration of the data-access layer, and no stable Prisma 8 version was available to swap in. This is an explicit, documented exception to "no RC in production path".
+
+Upgrade procedure when Prisma 8 stable ships (re-verify before production release):
+
+1. Check the published stable versions of `prisma`, `@prisma/orm-postgres`, and `@prisma/cli-engine`.
+2. Update exact versions in `package.json` together (keep them consistent) and run `npm install` to update the lockfile.
+3. Run `npm run contract:emit`, then `npx prisma migration check` and confirm no unintended contract/migration diff.
+4. Run `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run test:basic-boundary`.
+5. Run PostgreSQL integration tests against isolated PostgreSQL 18 (`TEST_DATABASE_URL`) and update this document's version table/exception note.
+
+## Overrides for audit hygiene
+
+`package.json` `overrides` pins transitive packages to patched versions:
+
+- `tar`: `8.1.9`
+- `@ts-morph/common.minimatch`: `11.0.13`
+
+`npm audit` reported `0 vulnerabilities` after these pins and exact dependency updates.
+
+## Reproducible contract/migrations
+
+- Active schema source: `src/prisma/contract.prisma` (generated artifacts `src/prisma/contract.json` and `src/prisma/contract.d.ts` are emitted via `npm run contract:emit`).
+- Migrations live under `migrations/app/`; `npx prisma migration check` validates the migration graph/snapshots.
+- Current new migration created offline for notifications: `20261216T1405_add_notification_deliveries`. It was applied and verified locally on PostgreSQL 15.17 (2026-12-16); the contract's PostgreSQL 18 target remains unverified.
+- Never edit `migrations/app/*/ops.json` by hand. See [database.md](./database.md) for the workflow.
+
+## Verification status in this workspace
+
+| Check | Result |
+| --- | --- |
+| `npm run test:unit` | Passed: 78/78 (includes new UX/notification/demo tests) |
+| `npx tsc --noEmit` | Passed |
+| `npm run lint` | 0 errors, 2 benign warnings (`@next/next/no-page-custom-font` for the Google Fonts link in `app/layout.tsx`; anonymous default export in `postcss.config.mjs`) |
+| `npm run build` | Passed (run again after docs/UX/E2E changes in final verification) |
+| `npx prisma migration check` | Passed |
+| `npm audit` | 0 vulnerabilities (after exact pins; re-run to confirm on buyer's lockfile) |
+| Clean `npm ci --ignore-scripts` | Verified after final dependency set: 965 packages installed, 0 vulnerabilities; lockfile in sync. CI runs the same command on Node 24. |
+| Local PostgreSQL 15.17 live verification | 6 committed migrations applied/schema verified (19 public Core tables + 4 `prisma` tables); demo seed/idempotent rerun/guarded reset; serial `test:integration` 9/9 twice; public/unauthenticated `next start` smoke including notification `noop` and localhost webhook. PostgreSQL 18 target remains unverified. |
+
+## Known toolchain notes for buyers
+
+- `npm run dev`/`npm run build` use webpack explicitly (`next dev --webpack`, `next build --webpack`); Turbopack is not used.
+- Prisma CLI commands require `DATABASE_URL` via `prisma.config.ts`; use an isolated development/test database only.
+- `.env*` files are gitignored; use `.env.local` locally and environment variables in deployment.
+- The two Google Font families are loaded via `<link>` in `app/layout.tsx` (Inter and Oswald, SIL Open Font License 1.1); this triggers the benign Next.js custom-font lint warning and requires network access at page load unless self-hosted.

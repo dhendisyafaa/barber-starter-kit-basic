@@ -45,14 +45,14 @@ export async function GET(request: NextRequest) {
         .orderBy((booking) => booking.createdAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('branch', (branch) => branch.select('id', 'name', 'slug'))
+        .include('branch', (branch) => branch.select('id', 'name', 'slug', 'timezone'))
         .include('barber', (barber) => barber.select('id', 'name'))
         .include('customer', (customer) => customer.select('id', 'name', 'phone'))
         .include('items', (items) =>
           items.select(
             'id',
             'serviceNameSnapshot',
-            'unitPriceRupiahSnapshot',
+            'unitPriceMinorSnapshot',
             'durationMinutesSnapshot',
           ),
         )

@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
     const user = await getSession();
     if (!user) throw unauthorized();
     const input = provisionCustomerAccountSchema.parse(await readJson(request));
-    const account = await provisionCustomerAccount(user, input);
-    return ok({ ready: true, membershipStatus: account.membership.status });
+    await provisionCustomerAccount(user, input);
+    return ok({ ready: true });
   } catch (error) {
     return handleError(error);
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock3, Upload, X } from "lucide-react";
 import {
@@ -9,8 +9,11 @@ import {
   fetchApiData,
   publicQueryKeys,
 } from "@/lib/queries/api";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 interface SoftLockModalProps {
+  currency?: string;
+  locale?: string;
   isOpen: boolean;
   onClose: () => void;
   branchName: string;
@@ -45,10 +48,14 @@ type CashPaymentResponse = {
   paymentId: string;
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+import {
+  PAYMENT_PROOF_MAX_MB,
+  validatePaymentProofFileMetadata,
+} from "@/lib/uploads/payment-proof";
 
 export function SoftLockModal({
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
   isOpen,
   onClose,
   branchName,
@@ -73,6 +80,7 @@ export function SoftLockModal({
     id: string;
   } | null>(null);
   const queryClient = useQueryClient();
+  const dialogRef = useRef<HTMLElement | null>(null);
   const paymentOptionsQuery = useQuery({
     queryKey: publicQueryKeys.paymentOptions,
     queryFn: () => fetchApiData<PaymentOption[]>("/api/public/payment-options"),
@@ -165,6 +173,23 @@ export function SoftLockModal({
     return () => window.clearInterval(intervalId);
   }, [holdExpiresAt, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const minutes = Math.floor(secondsLeft / 60);
@@ -196,14 +221,20 @@ export function SoftLockModal({
       setSelectedFile(null);
       return;
     }
-    if (!allowedTypes.includes(selected.type)) {
+    const metadata = validatePaymentProofFileMetadata({
+      name: selected.name,
+      type: selected.type,
+      size: selected.size,
+    });
+    if (!metadata.ok) {
       setSelectedFile(null);
-      setFileError({ bookingId, message: "Pilih file JPEG, PNG, atau WebP." });
-      return;
-    }
-    if (selected.size <= 0 || selected.size > MAX_FILE_SIZE) {
-      setSelectedFile(null);
-      setFileError({ bookingId, message: "Ukuran file maksimal 3 MB." });
+      const message =
+        metadata.reason === "unsupported_type"
+          ? "Pilih file JPEG, PNG, atau WebP."
+          : metadata.reason === "invalid_extension"
+            ? "Ekstensi file harus sesuai (jpg/jpeg, png, atau webp)."
+            : `Ukuran file harus lebih dari 0 dan maksimal ${PAYMENT_PROOF_MAX_MB} MB.`;
+      setFileError({ bookingId, message });
       return;
     }
     setSelectedFile({ bookingId, file: selected });
@@ -212,6 +243,8 @@ export function SoftLockModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background/90 p-4 backdrop-blur-md">
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-payment-title"
@@ -246,7 +279,7 @@ export function SoftLockModal({
         </header>
 
         {uploaded || cashConfirmed ? (
-          <div className="space-y-4 py-4 text-center">
+          <div role="status" aria-live="polite" className="space-y-4 py-4 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
             <h3 className="font-heading text-2xl font-bold uppercase">
               {cashConfirmed ? "Booking terkonfirmasi" : "Bukti berhasil dikirim"}
@@ -307,8 +340,8 @@ export function SoftLockModal({
                 <span className="text-muted-foreground">Jadwal:</span> {datetimeLabel}
               </p>
               <p>
-                <span className="text-muted-foreground">Total:</span> Rp{" "}
-                {totalPrice.toLocaleString("id-ID")}
+                <span className="text-muted-foreground">Total:</span>{" "}
+                {formatMoney(totalPrice, currency, locale)}
               </p>
               <p>
                 <span className="text-muted-foreground">Kode booking:</span>{" "}

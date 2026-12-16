@@ -1,4 +1,11 @@
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_LOCALE,
+  normalizeCurrency,
+  normalizeLocale,
+  toMajorString,
+} from "@/lib/money";
 import type { SiteSettingsData } from "@/lib/site-settings-types";
 
 type BranchInput = {
@@ -14,7 +21,7 @@ type BranchInput = {
 type ServiceInput = {
   name: string;
   description: string | null;
-  priceRupiah: number;
+  priceMinor: number;
   durationMinutes: number;
 };
 
@@ -37,9 +44,22 @@ export function buildSiteStructuredData({
   services?: ServiceInput[];
   settings?: Pick<
     SiteSettingsData,
-    "logoUrl" | "instagramUrl" | "tiktokUrl" | "facebookUrl" | "whatsappUrl"
+    | "businessName"
+    | "tagline"
+    | "description"
+    | "contactPhone"
+    | "contactEmail"
+    | "logoUrl"
+    | "instagramUrl"
+    | "tiktokUrl"
+    | "facebookUrl"
+    | "whatsappUrl"
+    | "currency"
+    | "locale"
   >;
 }) {
+  const currency = normalizeCurrency(settings?.currency ?? "") ?? DEFAULT_CURRENCY;
+  const locale = normalizeLocale(settings?.locale ?? "") ?? DEFAULT_LOCALE;
   const organizationId = `${siteConfig.url}/#organization`;
   const websiteId = `${siteConfig.url}/#website`;
   const sameAs = Array.from(
@@ -61,29 +81,44 @@ export function buildSiteStructuredData({
 
   const phoneNumbers = Array.from(
     new Set(
-      branches
+      [
+        settings?.contactPhone ?? null,
+        ...branches
         .map((branch) => branch.phone)
-        .filter((phone): phone is string => Boolean(phone)),
+      ].filter((phone): phone is string => Boolean(phone)),
     ),
   );
 
-  const contactPoints = phoneNumbers.map((phone) => ({
-    "@type": "ContactPoint",
-    telephone: phone,
-    contactType: "reservations",
-    areaServed: "ID",
-    availableLanguage: ["id"],
-  }));
+  const contactPoints = [
+    ...phoneNumbers.map((phone) => ({
+      "@type": "ContactPoint",
+      telephone: phone,
+      contactType: "reservations",
+      areaServed: "ID",
+      availableLanguage: ["id"],
+    })),
+    ...(settings?.contactEmail
+      ? [
+          {
+            "@type": "ContactPoint",
+            email: settings.contactEmail,
+            contactType: "customer support",
+            areaServed: "ID",
+            availableLanguage: ["id"],
+          },
+        ]
+      : []),
+  ];
 
   const organization = {
     "@type": "Organization",
     "@id": organizationId,
-    name: siteConfig.name,
+    name: settings?.businessName ?? siteConfig.name,
     url: siteConfig.url,
     logo: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
     image: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
-    description: siteConfig.description,
-    slogan: siteConfig.tagline,
+    description: settings?.description ?? siteConfig.description,
+    slogan: settings?.tagline ?? siteConfig.tagline,
     ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
     ...(services.length > 0
@@ -91,12 +126,12 @@ export function buildSiteStructuredData({
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             "@id": `${siteConfig.url}/#services`,
-            name: `Layanan ${siteConfig.name}`,
+            name: `Layanan ${settings?.businessName ?? siteConfig.name}`,
             itemListElement: services.map((service, index) => ({
               "@type": "Offer",
               position: index + 1,
-              price: service.priceRupiah,
-              priceCurrency: "IDR",
+              price: toMajorString(service.priceMinor, currency, locale),
+              priceCurrency: currency,
               availability: "https://schema.org/InStock",
               url: absoluteUrl("/services"),
               itemOffered: {
@@ -123,16 +158,16 @@ export function buildSiteStructuredData({
     "@type": "WebSite",
     "@id": websiteId,
     url: siteConfig.url,
-    name: siteConfig.name,
-    description: siteConfig.description,
-    inLanguage: "id-ID",
+    name: settings?.businessName ?? siteConfig.name,
+    description: settings?.description ?? siteConfig.description,
+    inLanguage: locale,
     publisher: { "@id": organizationId },
   };
 
   const locations = branches.map((branch) => ({
     "@type": "HairSalon",
     "@id": `${siteConfig.url}/#branch-${branch.slug}`,
-    name: `${siteConfig.name} ${branch.name}`,
+    name: `${settings?.businessName ?? siteConfig.name} ${branch.name}`,
     url: absoluteUrl("/branches"),
     image: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
     ...(branch.phone ? { telephone: branch.phone } : {}),
@@ -141,12 +176,11 @@ export function buildSiteStructuredData({
       "@type": "PostalAddress",
       streetAddress: branch.address,
       addressLocality: branch.city,
-      addressRegion: "Jawa Barat",
       addressCountry: "ID",
     },
-    areaServed: "Bandung Raya",
-    priceRange: "Rp",
-    currenciesAccepted: "IDR",
+    areaServed: branch.city,
+    priceRange: currency,
+    currenciesAccepted: currency,
     parentOrganization: { "@id": organizationId },
     ...(branch.schedules.length > 0
       ? {

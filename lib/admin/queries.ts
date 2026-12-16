@@ -12,23 +12,28 @@ export type AdminResource =
   | 'branches'
   | 'services'
   | 'barbers'
-  | 'haircut-models'
   | 'bookings'
   | 'schedules';
 
 export type AdminRecord = Record<string, unknown>;
 
 export type AdminReportSummary = {
+  currency: string;
+  locale: string;
   metrics: OperationalMetrics;
   weeklyTrends: WeeklyTrendItem[];
 };
 
 export type AdminServiceReport = {
+  currency: string;
+  locale: string;
   totalOrders: number;
   distribution: ServiceDistributionItem[];
 };
 
 export type AdminBarberReport = {
+  currency: string;
+  locale: string;
   totalOnDuty: number;
   totalChairs: number;
   roster: CapsterDutyItem[];
@@ -64,19 +69,6 @@ export const adminQueryKeys = {
     summary: (branchId: string) => ['admin', 'reports', 'summary', branchId] as const,
     services: (branchId: string) => ['admin', 'reports', 'services', branchId] as const,
     barbers: (branchId: string) => ['admin', 'reports', 'barbers', branchId] as const,
-  },
-  membership: {
-    all: ['admin', 'memberships'] as const,
-    list: (status = 'all') => ['admin', 'memberships', 'list', status] as const,
-    policy: ['admin', 'memberships', 'policy'] as const,
-    detail: (id: string) => ['admin', 'memberships', id] as const,
-    points: (id: string) => ['admin', 'memberships', id, 'points'] as const,
-  },
-  career: {
-    all: ['admin', 'career'] as const,
-    vacancies: ['admin', 'career', 'vacancies'] as const,
-    applications: (filters: Record<string, string>) =>
-      ['admin', 'career', 'applications', filters] as const,
   },
   paymentOptions: {
     all: ['admin', 'payment-options'] as const,
@@ -131,35 +123,6 @@ export function fetchAdminBookings<T = AdminBookingItem>(
 
 export function fetchAdminSchedules(type: 'branch' | 'barber') {
   return fetchAdminData<AdminRecord[]>(`/api/admin/schedules?type=${type}`);
-}
-
-export function fetchAdminMemberships(status = '') {
-  const query = new URLSearchParams({ page: '1', limit: '100' });
-  if (status) query.set('status', status);
-  return fetchAdminData<AdminRecord[]>(`/api/admin/memberships?${query}`);
-}
-
-export function fetchAdminMembershipPolicy() {
-  return fetchAdminData<AdminRecord>('/api/admin/memberships/policy');
-}
-
-export function fetchAdminMembershipPoints(membershipId: string) {
-  return fetchAdminData<{
-    entries: AdminRecord[];
-    pointBalance: number;
-  }>(`/api/admin/memberships/${encodeURIComponent(membershipId)}/points?page=1&limit=100`);
-}
-
-export function fetchAdminVacancies() {
-  return fetchAdminData<AdminRecord[]>('/api/admin/career/vacancies?page=1&limit=100');
-}
-
-export function fetchAdminApplications(filters: Record<string, string> = {}) {
-  const query = new URLSearchParams({ page: '1', limit: '100' });
-  for (const [key, value] of Object.entries(filters)) {
-    if (value) query.set(key, value);
-  }
-  return fetchAdminData<AdminRecord[]>(`/api/admin/career/applications?${query}`);
 }
 
 export function fetchAdminPaymentProof(bookingId: string) {

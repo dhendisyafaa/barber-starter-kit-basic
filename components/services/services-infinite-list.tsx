@@ -6,6 +6,7 @@ import {
   ServiceCard,
   type ServiceListItem,
 } from "@/components/home/services-section";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE } from "@/lib/money";
 import { fetchApiData, publicQueryKeys } from "@/lib/queries/api";
 
 const PAGE_SIZE = 9;
@@ -17,8 +18,12 @@ type ServicesPage = {
 
 export function ServicesInfiniteList({
   initialPage,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: {
   initialPage: ServicesPage;
+  currency?: string;
+  locale?: string;
 }) {
   const loadMoreRef = useRef<HTMLButtonElement>(null);
   const {
@@ -69,7 +74,7 @@ export function ServicesInfiniteList({
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <header className="mb-10 border-b border-border pb-8 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
-          Price list Zeus
+          Daftar Layanan
         </p>
         <h1 className="mt-3 font-heading text-4xl font-extrabold uppercase tracking-tight text-foreground sm:text-5xl">
           Semua <span className="text-primary">Layanan</span>
@@ -100,7 +105,12 @@ export function ServicesInfiniteList({
         <>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
+              <ServiceCard
+                key={service.id}
+                service={service}
+                currency={currency}
+                locale={locale}
+              />
             ))}
           </div>
 

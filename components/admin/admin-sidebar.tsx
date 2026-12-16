@@ -13,10 +13,7 @@ import {
   CalendarDays,
   Store,
   Users,
-  Image as ImageIcon,
   BarChart3,
-  BriefcaseBusiness,
-  BadgeDollarSign,
   CreditCard,
   Settings,
   LogOut,
@@ -46,7 +43,8 @@ export function AdminSidebar({
       fetchApiData<SiteSettingsData>("/api/public/site-settings"),
     staleTime: 30 * 60 * 1000,
   });
-  const logoUrl = siteSettingsQuery.data?.logoUrl ?? "/zeus-logo.jpg";
+  const businessName = siteSettingsQuery.data?.businessName ?? "Demo Barbershop";
+  const logoUrl = siteSettingsQuery.data?.logoUrl ?? "/brand-mark.svg";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -114,34 +112,16 @@ export function AdminSidebar({
       href: "/admin/schedules",
     },
     {
-      id: "haircut-models",
-      label: "Haircut Models",
-      icon: ImageIcon,
-      href: "/admin/haircut-models",
-    },
-    {
       id: "reports",
       label: "Reports",
       icon: BarChart3,
       href: "/admin/reports",
     },
     {
-      id: "membership",
-      label: "Membership",
-      icon: BadgeDollarSign,
-      href: "/admin/membership",
-    },
-    {
       id: "payment-options",
       label: "Payment Options",
       icon: CreditCard,
       href: "/admin/payment-options",
-    },
-    {
-      id: "career",
-      label: "Career",
-      icon: BriefcaseBusiness,
-      href: "/admin/career",
     },
     {
       id: "site-settings",
@@ -184,7 +164,7 @@ export function AdminSidebar({
               <div className="relative h-8 w-8 overflow-hidden border border-border bg-background shrink-0">
                 <Image
                   src={logoUrl}
-                  alt="Zeus BarberHouse"
+                  alt={businessName}
                   fill
                   unoptimized
                   className="object-cover"
@@ -193,10 +173,10 @@ export function AdminSidebar({
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-heading text-lg uppercase tracking-wider text-foreground font-bold">
-                  ZEUS
+                  {businessName}
                 </span>
                 <span className="text-[10px] tracking-widest text-muted-foreground uppercase font-semibold">
-                  BANDUNG
+                  ADMIN
                 </span>
               </div>
             </Link>

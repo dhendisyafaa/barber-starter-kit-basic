@@ -63,6 +63,9 @@ export async function POST(request: NextRequest) {
   try {
     await requireAdmin(request);
     const body = await readJson(request);
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      throw validationError('Body request harus berupa objek JSON');
+    }
     const { scheduleType, ...rest } = body as { scheduleType?: string; [key: string]: unknown };
 
     if (scheduleType === 'branch') {

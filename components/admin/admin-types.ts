@@ -10,9 +10,6 @@ export type OperationalMetrics = {
   chairUtilizationPercent: number;
   activeChairs: number;
   totalChairs: number;
-  vipVisitsToday: number;
-  pointsIssuedToday: number;
-  totalActiveMembers: number;
   softLockAlertCount: number;
 };
 
@@ -26,7 +23,7 @@ export type WeeklyTrendItem = {
 export type ServiceDistributionItem = {
   id: string;
   name: string;
-  priceRupiah: number;
+  priceMinor: number;
   percentage: number;
   orderCount: number;
   color: string;
@@ -68,6 +65,7 @@ export type AdminBookingItem = {
     id: string;
     name: string;
     slug?: string;
+    timezone?: string;
   };
   barber: {
     id: string;
@@ -81,18 +79,20 @@ export type AdminBookingItem = {
   items: Array<{
     id?: string;
     serviceNameSnapshot: string;
-    unitPriceRupiahSnapshot: number;
+    unitPriceMinorSnapshot: number;
     durationMinutesSnapshot?: number;
   }>;
   transaction?: {
     id: string;
     status: string;
-    totalAmountRupiah: number;
+    totalAmountMinor: number;
+    currency?: string;
     payments?: Array<{
       id: string;
       method: 'CASH' | 'BANK_TRANSFER' | 'QRIS';
       status: string;
-      amountRupiah: number;
+      amountMinor: number;
+      currency?: string;
       proofStoragePath?: string | null;
       proofUploadedAt?: string | null;
     }>;
@@ -103,4 +103,5 @@ export type BranchOption = {
   id: string;
   name: string;
   slug: string;
+  timezone?: string;
 };

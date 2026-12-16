@@ -20,12 +20,14 @@ export async function GET(request: NextRequest) {
         .orderBy((transaction) => transaction.createdAt.desc())
         .offset(skip)
         .limit(limit)
-        .select('id', 'status', 'totalAmountRupiah', 'createdAt')
-        .include('branch', (branch) => branch.select('id', 'name'))
+        .select('id', 'status', 'totalAmountMinor', 'currency', 'createdAt')
+        .include('branch', (branch) => branch.select('id', 'name', 'timezone'))
         .include('items', (items) =>
-          items.select('nameSnapshot', 'quantity', 'unitPriceRupiahSnapshot'),
+          items.select('nameSnapshot', 'quantity', 'unitPriceMinorSnapshot'),
         )
-        .include('payments', (payments) => payments.select('method', 'status', 'amountRupiah'))
+        .include('payments', (payments) =>
+          payments.select('method', 'status', 'amountMinor', 'currency'),
+        )
         .all(),
       db.orm.public.Transaction
         .where({ customerId: customer.id })

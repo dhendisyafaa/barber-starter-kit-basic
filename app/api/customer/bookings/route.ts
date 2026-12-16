@@ -20,13 +20,13 @@ export async function GET(request: NextRequest) {
         .orderBy((booking) => booking.createdAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('branch', (branch) => branch.select('id', 'name'))
+        .include('branch', (branch) => branch.select('id', 'name', 'timezone'))
         .include('barber', (barber) => barber.select('id', 'name'))
         .include('items', (items) =>
           items.select(
             'id',
             'serviceNameSnapshot',
-            'unitPriceRupiahSnapshot',
+            'unitPriceMinorSnapshot',
             'durationMinutesSnapshot',
           ),
         )

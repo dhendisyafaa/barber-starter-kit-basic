@@ -1,6 +1,13 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "@/src/prisma/db";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_LOCALE,
+  normalizeCurrency,
+  normalizeLocale,
+} from "@/lib/money";
 import {
   createSiteLogoSignedUrl,
   getSiteLogoStorage,
@@ -34,7 +41,11 @@ export function normalizeWhatsappPhone(phone: string) {
   return digits || null;
 }
 
-export async function getSiteSettings(): Promise<SiteSettingsData> {
+function getColor(value: string | null | undefined, fallback: string) {
+  return value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+}
+
+export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
   const settings = await db.orm.public.SiteSetting.first({
     id: SITE_SETTINGS_ID,
   });
@@ -48,10 +59,19 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
 
   const whatsappPhone = settings
     ? formatPhone(settings.whatsappPhone)
-    : getPhoneFromUrl(siteConfig.social.whatsapp);
+    : getPhoneFromUrl(siteConfig.social.whatsapp ?? undefined);
 
   return {
+    businessName: settings?.businessName?.trim() || siteConfig.name,
+    tagline: settings?.tagline?.trim() || siteConfig.tagline,
+    description: settings?.description?.trim() || siteConfig.description,
+    currency: normalizeCurrency(settings?.currency ?? "") ?? DEFAULT_CURRENCY,
+    locale: normalizeLocale(settings?.locale ?? "") ?? DEFAULT_LOCALE,
+    primaryColor: getColor(settings?.primaryColor, siteConfig.primaryColor),
+    accentColor: getColor(settings?.accentColor, siteConfig.accentColor),
     logoUrl,
+    contactPhone: settings?.contactPhone?.trim() ?? "",
+    contactEmail: settings?.contactEmail?.trim() || null,
     instagramUrl: settings
       ? settings.instagramUrl
       : (siteConfig.social.instagram ?? null),
@@ -64,4 +84,4 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
       ? createWhatsappUrl(whatsappPhone)
       : (siteConfig.social.whatsapp ?? null),
   };
-}
+});

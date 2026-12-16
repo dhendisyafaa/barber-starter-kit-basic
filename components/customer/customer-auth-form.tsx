@@ -46,8 +46,8 @@ export function CustomerAuthForm({ mode, error = "" }: CustomerAuthFormProps) {
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
         {isRegister
-          ? "Setelah login berhasil, akun otomatis menjadi member Zeus."
-          : "Gunakan akun Google yang terhubung dengan membership-mu."}
+          ? "Setelah login berhasil, Anda dapat mengelola booking melalui akun ini."
+          : "Gunakan akun Google untuk mengelola profil dan booking."}
       </p>
       {errorMessage && (
         <p role="alert" className="text-sm text-destructive">

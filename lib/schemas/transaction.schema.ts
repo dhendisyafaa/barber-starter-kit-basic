@@ -1,10 +1,25 @@
 import { z } from 'zod';
+import { normalizeCurrency } from '@/lib/money';
+
+const currencySchema = z
+  .string()
+  .refine((value) => normalizeCurrency(value) !== null, {
+    message: 'Mata uang harus berupa kode ISO 4217 yang valid, misalnya IDR atau USD',
+  })
+  .transform((value) => normalizeCurrency(value)!);
+
+const minorAmountSchema = z
+  .number()
+  .int('Nominal harus berupa bilangan bulat satuan minor')
+  .min(0)
+  .max(Number.MAX_SAFE_INTEGER);
 
 export const createTransactionSchema = z.object({
   branchId: z.string().uuid(),
   customerId: z.string().uuid().optional(),
   bookingId: z.string().uuid().optional(),
-  totalAmountRupiah: z.number().int().min(0),
+  currency: currencySchema.optional(),
+  totalAmountMinor: minorAmountSchema,
   note: z.string().max(500).optional(),
   items: z
     .array(
@@ -12,7 +27,7 @@ export const createTransactionSchema = z.object({
         serviceId: z.string().uuid().optional(),
         nameSnapshot: z.string().min(1),
         quantity: z.number().int().min(1).default(1),
-        unitPriceRupiahSnapshot: z.number().int().min(0),
+        unitPriceMinorSnapshot: minorAmountSchema,
       }),
     )
     .min(1, 'Minimal satu item transaksi'),

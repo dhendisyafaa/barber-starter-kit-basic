@@ -1,0 +1,76 @@
+# Testing Guide (Issues #13, #14, #20)
+
+Basic uses the Node.js built-in test runner (`node --test`) for unit and integration tests, plus Playwright Test for browser E2E. No production Supabase, email or payment credentials are needed for unit/CI tests.
+
+## Commands
+
+| Command | What it runs | Requirements |
+| --- | --- | --- |
+| `npm run test:unit` | All pure/static unit tests (78 tests at last run) | None beyond `npm ci`; runs offline |
+| `npm run test:integration` | PostgreSQL integration tests (`tests/booking-concurrency.integration.test.mjs`, `tests/booking-lifecycle.integration.test.mjs`) | Isolated PostgreSQL (contract target PostgreSQL 18; locally verified on PostgreSQL 15.17) with committed migrations applied + `TEST_DATABASE_URL` set. Runs serially (`--test-concurrency=1`) because both files mutate the shared default `BookingPolicy`. Otherwise tests skip with a message |
+| `npm test` | `test:unit` then `test:integration` | Same as above |
+| `npm run test:ux` | `tests/ux-accessibility.test.mjs` | None |
+| `npm run test:basic-boundary` | Production route manifest + emitted contract boundary check (`tests/basic-boundary.test.mjs`) | Run `npm run build` first (reads `.next/server/app-paths-manifest.json`) |
+| `npm run test:e2e` | Playwright E2E suites (`tests/e2e/*.spec.ts`) | Browser (`npm run test:e2e:install`), built app/`E2E_BASE_URL`, and flow-specific prerequisites; see [e2e.md](./e2e.md) |
+| `npm run typecheck` | `tsc --noEmit` | |
+| `npm run lint` | ESLint (`eslint`) | |
+| `npm run build` | Next.js production build | |
+| `npm run contract:emit` | Emits Prisma contract artifacts from `src/prisma/contract.prisma` | |
+| `npx prisma migration check` | Validates migration graph/snapshots | |
+
+Unit test files included in `test:unit`:
+
+- `tests/booking-buffer.test.mjs` — buffer-after-service interval rules, active/expired hold blocking, snapshot stability.
+- `tests/booking-lifecycle.test.mjs` — booking transition matrix/actors, hold expiry, transaction/payment effect mapping.
+- `tests/timezone.test.mjs` — IANA validation, `Asia/Jakarta`, UTC-5, DST 23/25-hour days, ambiguous/nonexistent local times.
+- `tests/money.test.mjs` — ISO 4217/BCP 47 validation, 0/2/3/4-decimal precision, exact BigInt arithmetic, parse/format.
+- `tests/migration-idr.test.mjs` — migration preserves legacy integer IDR values via rename and defaults.
+- `tests/payment-lifecycle.test.mjs` — payment/transaction transitions, amount/currency cross-check.
+- `tests/payment-proof.test.mjs` — shared payment-proof size/type/extension and magic-byte validation.
+- `tests/rate-limit.test.mjs` — in-process rate limiter window/key behavior.
+- `tests/security.test.mjs` — route guards, same-origin, guest token, ownership, sanitized logging, strict schemas, client/server secret boundary.
+- `tests/notifications.test.mjs` — event matrix, template rendering, idempotency, failure isolation, noop/webhook config.
+- `tests/demo-seed.test.mjs` — production reset guard, fictional/Core-only seed, no credentials.
+- `tests/ux-accessibility.test.mjs` — skip link/main landmarks, keyboard booking controls, modal Escape/focus/status, focus-visible/reduced motion, no Premium nav, E2E boundaries.
+
+## PostgreSQL integration tests
+
+The integration tests intentionally **do not fall back to `DATABASE_URL`**. They read only `TEST_DATABASE_URL`; when it is unset, tests are skipped and reported as skipped. Always point `TEST_DATABASE_URL` at an isolated disposable database, never production.
+
+Setup example (PostgreSQL 18 target, Docker; local workspace verification used PostgreSQL 15.17 instead):
+
+```bash
+docker run --name barber-test-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=barber_test -p 5432:5432 -d postgres:18-alpine
+set DATABASE_URL=postgresql://postgres:postgres@localhost:5432/barber_test
+npm run db:migrate
+set TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/barber_test
+npm run test:integration
+```
+
+Apply migrations to the isolated database with the same command CI uses:
+
+```bash
+npx prisma db migrate --db "$DATABASE_URL" --no-advance-ref
+```
+
+(PowerShell: use `$env:DATABASE_URL` and `npx prisma db migrate --db "$env:DATABASE_URL" --no-advance-ref`.)
+
+### Deterministic fixtures and cleanup
+
+`tests/support/integration-fixtures.mjs` creates uniquely-suffixed rows per run (branch, barber, service, cash/bank options, full-week schedule for the test weekday, admin profile, restored `BookingPolicy`), with `localTime(time)` resolving a branch-local date/time to UTC via `lib/timezone.ts` under a `ts-alias-loader.mjs` loader so TypeScript modules import directly in Node. `cleanup()` deletes booking events/items/transactions/payments/notifications, time-offs, schedules, barber, service, payment options, branch, profile, and restores the previous policy in dependency order using Prisma ORM 8 `.deleteAll()` for bulk deletes (`.delete()` removes only one matching row). Tests must be run against a dedicated database; `npm run test:integration` uses `--test-concurrency=1` because both files mutate the shared default `BookingPolicy`.
+
+Coverage in integration tests:
+
+- `tests/booking-lifecycle.integration.test.mjs` — proof -> awaiting -> confirmed/rejected atomic status + history, no duplicate payment on retry, cash path, expiry, transaction/payment effects, and `canAccessBookingAsCustomerOrGuest` ownership negatives.
+- `tests/booking-concurrency.integration.test.mjs` — 6 concurrent overlapping requests produce at most one active booking; buffer-overlapping concurrent requests cannot both succeed; non-overlapping requests can both succeed; expired `PENDING_PAYMENT` hold does not block (the expired-hold test uses an 08:00 slot disjoint from the other test slots so it cannot collide with whichever concurrent request wins). See [booking-concurrency.md](./booking-concurrency.md).
+- Both skip cleanly when `TEST_DATABASE_URL` is unset. Verified locally on PostgreSQL 15.17 (2026-12-16): 9/9 pass twice consecutively with fixtures cleaned and `BookingPolicy` restored to 10/15.
+
+## CI workflow
+
+`.github/workflows/ci.yml` runs on `pull_request` and pushes to `main` with `contents: read` permissions, a PostgreSQL 18 service, Node 24, and pinned actions (`actions/checkout`, `actions/setup-node`). Steps: `npm ci --ignore-scripts`, `npm audit --omit=dev --audit-level=high`, contract emit + migration check + clean diff check, lint, typecheck, unit tests, production build, `test:basic-boundary`, apply migrations to the isolated Postgres service, `npm run seed:demo`, integration tests. No production Supabase/email/payment secrets are referenced; `NOTIFICATION_EMAIL_PROVIDER=noop` is set. The workflow has not yet run on GitHub from this workspace.
+
+## Verified in this workspace vs blocked
+
+- Verified offline: `npm run test:unit` (78/78), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build`, `npm run test:basic-boundary` (3/3), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
+- Verified live on local PostgreSQL 15.17 (2026-12-16): 6 committed migrations applied and schema checked (19 public Core tables + 4 `prisma` tables), demo seed/idempotent rerun/guarded reset, and serial `npm run test:integration` 9/9 twice with clean fixture teardown. Public/unauthenticated `next start` smoke also verified public pages/APIs 200, guest booking 201, duplicate slot 422, cash confirmation 200, invalid proof type 400, cross-origin/missing-token 403, unauthenticated Admin APIs 401, and notification `noop` SKIPPED plus localhost webhook SENT/FAILED isolation.
+- Blocked/unverified here: PostgreSQL 18 target (local Docker is 15.17; contract requires `postgres18`), Supabase Auth/Google OAuth/Admin login/`seed:admin` provisioning and private Storage/signed URLs (user's Supabase free-tier quota exhausted), Playwright E2E (no browser binary), and GitHub Actions execution (workflow not run on GitHub).

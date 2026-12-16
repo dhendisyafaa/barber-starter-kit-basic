@@ -25,8 +25,15 @@ import {
   fetchAdminReportSummary,
   fetchAdminServiceReport,
 } from "@/lib/admin/queries";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE } from "@/lib/money";
 
-export function AdminDashboardWorkbench() {
+export function AdminDashboardWorkbench({
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  currency?: string;
+  locale?: string;
+}) {
   const [selectedBranch, setSelectedBranch] = useState("all");
   const [selectedReceiptBooking, setSelectedReceiptBooking] = useState<AdminBookingItem | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
@@ -67,6 +74,8 @@ export function AdminDashboardWorkbench() {
     }),
   });
   const branches = (branchesQuery.data || []) as BranchOption[];
+  const activeCurrency = summaryQuery.data?.currency ?? currency;
+  const activeLocale = summaryQuery.data?.locale ?? locale;
   const metrics = summaryQuery.data?.metrics;
   const weeklyTrends = summaryQuery.data?.weeklyTrends || [];
   const serviceDistribution = servicesQuery.data?.distribution || [];
@@ -146,8 +155,9 @@ export function AdminDashboardWorkbench() {
           branches={branches}
           selectedBranch={selectedBranch}
           onBranchChange={setSelectedBranch}
+          locale={activeLocale}
         />
-        <main className="w-full min-w-0 px-4 pb-16 pt-20 sm:px-6">
+        <main id="main-content" className="w-full min-w-0 px-4 pb-16 pt-20 sm:px-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold uppercase tracking-wide">Dashboard Operasional</h1>
@@ -192,7 +202,11 @@ export function AdminDashboardWorkbench() {
           {metrics ? (
             <div className="flex flex-col gap-5">
               <SoftLockAlertBanner unverifiedCount={verificationQueue.length} />
-              <MetricCards metrics={metrics} />
+              <MetricCards
+                metrics={metrics}
+                currency={activeCurrency}
+                locale={activeLocale}
+              />
               <div
                 className="h-1 w-full bg-repeat-x bg-[length:16px_4px]"
                 style={{
@@ -202,12 +216,18 @@ export function AdminDashboardWorkbench() {
               />
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-8">
-                  <RevenueTrendChart trends={weeklyTrends} />
+                  <RevenueTrendChart
+                    trends={weeklyTrends}
+                    currency={activeCurrency}
+                    locale={activeLocale}
+                  />
                 </div>
                 <div className="min-w-0 lg:col-span-4">
                   <ServiceDistributionChart
                     totalOrders={serviceOrderCount}
                     distribution={serviceDistribution}
+                    currency={activeCurrency}
+                    locale={activeLocale}
                   />
                 </div>
               </div>
@@ -218,6 +238,8 @@ export function AdminDashboardWorkbench() {
                     onOpenReceipt={handleOpenReceiptModal}
                     onApprove={(bookingId) => updateBooking(bookingId, "CONFIRMED")}
                     onReject={(bookingId) => updateBooking(bookingId, "REJECTED")}
+                    currency={activeCurrency}
+                    locale={activeLocale}
                   />
                 </div>
                 <div className="min-w-0 xl:col-span-5">
@@ -234,6 +256,8 @@ export function AdminDashboardWorkbench() {
         onClose={() => setIsReceiptModalOpen(false)}
         onApprove={(bookingId) => updateBooking(bookingId, "CONFIRMED")}
         onReject={(bookingId) => updateBooking(bookingId, "REJECTED")}
+        currency={activeCurrency}
+        locale={activeLocale}
       />
     </div>
   );

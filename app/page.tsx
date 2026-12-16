@@ -5,8 +5,6 @@ import { CheckerboardDivider } from "@/components/home/checkerboard-divider";
 import { ServicesSection } from "@/components/home/services-section";
 import { BarbersSection } from "@/components/home/barbers-section";
 import { BranchesSection } from "@/components/home/branches-section";
-import { MembershipSection } from "@/components/home/membership-section";
-import { GallerySection } from "@/components/home/gallery-section";
 import { FeedbackSection } from "@/components/home/feedback-section";
 import { Footer } from "@/components/home/footer";
 import { StructuredData } from "@/components/seo/structured-data";
@@ -30,21 +28,24 @@ export default async function Home() {
           settings,
         })}
       />
-      <Navbar logoUrl={settings.logoUrl} />
-      <main className="flex-1 w-full flex flex-col">
+      <Navbar logoUrl={settings.logoUrl} businessName={settings.businessName} />
+      <main id="main-content" className="flex-1 w-full flex flex-col">
         <HeroSection
           branchCount={data.branches.length}
           barberCount={data.barberCount}
           logoUrl={settings.logoUrl}
+          businessName={settings.businessName}
+          tagline={settings.tagline}
+          description={settings.description}
         />
         <CheckerboardDivider variant="crimson" />
-        <ServicesSection services={data.services} />
-        <BarbersSection barbers={data.barbers} />
-        <GallerySection items={data.haircutModels} />
-        <BranchesSection branches={data.branches} />
-        <MembershipSection
-          pointsPerCompletedBooking={data.pointsPerCompletedBooking}
+        <ServicesSection
+          services={data.services}
+          currency={settings.currency}
+          locale={settings.locale}
         />
+        <BarbersSection barbers={data.barbers} />
+        <BranchesSection branches={data.branches} />
         <FeedbackSection whatsappUrl={settings.whatsappUrl} />
       </main>
 

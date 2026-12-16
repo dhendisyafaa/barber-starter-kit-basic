@@ -34,19 +34,6 @@ enum PaymentStatus {
   REJECTED
 }
 
-enum MembershipStatus {
-  ACTIVE
-  INACTIVE
-  EXPIRED
-}
-
-enum JobApplicationStatus {
-  SUBMITTED
-  REVIEWING
-  ACCEPTED
-  REJECTED
-}
-
 model Profile {
   id                             String                       @id @onCreate(uuid())
   authUserId                     String                       @unique
@@ -55,9 +42,6 @@ model Profile {
   createdTransactions            Transaction[]                @relation("TransactionCreator")
   paymentStatusEvents            PaymentStatusEvent[]         @relation("PaymentStatusActor")
   bookingStatusEvents            BookingStatusEvent[]         @relation("BookingStatusActor")
-  jobApplicationEvents           JobApplicationStatusEvent[]  @relation("JobApplicationStatusActor")
-  membershipPointEntries         MembershipPointTransaction[] @relation("MembershipPointActor")
-  updatedMembershipPointPolicies MembershipPointPolicy[]      @relation("MembershipPointPolicyUpdater")
   createdAt                      DateTime                     @default(now()) @onCreate(now())
   updatedAt                      temporal.UpdatedAt
 }
@@ -71,7 +55,6 @@ model Customer {
   phone        String?
   bookings     Booking[]
   transactions Transaction[]
-  membership   Membership?
   createdAt    DateTime           @default(now()) @onCreate(now())
   updatedAt    temporal.UpdatedAt
 
@@ -86,12 +69,12 @@ model Branch {
   city          String
   phone         String?
   mapsUrl       String?
+  timezone      String             @default("Asia/Jakarta")
   isActive      Boolean            @default(true)
   barbers       Barber[]
   schedules     BranchSchedule[]
   bookings      Booking[]
   transactions  Transaction[]
-  haircutModels HaircutModel[]
   createdAt     DateTime           @default(now()) @onCreate(now())
   updatedAt     temporal.UpdatedAt
 
@@ -160,7 +143,7 @@ model Service {
   id               String             @id @onCreate(uuid())
   name             String
   description      String?
-  priceRupiah      Int
+  priceMinor       Int
   durationMinutes  Int
   imagePath        String?
   isActive         Boolean            @default(true)
@@ -186,13 +169,13 @@ model Booking {
   startsAt              DateTime
   endsAt                DateTime
   bufferMinutesSnapshot Int                          @default(0)
+  currency              String                       @default("IDR")
   status                BookingStatus                @default(PENDING_PAYMENT)
   holdExpiresAt         DateTime?
   note                  String?
   items                 BookingItem[]
   statusEvents          BookingStatusEvent[]
   transaction           Transaction?
-  pointEntries          MembershipPointTransaction[]
   createdAt             DateTime                     @default(now()) @onCreate(now())
   updatedAt             temporal.UpdatedAt
 
@@ -209,7 +192,7 @@ model BookingItem {
   serviceId               String
   service                 Service  @relation(fields: [serviceId], references: [id])
   serviceNameSnapshot     String
-  unitPriceRupiahSnapshot Int
+  unitPriceMinorSnapshot  Int
   durationMinutesSnapshot Int
   sortOrder               Int      @default(0)
   createdAt               DateTime @default(now()) @onCreate(now())
@@ -268,11 +251,11 @@ model Transaction {
   createdByProfileId String?
   createdBy          Profile?                     @relation("TransactionCreator", fields: [createdByProfileId], references: [id])
   status             TransactionStatus            @default(PENDING)
-  totalAmountRupiah  Int
+  totalAmountMinor   Int
+  currency           String                       @default("IDR")
   note               String?
   items              TransactionItem[]
   payments           Payment[]
-  pointEntries       MembershipPointTransaction[]
   createdAt          DateTime                     @default(now()) @onCreate(now())
   updatedAt          temporal.UpdatedAt
 
@@ -289,7 +272,7 @@ model TransactionItem {
   service                 Service?    @relation(fields: [serviceId], references: [id])
   nameSnapshot            String
   quantity                Int         @default(1)
-  unitPriceRupiahSnapshot Int
+  unitPriceMinorSnapshot  Int
   createdAt               DateTime    @default(now()) @onCreate(now())
 
   @@index([transactionId])
@@ -306,7 +289,8 @@ model Payment {
   methodLabelSnapshot String?
   destinationSnapshot String?
   status           PaymentStatus         @default(PENDING)
-  amountRupiah     Int
+  amountMinor      Int
+  currency         String                @default("IDR")
   proofStoragePath String?
   proofUploadedAt  DateTime?
   verifiedAt       DateTime?
@@ -333,135 +317,35 @@ model PaymentStatusEvent {
   @@index([paymentId, createdAt])
 }
 
-model Membership {
-  id                String                       @id @onCreate(uuid())
-  customerId        String                       @unique
-  customer          Customer                     @relation(fields: [customerId], references: [id])
-  status            MembershipStatus             @default(ACTIVE)
-  activatedAt       DateTime                     @default(now()) @onCreate(now())
-  expiresAt         DateTime?
-  pointTransactions MembershipPointTransaction[]
-  createdAt         DateTime                     @default(now()) @onCreate(now())
-  updatedAt         temporal.UpdatedAt
-}
-
-model MembershipPointPolicy {
-  id                        String             @id @default("default")
-  pointsPerCompletedBooking Int                @default(0)
-  updatedByProfileId        String?
-  updatedBy                 Profile?           @relation("MembershipPointPolicyUpdater", fields: [updatedByProfileId], references: [id])
-  updatedAt                 temporal.UpdatedAt
-}
-
-model MembershipPointTransaction {
-  id             String       @id @onCreate(uuid())
-  membershipId   String
-  membership     Membership   @relation(fields: [membershipId], references: [id])
+model NotificationDelivery {
+  id             String    @id @onCreate(uuid())
+  idempotencyKey String    @unique
+  event          String
   bookingId      String?
-  booking        Booking?     @relation(fields: [bookingId], references: [id])
-  transactionId  String?
-  transaction    Transaction? @relation(fields: [transactionId], references: [id])
-  actorProfileId String?
-  actor          Profile?     @relation("MembershipPointActor", fields: [actorProfileId], references: [id])
-  deltaPoints    Int
-  reason         String
-  idempotencyKey String?      @unique
-  expiresAt      DateTime?
-  createdAt      DateTime     @default(now()) @onCreate(now())
+  recipient      String
+  status         String    @default("PENDING")
+  provider       String
+  attempts       Int       @default(0)
+  lastError      String?
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
 
-  @@index([membershipId, createdAt])
-  @@index([bookingId])
-  @@index([transactionId])
-}
-
-model HaircutModel {
-  id          String             @id @onCreate(uuid())
-  branchId    String?
-  branch      Branch?            @relation(fields: [branchId], references: [id])
-  title       String
-  description String?
-  imagePath   String
-  isPublished Boolean            @default(false)
-  sortOrder   Int                @default(0)
-  createdAt   DateTime           @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-
-  @@index([isPublished, sortOrder])
-}
-
-model CareerVacancy {
-  id           String             @id @onCreate(uuid())
-  title        String
-  description  String
-  isPublished  Boolean            @default(false)
-  publishedAt  DateTime?
-  closesAt     DateTime?
-  applications JobApplication[]
-  createdAt    DateTime           @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
-
-  @@index([isPublished, publishedAt])
-}
-
-model JobApplication {
-  id           String                      @id @onCreate(uuid())
-  vacancyId    String
-  vacancy      CareerVacancy               @relation(fields: [vacancyId], references: [id])
-  name         String
-  email        String
-  phone        String
-  message      String?
-  status       JobApplicationStatus        @default(SUBMITTED)
-  documents    ApplicationDocument[]
-  statusEvents JobApplicationStatusEvent[]
-  createdAt    DateTime                    @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
-
-  @@index([vacancyId, status])
-  @@index([createdAt])
-}
-
-model JobApplicationStatusEvent {
-  id             String                @id @onCreate(uuid())
-  applicationId  String
-  application    JobApplication        @relation(fields: [applicationId], references: [id])
-  fromStatus     JobApplicationStatus?
-  toStatus       JobApplicationStatus
-  actorProfileId String?
-  actor          Profile?              @relation("JobApplicationStatusActor", fields: [actorProfileId], references: [id])
-  note           String?
-  createdAt      DateTime              @default(now()) @onCreate(now())
-
-  @@index([applicationId, createdAt])
-}
-
-model ApplicationDocument {
-  id               String         @id @onCreate(uuid())
-  applicationId    String
-  application      JobApplication @relation(fields: [applicationId], references: [id])
-  storagePath      String
-  originalFileName String
-  mimeType         String
-  sizeBytes        Int
-  createdAt        DateTime       @default(now()) @onCreate(now())
-
-  @@index([applicationId])
-}
-
-model SiteContent {
-  id          String             @id @onCreate(uuid())
-  key         String             @unique
-  title       String
-  body        String
-  isPublished Boolean            @default(false)
-  createdAt   DateTime           @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-
-  @@index([isPublished])
+  @@index([bookingId, createdAt])
+  @@index([status, createdAt])
 }
 
 model SiteSetting {
   id            String             @id @default("default")
+  businessName  String?
+  tagline       String?
+  description   String?
+  currency      String             @default("IDR")
+  locale        String             @default("id-ID")
+  primaryColor  String?
+  accentColor   String?
+  contactPhone  String?
+  contactEmail  String?
   instagramUrl  String?
   tiktokUrl     String?
   facebookUrl   String?

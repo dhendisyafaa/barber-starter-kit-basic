@@ -5,6 +5,8 @@ Barber Starter Kit Basic is a standalone developer starter for building a brande
 
 The final commercial brand name is TBD. This repository must not contain Zeus BarberHouse as its product identity; Zeus is only the origin of the initial code baseline.
 
+See [feature-inventory.md](./feature-inventory.md) for the audited page, API, navigation, schema, and service boundaries implemented in this repository.
+
 ## Included in Basic (Core)
 - Public business website and configurable site/brand settings.
 - Branch and business-hours management.
@@ -25,10 +27,12 @@ These modules belong to Premium and must not be shipped in Basic:
 - Careers, vacancies, job applications and applicant documents.
 - Premium-only advanced reporting beyond essential booking operations.
 
-Do not remove shared entities merely because they have optional relations. Map the dependencies and migration impact before editing the schema.
+Premium pages, APIs, UI, services, and schema are excluded from this repository. A forward migration is required to remove their existing tables from a database; review its data-loss notes before applying it.
 
 ## Technical/product expectations
-- A buyer can customize brand identity, branches, currency and branch timezone without editing source files.
+- A buyer can customize brand identity (name, tagline, description, colors, logo, contacts and social links) through Site Settings without editing source files.
+- The default presentation uses neutral demo branding and contains no client-specific logos or marketing copy.
+- A buyer can customize branches, currency and branch timezone without editing source files.
 - Booking slot generation and conflict detection use the same time interval rules.
 - Concurrent requests cannot create overlapping active bookings for the same staff member.
 - Core data and payment status transitions are validated and auditable.

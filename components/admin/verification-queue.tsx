@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { AdminBookingItem } from "./admin-types";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney, sumMoney } from "@/lib/money";
 
 interface VerificationQueueProps {
   bookings: AdminBookingItem[];
@@ -19,6 +20,8 @@ interface VerificationQueueProps {
   onApprove: (bookingId: string) => Promise<boolean>;
   onReject: (bookingId: string) => Promise<boolean>;
   isLoading?: boolean;
+  currency?: string;
+  locale?: string;
 }
 
 export function VerificationQueue({
@@ -27,6 +30,8 @@ export function VerificationQueue({
   onApprove,
   onReject,
   isLoading = false,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: VerificationQueueProps) {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
@@ -66,10 +71,6 @@ export function VerificationQueue({
     }
   };
 
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID").format(val);
-  };
-
   return (
     <div className="min-w-0 bg-card border border-border p-3 sm:p-5 flex flex-col justify-between">
       <div>
@@ -107,11 +108,11 @@ export function VerificationQueue({
           ) : (
             bookings.map((booking) => {
               const totalAmount =
-                booking.transaction?.totalAmountRupiah ??
-                booking.items.reduce(
-                  (sum, it) => sum + (it.unitPriceRupiahSnapshot || 0),
-                  0,
+                booking.transaction?.totalAmountMinor ??
+                sumMoney(
+                  booking.items.map((it) => it.unitPriceMinorSnapshot || 0),
                 );
+              const itemCurrency = booking.transaction?.currency ?? currency;
               const payments = booking.transaction?.payments || [];
               const latestPayment = payments[0];
               const isBca = latestPayment?.method === "BANK_TRANSFER";
@@ -145,7 +146,7 @@ export function VerificationQueue({
                     <div className="flex min-w-0 flex-col">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-bold text-foreground">
-                          #ZEUS-BKG-{booking.id.slice(0, 6).toUpperCase()}
+                          #BKG-{booking.id.slice(0, 6).toUpperCase()}
                         </span>
                         <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-bold uppercase">
                           {booking.branch?.name || "Cabang tidak tersedia"}
@@ -160,7 +161,7 @@ export function VerificationQueue({
                           {booking.customer?.name || booking.guestName || "Pelanggan tamu"}
                         </span>
                         <span className="text-xs text-info font-bold font-mono">
-                          Rp {formatRupiah(totalAmount)}
+                          {formatMoney(totalAmount, itemCurrency, locale)}
                         </span>
                       </div>
 

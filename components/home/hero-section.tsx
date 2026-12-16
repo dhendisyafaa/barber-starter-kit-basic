@@ -1,15 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, Calendar, MapPin } from "lucide-react";
+import { ArrowDown, Calendar } from "lucide-react";
 
 export function HeroSection({
   branchCount,
   barberCount,
   logoUrl,
+  businessName,
+  tagline,
+  description,
 }: {
   branchCount: number;
   barberCount: number;
   logoUrl: string;
+  businessName: string;
+  tagline: string;
+  description: string;
 }) {
   return (
     <section className="hero-surface relative flex min-h-[680px] items-center overflow-hidden pt-28 sm:min-h-[760px]">
@@ -19,13 +25,10 @@ export function HeroSection({
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
           <h1 className="max-w-3xl font-heading text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
-            Feel at Home.
-            <br />
-            <span className="text-primary">Leave Refreshed.</span>
+            {tagline}
           </h1>
           <p className="mt-7 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-            Tempat potong rambut yang hangat, santai, dan presisi. Pilih
-            layanan, tentukan kursi, lalu datang dengan tenang.
+            {description}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -40,7 +43,7 @@ export function HeroSection({
               className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-foreground transition hover:border-primary"
             >
               <ArrowDown className="h-4 w-4" />
-              Explore Zeus
+              Lihat layanan
             </a>
           </div>
         </div>
@@ -49,17 +52,13 @@ export function HeroSection({
           <div className="absolute inset-5 rounded-[2rem] border border-primary/20" />
           <Image
             src={logoUrl}
-            alt="Zeus Barberhouse"
+            alt={businessName}
             fill
             sizes="(max-width: 1024px) 90vw, 420px"
             unoptimized
             className="relative z-10 object-contain p-20 sm:p-24"
             priority
           />
-          <div className="absolute bottom-7 left-7 z-20 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <MapPin className="h-4 w-4 text-primary" />
-            Bandung Raya
-          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:max-w-2xl">

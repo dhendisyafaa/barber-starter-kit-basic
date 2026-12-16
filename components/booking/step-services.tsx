@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Clock } from "lucide-react";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 export interface BookingServiceItem {
   id: string;
@@ -14,12 +15,16 @@ interface StepServicesProps {
   services: BookingServiceItem[];
   selectedServiceIds: string[];
   onToggleService: (serviceId: string) => void;
+  currency?: string;
+  locale?: string;
 }
 
 export function StepServices({
   services,
   selectedServiceIds,
   onToggleService,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: StepServicesProps) {
   return (
     <section id="step-layanan" className="flex flex-col gap-4">
@@ -66,7 +71,7 @@ export function StepServices({
                     {service.duration} menit
                   </span>
                   <span className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
-                    Rp {service.price.toLocaleString("id-ID")}
+                    {formatMoney(service.price, currency, locale)}
                     <span
                       className={`flex h-5 w-5 items-center justify-center border ${
                         isSelected

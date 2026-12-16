@@ -1,0 +1,407 @@
+[
+  {
+    "id": "dropTable.ApplicationDocument",
+    "label": "Drop table \"ApplicationDocument\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ApplicationDocument\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ApplicationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"ApplicationDocument\"",
+        "sql": "DROP TABLE \"public\".\"ApplicationDocument\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ApplicationDocument\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ApplicationDocument\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.HaircutModel",
+    "label": "Drop table \"HaircutModel\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HaircutModel"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HaircutModel\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HaircutModel\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HaircutModel\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"HaircutModel\"",
+        "sql": "DROP TABLE \"public\".\"HaircutModel\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HaircutModel\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HaircutModel\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HaircutModel\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.JobApplicationStatusEvent",
+    "label": "Drop table \"JobApplicationStatusEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "JobApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"JobApplicationStatusEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JobApplicationStatusEvent\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"JobApplicationStatusEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"JobApplicationStatusEvent\"",
+        "sql": "DROP TABLE \"public\".\"JobApplicationStatusEvent\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"JobApplicationStatusEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JobApplicationStatusEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"JobApplicationStatusEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.JobApplication",
+    "label": "Drop table \"JobApplication\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "JobApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"JobApplication\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JobApplication\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"JobApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"JobApplication\"",
+        "sql": "DROP TABLE \"public\".\"JobApplication\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"JobApplication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JobApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"JobApplication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.CareerVacancy",
+    "label": "Drop table \"CareerVacancy\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CareerVacancy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CareerVacancy\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CareerVacancy\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CareerVacancy\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"CareerVacancy\"",
+        "sql": "DROP TABLE \"public\".\"CareerVacancy\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CareerVacancy\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CareerVacancy\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CareerVacancy\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.MembershipPointPolicy",
+    "label": "Drop table \"MembershipPointPolicy\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MembershipPointPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MembershipPointPolicy\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MembershipPointPolicy\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MembershipPointPolicy\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"MembershipPointPolicy\"",
+        "sql": "DROP TABLE \"public\".\"MembershipPointPolicy\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MembershipPointPolicy\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MembershipPointPolicy\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MembershipPointPolicy\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.MembershipPointTransaction",
+    "label": "Drop table \"MembershipPointTransaction\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MembershipPointTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MembershipPointTransaction\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MembershipPointTransaction\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MembershipPointTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"MembershipPointTransaction\"",
+        "sql": "DROP TABLE \"public\".\"MembershipPointTransaction\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MembershipPointTransaction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MembershipPointTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MembershipPointTransaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Membership",
+    "label": "Drop table \"Membership\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Membership\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Membership\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Membership\"",
+        "sql": "DROP TABLE \"public\".\"Membership\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Membership\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Membership\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.SiteContent",
+    "label": "Drop table \"SiteContent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SiteContent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SiteContent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteContent\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SiteContent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"SiteContent\"",
+        "sql": "DROP TABLE \"public\".\"SiteContent\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SiteContent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteContent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SiteContent\""
+        }
+      }
+    ]
+  }
+]

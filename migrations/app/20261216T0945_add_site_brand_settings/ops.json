@@ -1,0 +1,422 @@
+[
+  {
+    "id": "column.public.SiteSetting.accentColor",
+    "label": "Add column \"accentColor\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accentColor",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accentColor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "accentColor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accentColor\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accentColor\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"accentColor\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accentColor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "accentColor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accentColor\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"accentColor\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "accentColor",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.businessName",
+    "label": "Add column \"businessName\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "businessName",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"businessName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "businessName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"businessName\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"businessName\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"businessName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"businessName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "businessName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"businessName\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"businessName\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "businessName",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.contactEmail",
+    "label": "Add column \"contactEmail\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contactEmail",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contactEmail\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactEmail"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contactEmail\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contactEmail\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"contactEmail\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contactEmail\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactEmail"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contactEmail\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"contactEmail\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactEmail",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.contactPhone",
+    "label": "Add column \"contactPhone\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contactPhone",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contactPhone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactPhone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contactPhone\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contactPhone\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"contactPhone\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contactPhone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactPhone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contactPhone\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"contactPhone\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "contactPhone",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.description",
+    "label": "Add column \"description\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "description"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"description\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"description\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "description"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"description\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"description\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "description",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.primaryColor",
+    "label": "Add column \"primaryColor\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "primaryColor",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"primaryColor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "primaryColor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"primaryColor\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"primaryColor\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"primaryColor\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"primaryColor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "primaryColor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"primaryColor\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"primaryColor\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "primaryColor",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.tagline",
+    "label": "Add column \"tagline\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tagline",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tagline\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "tagline"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tagline\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tagline\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"tagline\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tagline\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "tagline"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tagline\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"tagline\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "tagline",
+          "text"
+        ]
+      }
+    ]
+  }
+]

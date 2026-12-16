@@ -29,17 +29,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    {
-      url: absoluteUrl("/haircut-models"),
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/careers"),
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
   ];
 }

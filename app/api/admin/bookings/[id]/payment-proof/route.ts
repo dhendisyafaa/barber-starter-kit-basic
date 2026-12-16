@@ -5,8 +5,9 @@ import { handleError, ok } from '@/lib/api/response';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { db } from '@/src/prisma/db';
 import { z } from 'zod';
+import { PAYMENT_PROOF_BUCKET } from '@/lib/uploads/payment-proof';
 
-const BUCKET_NAME = 'payment-proofs';
+const BUCKET_NAME = PAYMENT_PROOF_BUCKET;
 
 export async function GET(
   request: NextRequest,

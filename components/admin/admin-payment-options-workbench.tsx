@@ -54,7 +54,7 @@ function PageFrame({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground antialiased">
       <AdminSidebar activeTab="payment-options" />
-      <main className="min-h-screen min-w-0 pl-0 lg:pl-72">
+      <main id="main-content" className="min-h-screen min-w-0 pl-0 lg:pl-72">
         <header className="sticky top-0 z-30 flex min-h-16 items-center border-b border-border bg-card/95 pl-14 pr-4 backdrop-blur-md sm:px-6 sm:pl-16 lg:pl-6">
           <div className="text-xs uppercase tracking-widest text-muted-foreground">
             Admin <span className="mx-2 text-subtle">/</span> Payment Options
@@ -190,7 +190,7 @@ export function AdminPaymentOptionsWorkbench() {
                 form.method === "CASH"
                   ? "Contoh: Bayar tunai di cabang"
                   : form.method === "QRIS"
-                    ? "Contoh: QRIS Zeus"
+                    ? "Contoh: QRIS bisnis"
                     : "Contoh: BCA"
               }
               className="block w-full border border-border bg-background p-3 text-sm text-foreground"

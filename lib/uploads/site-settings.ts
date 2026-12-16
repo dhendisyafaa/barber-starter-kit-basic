@@ -77,6 +77,15 @@ export async function readSiteSettingsUpload(request: Request) {
   }
 
   const input = siteSettingsSchema.parse({
+    businessName: getTextField(formData, "businessName"),
+    tagline: getTextField(formData, "tagline"),
+    description: getTextField(formData, "description"),
+    currency: getTextField(formData, "currency"),
+    locale: getTextField(formData, "locale"),
+    primaryColor: getTextField(formData, "primaryColor"),
+    accentColor: getTextField(formData, "accentColor"),
+    contactPhone: getTextField(formData, "contactPhone"),
+    contactEmail: getTextField(formData, "contactEmail"),
     instagramUrl: getTextField(formData, "instagramUrl"),
     tiktokUrl: getTextField(formData, "tiktokUrl"),
     facebookUrl: getTextField(formData, "facebookUrl"),

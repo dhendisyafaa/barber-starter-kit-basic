@@ -14,29 +14,36 @@ import {
   fetchAdminServiceReport,
   fetchAdminSchedules,
 } from "@/lib/admin/queries";
-import { AdminMembershipWorkbench } from "./admin-membership-workbench";
-import { AdminCareerWorkbench } from "./admin-career-workbench";
 import { AdminPaymentOptionsWorkbench } from "./admin-payment-options-workbench";
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_LOCALE,
+  formatMoney,
+} from "@/lib/money";
+import {
+  DEFAULT_TIMEZONE,
+  formatInTimeZone,
+  normalizeTimeZone,
+} from "@/lib/timezone";
+import {
+  getAdminBookingTargetStatuses,
+  isBookingStatus,
+} from "@/lib/services/booking-lifecycle";
 
 type Resource =
   | "bookings"
   | "branches"
   | "services"
   | "barbers"
-  | "haircut-models"
   | "schedules"
   | "reports"
-  | "membership"
-  | "payment-options"
-  | "career";
+  | "payment-options";
 type ConfiguredResource = Exclude<
   Resource,
   | "bookings"
   | "schedules"
   | "reports"
-  | "membership"
   | "payment-options"
-  | "career"
 >;
 type RecordData = Record<string, unknown>;
 type Option = { id: string; name: string };
@@ -45,6 +52,7 @@ type Field = {
   label: string;
   type?: "text" | "number" | "textarea" | "checkbox" | "select" | "file";
   required?: boolean;
+  placeholder?: string;
   options?: { value: string; label: string }[];
   optionSource?: "branches";
 };
@@ -52,7 +60,7 @@ type ResourceConfig = {
   title: string;
   description: string;
   endpoint: string;
-  columns: { key: string; label: string }[];
+  columns: { key: string; label: string; format?: "money" | "datetime" }[];
   createFields: Field[];
   updateFields?: Field[];
   filters?: {
@@ -81,21 +89,22 @@ const bookingStatuses = [
   "COMPLETED",
   "CANCELLED",
 ];
-function allowedBookingTransitions(status: unknown) {
-  if (status === "AWAITING_CONFIRMATION") return ["CONFIRMED", "REJECTED"];
-  if (status === "CONFIRMED") return ["COMPLETED"];
-  return [];
+function allowedBookingTransitions(status: unknown): string[] {
+  if (!isBookingStatus(status)) return [];
+  return getAdminBookingTargetStatuses(status);
 }
 const field = (
   name: string,
   label: string,
   type: Field["type"] = "text",
   required = false,
+  placeholder?: string,
 ): Field => ({
   name,
   label,
   type,
   required,
+  placeholder,
 });
 const branchField = (required = true): Field => ({
   name: "branchId",
@@ -117,6 +126,7 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       { key: "city", label: "City" },
       { key: "address", label: "Address" },
       { key: "phone", label: "Phone" },
+      { key: "timezone", label: "Timezone (IANA)" },
       { key: "isActive", label: "Status" },
     ],
     createFields: [
@@ -126,6 +136,7 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       field("city", "City", "text", true),
       field("phone", "Phone"),
       field("mapsUrl", "Google Maps URL"),
+      field("timezone", "Timezone (IANA)", "text", false, "Asia/Jakarta"),
     ],
     updateFields: [
       field("name", "Name"),
@@ -134,6 +145,7 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       field("city", "City"),
       field("phone", "Phone"),
       field("mapsUrl", "Google Maps URL"),
+      field("timezone", "Timezone (IANA)", "text", false, "Asia/Jakarta"),
       field("isActive", "Active", "checkbox"),
     ],
     archiveLabel: "Arsipkan cabang",
@@ -145,7 +157,7 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
     endpoint: "/api/admin/services",
     columns: [
       { key: "name", label: "Name" },
-      { key: "priceRupiah", label: "Price (IDR)" },
+      { key: "priceMinor", label: "Price (minor units)", format: "money" },
       { key: "durationMinutes", label: "Minutes" },
       { key: "sortOrder", label: "Order" },
       { key: "isActive", label: "Status" },
@@ -153,14 +165,14 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
     createFields: [
       field("name", "Name", "text", true),
       field("description", "Description", "textarea"),
-      field("priceRupiah", "Price (IDR)", "number", true),
+      field("priceMinor", "Price (minor units)", "number", true),
       field("durationMinutes", "Duration (minutes)", "number", true),
       field("sortOrder", "Display order", "number"),
     ],
     updateFields: [
       field("name", "Name"),
       field("description", "Description", "textarea"),
-      field("priceRupiah", "Price (IDR)", "number"),
+      field("priceMinor", "Price (minor units)", "number"),
       field("durationMinutes", "Duration (minutes)", "number"),
       field("sortOrder", "Display order", "number"),
       field("isActive", "Active", "checkbox"),
@@ -204,29 +216,6 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       field("isActive", "Active", "checkbox"),
     ],
     archiveLabel: "Archive barber",
-    multipart: true,
-  },
-  "haircut-models": {
-    title: "Haircut Models",
-    description: "Kelola galeri haircut dengan foto yang diunggah langsung.",
-    endpoint: "/api/admin/haircut-models",
-    columns: [
-      { key: "imageUrl", label: "Gambar" },
-      { key: "title", label: "Title" },
-      { key: "description", label: "Description" },
-      { key: "createdAt", label: "Created" },
-    ],
-    createFields: [
-      field("title", "Judul", "text", true),
-      field("description", "Deskripsi", "textarea"),
-      field("image", "Gambar", "file", true),
-    ],
-    updateFields: [
-      field("title", "Judul", "text", true),
-      field("description", "Deskripsi", "textarea"),
-      field("image", "Gambar baru (opsional)", "file"),
-    ],
-    archiveLabel: "Hapus model",
     multipart: true,
   },
 };
@@ -273,12 +262,24 @@ function getValue(row: RecordData, path: string): unknown {
   }, row);
 }
 
-function displayValue(value: unknown): string {
+function displayValue(
+  value: unknown,
+  options: { locale?: string; timeZone?: string } = {},
+): string {
+  const locale = options.locale || DEFAULT_LOCALE;
   if (typeof value === "boolean") return value ? "Active" : "Inactive";
   if (value === null || value === undefined || value === "") return "-";
-  if (typeof value === "number") return value.toLocaleString("id-ID");
+  if (typeof value === "number")
+    return new Intl.NumberFormat(locale).format(value);
   if (typeof value === "string" && /^\d{4}-\d\d-\d\dT/.test(value)) {
-    return new Date(value).toLocaleString("id-ID");
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return formatInTimeZone(
+      date,
+      options.timeZone || DEFAULT_TIMEZONE,
+      locale,
+      { dateStyle: "medium", timeStyle: "short" },
+    );
   }
   return String(value);
 }
@@ -303,7 +304,7 @@ function PageShell({
             Admin <span className="mx-2 text-subtle">/</span> {title}
           </div>
         </header>
-        <main className="min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <main id="main-content" className="min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
           <div>
             <h1 className="font-heading text-3xl font-bold uppercase tracking-wide">
               {title}
@@ -366,7 +367,15 @@ function EmptyState({ children = "No records found." }: { children?: string }) {
   );
 }
 
-function ResourcePage({ resource }: { resource: keyof typeof configs }) {
+function ResourcePage({
+  resource,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  resource: keyof typeof configs;
+  currency?: string;
+  locale?: string;
+}) {
   const config = configs[resource];
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -637,6 +646,9 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
                     >
                       {config.columns.map((column) => {
                         const value = getValue(row, column.key);
+                        const rowTimeZone =
+                          normalizeTimeZone(String(row.timezone ?? "")) ??
+                          DEFAULT_TIMEZONE;
                         return (
                           <td
                             key={column.key}
@@ -660,9 +672,23 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
                                     : "Image missing - upload a replacement."}
                                 </span>
                               )
+                            ) : column.format === "money" ? (
+                              <span className="line-clamp-3 break-words">
+                                {formatMoney(
+                                  Number(value ?? 0),
+                                  currency,
+                                  locale,
+                                )}
+                              </span>
                             ) : (
                               <span className="line-clamp-3 break-words">
-                                {displayValue(value)}
+                                {displayValue(value, {
+                                  locale,
+                                  timeZone:
+                                    column.format === "datetime"
+                                      ? rowTimeZone
+                                      : undefined,
+                                })}
                               </span>
                             )}
                           </td>
@@ -797,6 +823,7 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
                       required={item.required}
                       type={item.type === "number" ? "number" : "text"}
                       min={item.type === "number" ? 0 : undefined}
+                      placeholder={item.placeholder}
                       value={String(value ?? "")}
                       onChange={(event) =>
                         setFormValues((current) => ({
@@ -842,7 +869,11 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
   );
 }
 
-function BookingsPage() {
+function BookingsPage({
+  locale = DEFAULT_LOCALE,
+}: {
+  locale?: string;
+}) {
   const [branchId, setBranchId] = useState("");
   const [status, setStatus] = useState("");
   const [updates, setUpdates] = useState<
@@ -1046,6 +1077,9 @@ function BookingsPage() {
               const services = items
                 .map((item) => String(item.serviceNameSnapshot || "Service"))
                 .join(", ");
+              const branchTimeZone =
+                normalizeTimeZone(String(branch?.timezone ?? "")) ??
+                DEFAULT_TIMEZONE;
               const allowedStatuses = allowedBookingTransitions(row.status);
               const bookingUpdate = updates[id] || {
                 status: allowedStatuses[0] || "",
@@ -1068,8 +1102,11 @@ function BookingsPage() {
                         </span>
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {displayValue(row.startsAt || row.createdAt)} -{" "}
-                        {String(branch?.name || "Branch unavailable")} -{" "}
+                        {displayValue(row.startsAt || row.createdAt, {
+                          locale,
+                          timeZone: branchTimeZone,
+                        })}{" "}
+                        - {String(branch?.name || "Branch unavailable")} -{" "}
                         {String(barber?.name || "No barber")}
                       </div>
                       <div className="mt-2 text-sm text-foreground">
@@ -1527,7 +1564,13 @@ function SchedulesPage() {
   );
 }
 
-function ReportsPage() {
+function ReportsPage({
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  currency?: string;
+  locale?: string;
+}) {
   const [branchId, setBranchId] = useState("");
   const branchesQuery = useQuery({
     queryKey: adminQueryKeys.branches.list({ page: 1, limit: 100 }),
@@ -1559,6 +1602,8 @@ function ReportsPage() {
       : null;
   const isLoading =
     summaryQuery.isPending || servicesQuery.isPending || barbersQuery.isPending;
+  const activeCurrency = data?.currency ?? currency;
+  const activeLocale = data?.locale ?? locale;
   const reportError =
     summaryQuery.error ||
     servicesQuery.error ||
@@ -1619,18 +1664,32 @@ function ReportsPage() {
           <Card title="Operational summary">
             <div className="grid gap-px bg-muted sm:grid-cols-2 lg:grid-cols-4">
               {[
-                ["Bookings today", data.metrics.totalBookingsToday],
-                ["Awaiting confirmation", data.metrics.queueCount],
-                ["Revenue today (IDR)", data.metrics.revenueToday],
-                ["Active members", data.metrics.totalActiveMembers],
-              ].map(([label, value]) => (
-                <div key={String(label)} className="bg-card p-4">
+                {
+                  label: "Bookings today",
+                  text: displayValue(data.metrics.totalBookingsToday, {
+                    locale: activeLocale,
+                  }),
+                },
+                {
+                  label: "Awaiting confirmation",
+                  text: displayValue(data.metrics.queueCount, {
+                    locale: activeLocale,
+                  }),
+                },
+                {
+                  label: "Revenue today",
+                  text: formatMoney(
+                    data.metrics.revenueToday,
+                    activeCurrency,
+                    activeLocale,
+                  ),
+                },
+              ].map((item) => (
+                <div key={item.label} className="bg-card p-4">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {displayValue(label)}
+                    {item.label}
                   </div>
-                  <div className="mt-2 text-2xl font-bold">
-                    {displayValue(value)}
-                  </div>
+                  <div className="mt-2 text-2xl font-bold">{item.text}</div>
                 </div>
               ))}
             </div>
@@ -1638,7 +1697,10 @@ function ReportsPage() {
           <div className="grid gap-6 xl:grid-cols-2">
             <Card title="Services report">
               <p className="border-b border-border px-4 py-3 text-xs text-muted-foreground">
-                Total orders: {displayValue(data.services.totalOrders)}
+                Total orders:{" "}
+                {displayValue(data.services.totalOrders, {
+                  locale: activeLocale,
+                })}
               </p>
               {data.services.distribution.length === 0 ? (
                 <EmptyState>No service data returned by the API.</EmptyState>
@@ -1648,7 +1710,7 @@ function ReportsPage() {
                     <thead className="bg-background text-[10px] uppercase text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3">Service</th>
-                        <th className="px-4 py-3">Price (IDR)</th>
+                        <th className="px-4 py-3">Price</th>
                         <th className="px-4 py-3">Orders</th>
                         <th className="px-4 py-3">Share</th>
                       </tr>
@@ -1657,16 +1719,25 @@ function ReportsPage() {
                       {data.services.distribution.map((row) => (
                         <tr key={String(row.id)}>
                           <td className="px-4 py-3">
-                            {displayValue(row.name)}
+                            {displayValue(row.name, { locale: activeLocale })}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.priceRupiah)}
+                            {formatMoney(
+                              row.priceMinor,
+                              activeCurrency,
+                              activeLocale,
+                            )}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.orderCount)}
+                            {displayValue(row.orderCount, {
+                              locale: activeLocale,
+                            })}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.percentage)}%
+                            {displayValue(row.percentage, {
+                              locale: activeLocale,
+                            })}
+                            %
                           </td>
                         </tr>
                       ))}
@@ -1677,8 +1748,14 @@ function ReportsPage() {
             </Card>
             <Card title="Barbers report">
               <p className="border-b border-border px-4 py-3 text-xs text-muted-foreground">
-                {data.barbers.totalOnDuty} in service /{" "}
-                {data.barbers.totalChairs} capsters
+                {displayValue(data.barbers.totalOnDuty, {
+                  locale: activeLocale,
+                })}{" "}
+                in service /{" "}
+                {displayValue(data.barbers.totalChairs, {
+                  locale: activeLocale,
+                })}{" "}
+                capsters
               </p>
               {data.barbers.roster.length === 0 ? (
                 <EmptyState>No barber data returned by the API.</EmptyState>
@@ -1697,16 +1774,20 @@ function ReportsPage() {
                       {data.barbers.roster.map((row) => (
                         <tr key={String(row.id)}>
                           <td className="px-4 py-3">
-                            {displayValue(row.name)}
+                            {displayValue(row.name, { locale: activeLocale })}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.branch)}
+                            {displayValue(row.branch, { locale: activeLocale })}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.statusText)}
+                            {displayValue(row.statusText, {
+                              locale: activeLocale,
+                            })}
                           </td>
                           <td className="px-4 py-3">
-                            {displayValue(row.todayCuts)}
+                            {displayValue(row.todayCuts, {
+                              locale: activeLocale,
+                            })}
                           </td>
                         </tr>
                       ))}
@@ -1726,18 +1807,26 @@ function ReportsPage() {
                     <tr>
                       <th className="px-4 py-3">Day</th>
                       <th className="px-4 py-3">Bookings</th>
-                      <th className="px-4 py-3">Revenue (IDR)</th>
+                      <th className="px-4 py-3">Revenue</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {data.weeklyTrends.map((row) => (
                       <tr key={String(row.day)}>
-                        <td className="px-4 py-3">{displayValue(row.day)}</td>
                         <td className="px-4 py-3">
-                          {displayValue(row.bookings)}
+                          {displayValue(row.day, { locale: activeLocale })}
                         </td>
                         <td className="px-4 py-3">
-                          {displayValue(row.revenue)}
+                          {displayValue(row.bookings, {
+                            locale: activeLocale,
+                          })}
+                        </td>
+                        <td className="px-4 py-3">
+                          {formatMoney(
+                            row.revenue,
+                            activeCurrency,
+                            activeLocale,
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -1752,12 +1841,20 @@ function ReportsPage() {
   );
 }
 
-export function AdminResourceWorkbench({ resource }: { resource: Resource }) {
-  if (resource === "bookings") return <BookingsPage />;
+export function AdminResourceWorkbench({
+  resource,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  resource: Resource;
+  currency?: string;
+  locale?: string;
+}) {
+  if (resource === "bookings")
+    return <BookingsPage locale={locale} />;
   if (resource === "schedules") return <SchedulesPage />;
-  if (resource === "reports") return <ReportsPage />;
-  if (resource === "membership") return <AdminMembershipWorkbench />;
+  if (resource === "reports")
+    return <ReportsPage currency={currency} locale={locale} />;
   if (resource === "payment-options") return <AdminPaymentOptionsWorkbench />;
-  if (resource === "career") return <AdminCareerWorkbench />;
-  return <ResourcePage resource={resource} />;
+  return <ResourcePage resource={resource} currency={currency} locale={locale} />;
 }

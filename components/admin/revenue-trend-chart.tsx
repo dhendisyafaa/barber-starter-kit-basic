@@ -1,12 +1,19 @@
 "use client";
 
 import type { WeeklyTrendItem } from "./admin-types";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 interface RevenueTrendChartProps {
   trends?: WeeklyTrendItem[];
+  currency?: string;
+  locale?: string;
 }
 
-export function RevenueTrendChart({ trends = [] }: RevenueTrendChartProps) {
+export function RevenueTrendChart({
+  trends = [],
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: RevenueTrendChartProps) {
   const maxRevenue = Math.max(0, ...trends.map((trend) => trend.revenue));
 
   return (
@@ -49,7 +56,7 @@ export function RevenueTrendChart({ trends = [] }: RevenueTrendChartProps) {
                   <div
                     className="w-5/6 border-t-2 border-info bg-primary"
                     style={{ height: `${height}%` }}
-                    title={`${trend.day}: Rp ${trend.revenue.toLocaleString("id-ID")}`}
+                    title={`${trend.day}: ${formatMoney(trend.revenue, currency, locale)}`}
                   />
                 </div>
                 <span className="text-center text-[10px] font-bold uppercase text-foreground">
@@ -59,7 +66,7 @@ export function RevenueTrendChart({ trends = [] }: RevenueTrendChartProps) {
                   {trend.bookings} booking
                 </span>
                 <span className="text-center text-[10px] text-muted-foreground">
-                  Rp {trend.revenue.toLocaleString("id-ID")}
+                  {formatMoney(trend.revenue, currency, locale)}
                 </span>
               </div>
             );

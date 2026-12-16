@@ -5,6 +5,7 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'UNPROCESSABLE'
+  | 'RATE_LIMITED'
   | 'PAYLOAD_TOO_LARGE'
   | 'UNSUPPORTED_MEDIA_TYPE'
   | 'INTERNAL_ERROR';
@@ -15,6 +16,7 @@ export class AppError extends Error {
     message: string,
     public readonly status: number,
     public readonly details?: unknown[],
+    public readonly headers?: Record<string, string>,
   ) {
     super(message);
     this.name = 'AppError';
@@ -47,6 +49,16 @@ export function validationError(message: string, details?: unknown[]) {
 
 export function payloadTooLarge() {
   return new AppError('PAYLOAD_TOO_LARGE', 'Ukuran request melebihi batas maksimum', 413);
+}
+
+export function rateLimited(retryAfterSeconds: number) {
+  return new AppError(
+    'RATE_LIMITED',
+    'Terlalu banyak permintaan. Silakan coba lagi nanti',
+    429,
+    undefined,
+    { 'Retry-After': String(Math.max(1, retryAfterSeconds)) },
+  );
 }
 
 export function unsupportedMediaType() {

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { AdminResourceWorkbench } from "@/components/admin/admin-resource-workbench";
 import { requireAdminPage } from "@/lib/admin/page-auth";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const resources = [
   "bookings",
@@ -8,11 +10,8 @@ const resources = [
   "services",
   "barbers",
   "schedules",
-  "haircut-models",
   "reports",
-  "membership",
   "payment-options",
-  "career",
 ] as const;
 
 export default async function AdminResourcePage({
@@ -25,5 +24,13 @@ export default async function AdminResourcePage({
   const selectedResource = resources.find((candidate) => candidate === resource);
   if (!selectedResource) notFound();
 
-  return <AdminResourceWorkbench resource={selectedResource} />;
+  await connection();
+  const settings = await getSiteSettings();
+  return (
+    <AdminResourceWorkbench
+      resource={selectedResource}
+      currency={settings.currency}
+      locale={settings.locale}
+    />
+  );
 }

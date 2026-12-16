@@ -30,7 +30,7 @@ export function BranchesSection({ branches }: { branches: Branch[] }) {
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 pb-8 text-center">
           <h2 className="font-heading text-3xl font-extrabold uppercase tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            Lokasi Zeus
+            Lokasi Cabang
           </h2>
           <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">
             Informasi lokasi dan jadwal operasional dari cabang aktif.

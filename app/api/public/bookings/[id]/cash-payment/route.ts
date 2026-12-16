@@ -3,10 +3,13 @@ import { z } from 'zod';
 import { forbidden, notFound } from '@/lib/api/errors';
 import { getSession } from '@/lib/api/auth';
 import { assertSameOrigin, readJson } from '@/lib/api/request';
+import { enforceRateLimit, RATE_LIMITS } from '@/lib/api/rate-limit';
 import { handleError, ok } from '@/lib/api/response';
 import { verifyGuestBookingAccessToken } from '@/lib/api/guest-booking-access';
+import { canAccessBookingAsCustomerOrGuest } from '@/lib/api/booking-access';
 import { confirmCashBooking } from '@/lib/services/booking.service';
 import { db } from '@/src/prisma/db';
+import { notifyBookingEvent } from '@/lib/notifications/service';
 
 const cashPaymentSchema = z.object({
   paymentOptionId: z.string().uuid(),
@@ -18,6 +21,7 @@ export async function POST(
 ) {
   try {
     assertSameOrigin(request);
+    enforceRateLimit(request, "cash-payment", RATE_LIMITS.cashPaymentConfirm);
     const { id } = await params;
     z.string().uuid().parse(id);
 
@@ -25,26 +29,41 @@ export async function POST(
     if (!booking) throw notFound('Booking');
 
     const user = await getSession();
-    let isOwner = false;
+    let profileRole: string | null = null;
+    let profileCustomerId: string | null = null;
     if (user) {
       const profile = await db.orm.public.Profile.first({
         authUserId: user.id,
       });
-      if (profile?.role === 'CUSTOMER') {
+      profileRole = profile?.role ?? null;
+      if (profile) {
         const customer = await db.orm.public.Customer.first({
           profileId: profile.id,
         });
-        isOwner = customer?.id === booking.customerId;
+        profileCustomerId = customer?.id ?? null;
       }
     }
 
     const guestToken = request.headers.get('x-booking-access-token') ?? '';
-    if (!isOwner && !verifyGuestBookingAccessToken(guestToken, booking.id)) {
+    if (!canAccessBookingAsCustomerOrGuest({
+      profileRole,
+      profileCustomerId,
+      bookingCustomerId: booking.customerId,
+      guestTokenValid: verifyGuestBookingAccessToken(guestToken, booking.id),
+    })) {
       throw forbidden('Anda tidak memiliki akses untuk mengonfirmasi booking ini');
     }
 
     const input = cashPaymentSchema.parse(await readJson(request));
+    if (booking.holdExpiresAt && booking.holdExpiresAt <= new Date()) {
+      await notifyBookingEvent({ event: 'hold_expired', bookingId: id });
+    }
     const result = await confirmCashBooking(id, input.paymentOptionId);
+    await notifyBookingEvent({
+      event: 'booking_confirmed',
+      bookingId: id,
+      paymentId: result.payment.id,
+    });
 
     return ok({
       bookingId: id,

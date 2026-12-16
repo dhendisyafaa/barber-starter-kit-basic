@@ -11,7 +11,7 @@ const rawBranchScheduleObject = z.object({
   dayOfWeek: z.number().int().min(0).max(6),
   openMinute: minuteRange,
   closeMinute: minuteRange,
-});
+}).strict();
 
 export const createBranchScheduleSchema = rawBranchScheduleObject.refine(
   (d) => d.closeMinute > d.openMinute,
@@ -28,7 +28,7 @@ const rawBarberScheduleObject = z.object({
   endMinute: minuteRange,
   breakStartMinute: minuteRange.optional(),
   breakEndMinute: minuteRange.optional(),
-});
+}).strict();
 
 export const createBarberScheduleSchema = rawBarberScheduleObject.refine(
   (d) => d.endMinute > d.startMinute,
@@ -40,11 +40,13 @@ export const createBarberScheduleSchema = rawBarberScheduleObject.refine(
 
 export const updateBranchScheduleSchema = rawBranchScheduleObject
   .omit({ branchId: true, dayOfWeek: true })
-  .partial();
+  .partial()
+  .strict();
 
 export const updateBarberScheduleSchema = rawBarberScheduleObject
   .omit({ barberId: true, dayOfWeek: true })
-  .partial();
+  .partial()
+  .strict();
 
 export type CreateBranchScheduleInput = z.infer<typeof createBranchScheduleSchema>;
 export type CreateBarberScheduleInput = z.infer<typeof createBarberScheduleSchema>;

@@ -35,7 +35,6 @@ export const publicQueryKeys = {
   branches: ['public', 'branches'] as const,
   paymentOptions: ['public', 'payment-options'] as const,
   barbers: (branchId: string) => ['public', 'barbers', { branchId }] as const,
-  vacancies: ['public', 'vacancies'] as const,
   siteSettings: ['public', 'site-settings'] as const,
   availability: (branchId: string, barberId: string, date: string, duration: number) =>
     ['public', 'availability', { branchId, barberId, date, duration }] as const,
@@ -45,6 +44,5 @@ export const customerQueryKeys = {
   profile: ['customer', 'profile'] as const,
   bookingProfile: ['customer', 'booking-profile'] as const,
   bookings: ['customer', 'bookings'] as const,
-  membership: ['customer', 'membership'] as const,
   transactions: ['customer', 'transactions'] as const,
 };

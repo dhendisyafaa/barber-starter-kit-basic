@@ -1,49 +1,31 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/api/auth";
-import { forbidden, notFound, unprocessable } from "@/lib/api/errors";
-import { ok, handleError } from "@/lib/api/response";
-import { verifyGuestBookingAccessToken } from "@/lib/api/guest-booking-access";
-import { markBookingAwaitingConfirmation } from "@/lib/services/booking.service";
-import { payloadTooLarge, validationError } from "@/lib/api/errors";
+import {
+  forbidden,
+  notFound,
+  payloadTooLarge,
+  unprocessable,
+  validationError,
+} from "@/lib/api/errors";
 import { assertSameOrigin } from "@/lib/api/request";
+import { enforceRateLimit, RATE_LIMITS } from "@/lib/api/rate-limit";
+import { handleError, ok } from "@/lib/api/response";
+import { verifyGuestBookingAccessToken } from "@/lib/api/guest-booking-access";
+import { canAccessBookingAsCustomerOrGuest } from "@/lib/api/booking-access";
+import { markBookingAwaitingConfirmation } from "@/lib/services/booking.service";
 import { getPrivateStorageBucket } from "@/lib/supabase/private-storage";
+import {
+  PAYMENT_PROOF_BUCKET,
+  PAYMENT_PROOF_FILE_SIZE_LIMIT,
+  PAYMENT_PROOF_MAX_MB,
+  PAYMENT_PROOF_MAX_REQUEST_BYTES,
+  PAYMENT_PROOF_MIME_TYPES,
+  validatePaymentProofFileBytes,
+  validatePaymentProofFileMetadata,
+} from "@/lib/uploads/payment-proof";
 import { db } from "@/src/prisma/db";
-
-const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 5 MB
-const MAX_REQUEST_SIZE_BYTES = MAX_FILE_SIZE_BYTES + 64 * 1024;
-const BUCKET_NAME = "payment-proofs";
-const FILE_TYPES = {
-  "image/jpeg": {
-    extension: "jpg",
-    matches: (bytes: Uint8Array) =>
-      bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff,
-  },
-  "image/png": {
-    extension: "png",
-    matches: (bytes: Uint8Array) =>
-      bytes[0] === 0x89 &&
-      bytes[1] === 0x50 &&
-      bytes[2] === 0x4e &&
-      bytes[3] === 0x47 &&
-      bytes[4] === 0x0d &&
-      bytes[5] === 0x0a &&
-      bytes[6] === 0x1a &&
-      bytes[7] === 0x0a,
-  },
-  "image/webp": {
-    extension: "webp",
-    matches: (bytes: Uint8Array) =>
-      bytes[0] === 0x52 &&
-      bytes[1] === 0x49 &&
-      bytes[2] === 0x46 &&
-      bytes[3] === 0x46 &&
-      bytes[8] === 0x57 &&
-      bytes[9] === 0x45 &&
-      bytes[10] === 0x42 &&
-      bytes[11] === 0x50,
-  },
-};
+import { notifyBookingEvent } from "@/lib/notifications/service";
 
 export async function POST(
   request: NextRequest,
@@ -51,6 +33,7 @@ export async function POST(
 ) {
   try {
     assertSameOrigin(request);
+    enforceRateLimit(request, "payment-proof", RATE_LIMITS.paymentProofUpload);
     const { id } = await params;
     z.string().uuid().parse(id);
 
@@ -58,21 +41,28 @@ export async function POST(
     if (!booking) throw notFound("Booking");
 
     const user = await getSession();
-    let isOwner = false;
+    let profileRole: string | null = null;
+    let profileCustomerId: string | null = null;
     if (user) {
       const profile = await db.orm.public.Profile.first({
         authUserId: user.id,
       });
-      if (profile?.role === "CUSTOMER") {
+      profileRole = profile?.role ?? null;
+      if (profile) {
         const customer = await db.orm.public.Customer.first({
           profileId: profile.id,
         });
-        isOwner = customer?.id === booking.customerId;
+        profileCustomerId = customer?.id ?? null;
       }
     }
 
     const guestToken = request.headers.get("x-booking-access-token") ?? "";
-    if (!isOwner && !verifyGuestBookingAccessToken(guestToken, booking.id)) {
+    if (!canAccessBookingAsCustomerOrGuest({
+      profileRole,
+      profileCustomerId,
+      bookingCustomerId: booking.customerId,
+      guestTokenValid: verifyGuestBookingAccessToken(guestToken, booking.id),
+    })) {
       throw forbidden(
         "Anda tidak memiliki akses untuk mengirim bukti booking ini",
       );
@@ -81,6 +71,7 @@ export async function POST(
       throw unprocessable("Booking ini tidak lagi menunggu pembayaran");
     }
     if (booking.holdExpiresAt && booking.holdExpiresAt <= new Date()) {
+      await notifyBookingEvent({ event: "hold_expired", bookingId: id });
       throw unprocessable(
         "Waktu pembayaran telah habis. Silakan buat booking baru",
       );
@@ -99,7 +90,7 @@ export async function POST(
     if (!Number.isSafeInteger(contentLength) || contentLength <= 0) {
       throw validationError("Content-Length upload tidak valid");
     }
-    if (contentLength > MAX_REQUEST_SIZE_BYTES) {
+    if (contentLength > PAYMENT_PROOF_MAX_REQUEST_BYTES) {
       throw payloadTooLarge();
     }
 
@@ -116,29 +107,39 @@ export async function POST(
       );
     }
 
-    if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
-      throw unprocessable("Ukuran file harus lebih dari 0 dan maksimal 5 MB");
+    const metadata = validatePaymentProofFileMetadata({
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    });
+    if (!metadata.ok) {
+      if (metadata.reason === "unsupported_type") {
+        throw validationError("Gunakan file JPEG, PNG, atau WebP");
+      }
+      if (metadata.reason === "invalid_extension") {
+        throw validationError(
+          "Ekstensi file harus sesuai dengan tipe gambar (jpg/jpeg, png, atau webp)",
+        );
+      }
+      throw unprocessable(
+        `Ukuran file harus lebih dari 0 dan maksimal ${PAYMENT_PROOF_MAX_MB} MB`,
+      );
     }
 
-    const fileType = Object.entries(FILE_TYPES).find(
-      ([mimeType]) => mimeType === file.type,
-    )?.[1];
-    if (!fileType) throw validationError("Gunakan file JPEG, PNG, atau WebP");
-
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!fileType.matches(bytes)) {
+    if (!validatePaymentProofFileBytes(metadata.mimeType, bytes)) {
       throw validationError(
         "Isi file tidak sesuai dengan tipe gambar yang diizinkan",
       );
     }
 
-    const storagePath = `${id}/${crypto.randomUUID()}.${fileType.extension}`;
-    const storage = await getPrivateStorageBucket(BUCKET_NAME, {
-      fileSizeLimit: "5MB",
-      allowedMimeTypes: Object.keys(FILE_TYPES),
+    const storagePath = `${id}/${crypto.randomUUID()}.${metadata.extension}`;
+    const storage = await getPrivateStorageBucket(PAYMENT_PROOF_BUCKET, {
+      fileSizeLimit: PAYMENT_PROOF_FILE_SIZE_LIMIT,
+      allowedMimeTypes: [...PAYMENT_PROOF_MIME_TYPES],
     });
     const { error: uploadError } = await storage.upload(storagePath, bytes, {
-      contentType: file.type,
+      contentType: metadata.mimeType,
       upsert: false,
     });
     if (uploadError) throw uploadError;
@@ -156,6 +157,12 @@ export async function POST(
         console.error("[Payment proof cleanup failed]", cleanupError);
       throw error;
     }
+
+    await notifyBookingEvent({
+      event: "payment_proof_received",
+      bookingId: id,
+      paymentId: result.payment.id,
+    });
 
     return ok({
       bookingId: id,

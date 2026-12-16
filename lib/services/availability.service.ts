@@ -1,29 +1,58 @@
 import { and } from '@prisma/orm-postgres/orm-client';
 import { db } from '@/src/prisma/db';
+import {
+  DEFAULT_TIMEZONE,
+  getDayBounds,
+  getLocalWeekday,
+  normalizeTimeZone,
+  tryResolveLocalDateTime,
+} from '@/lib/timezone';
+import {
+  getBlockedInterval,
+  hasActiveBlockingOverlap,
+  MAX_BUFFER_MINUTES,
+  normalizeBufferMinutes,
+} from './booking-intervals';
 
 const SLOT_INTERVAL_MINUTES = 30;
-
-function dayStartInBandung(date: string) {
-  return new Date(`${date}T00:00:00.000+07:00`);
-}
+const BUFFER_LOOKBACK_MS = MAX_BUFFER_MINUTES * 60 * 1000;
 
 export async function getAvailableTimeSlots({
   branchId,
   barberId,
   date,
   durationMinutes,
+  bufferMinutes,
 }: {
   branchId: string;
   barberId: string;
   date: string;
   durationMinutes: number;
+  /**
+   * Current policy buffer. Pass the value being persisted by the caller so slot
+   * generation sees the same buffer as the booking and conflict checks. When
+   * omitted (public availability endpoint), the current BookingPolicy is loaded.
+   */
+  bufferMinutes?: number;
 }) {
-  const dayOfWeek = new Date(`${date}T00:00:00.000Z`).getUTCDay();
-  const dayStart = dayStartInBandung(date);
-  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
-  const [branch, barber, branchSchedule, barberSchedule, timeOff, bookings] =
+  const [branch, policy] = await Promise.all([
+    db.orm.public.Branch.first({ id: branchId, isActive: true }),
+    bufferMinutes === undefined
+      ? db.orm.public.BookingPolicy.first({ id: 'default' })
+      : Promise.resolve(null),
+  ]);
+  if (!branch) return [];
+
+  const timeZone = normalizeTimeZone(branch.timezone) ?? DEFAULT_TIMEZONE;
+  const dayOfWeek = getLocalWeekday(date);
+  const { start: dayStart, end: dayEnd } = getDayBounds(date, timeZone);
+  // A candidate slot may be followed by its buffer and an existing booking may
+  // still occupy its own trailing buffer from before this day starts.
+  const windowStart = new Date(dayStart.getTime() - BUFFER_LOOKBACK_MS);
+  const windowEnd = new Date(dayEnd.getTime() + BUFFER_LOOKBACK_MS);
+
+  const [barber, branchSchedule, barberSchedule, timeOff, bookings] =
     await Promise.all([
-      db.orm.public.Branch.first({ id: branchId, isActive: true }),
       db.orm.public.Barber.first({ id: barberId, branchId, isActive: true }),
       db.orm.public.BranchSchedule.first({ branchId, dayOfWeek }),
       db.orm.public.BarberSchedule.first({ barberId, dayOfWeek }),
@@ -35,15 +64,16 @@ export async function getAvailableTimeSlots({
       db.orm.public.Booking
         .where({ barberId })
         .where((booking) => and(
-          booking.startsAt.lt(dayEnd),
-          booking.endsAt.gt(dayStart),
+          booking.startsAt.lt(windowEnd),
+          booking.endsAt.gt(windowStart),
         ))
-        .select('startsAt', 'endsAt', 'status', 'holdExpiresAt')
+        .select('startsAt', 'endsAt', 'status', 'holdExpiresAt', 'bufferMinutesSnapshot')
         .all(),
     ]);
 
-  if (!branch || !barber || !branchSchedule || !barberSchedule) return [];
+  if (!barber || !branchSchedule || !barberSchedule) return [];
 
+  const effectiveBuffer = normalizeBufferMinutes(bufferMinutes ?? policy?.bufferMinutes ?? 0);
   const openMinute = Math.max(branchSchedule.openMinute, barberSchedule.startMinute);
   const closeMinute = Math.min(branchSchedule.closeMinute, barberSchedule.endMinute);
   const now = new Date();
@@ -54,7 +84,15 @@ export async function getAvailableTimeSlots({
     minute + durationMinutes <= closeMinute;
     minute += SLOT_INTERVAL_MINUTES
   ) {
-    const slotStart = new Date(dayStart.getTime() + minute * 60 * 1000);
+    const localMinute = minute % (24 * 60);
+    const hour = String(Math.floor(localMinute / 60)).padStart(2, '0');
+    const minutes = String(localMinute % 60).padStart(2, '0');
+    const time = `${hour}:${minutes}`;
+
+    // Nonexistent wall-clock times during a DST spring-forward gap are skipped.
+    // Ambiguous times during a fall-back overlap resolve to the earlier instant.
+    const slotStart = tryResolveLocalDateTime(date, time, timeZone);
+    if (!slotStart) continue;
     const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60 * 1000);
     if (slotStart <= now) continue;
 
@@ -69,31 +107,11 @@ export async function getAvailableTimeSlots({
     );
     if (onTimeOff) continue;
 
-    const booked = bookings.some((booking) => {
-      const active = booking.status === 'AWAITING_CONFIRMATION' ||
-        booking.status === 'CONFIRMED' ||
-        (booking.status === 'PENDING_PAYMENT' &&
-          booking.holdExpiresAt !== null &&
-          booking.holdExpiresAt.getTime() > now.getTime());
-      return active && booking.startsAt < slotEnd && booking.endsAt > slotStart;
-    });
-    if (!booked) {
-      const localMinute = minute % (24 * 60);
-      const hour = String(Math.floor(localMinute / 60)).padStart(2, '0');
-      const minutes = String(localMinute % 60).padStart(2, '0');
-      slots.push(`${hour}:${minutes}`);
-    }
+    const blockedSlot = getBlockedInterval(slotStart, slotEnd, effectiveBuffer);
+    if (hasActiveBlockingOverlap(bookings, blockedSlot, now)) continue;
+
+    slots.push(time);
   }
 
   return slots;
-}
-
-export function getBandungDateTimeParts(date: Date) {
-  const localDate = new Date(date.getTime() + 7 * 60 * 60 * 1000);
-  const year = localDate.getUTCFullYear();
-  const month = String(localDate.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(localDate.getUTCDate()).padStart(2, '0');
-  const hours = String(localDate.getUTCHours()).padStart(2, '0');
-  const minutes = String(localDate.getUTCMinutes()).padStart(2, '0');
-  return { date: `${year}-${month}-${day}`, time: `${hours}:${minutes}` };
 }

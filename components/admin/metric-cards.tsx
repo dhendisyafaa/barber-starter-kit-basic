@@ -1,19 +1,23 @@
 "use client";
 
-import { CreditCard, Armchair, Award } from "lucide-react";
+import { CreditCard, Armchair } from "lucide-react";
 import type { OperationalMetrics } from "./admin-types";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 interface MetricCardsProps {
   metrics: OperationalMetrics;
+  currency?: string;
+  locale?: string;
 }
 
-export function MetricCards({ metrics }: MetricCardsProps) {
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID").format(val);
-  };
+export function MetricCards({
+  metrics,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: MetricCardsProps) {
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {/* Card 1: Total Booking Hari Ini */}
       <div className="bg-card border border-border p-5 flex flex-col justify-between hover:border-primary hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_0px_var(--primary)] transition-all">
         <div className="flex items-start justify-between">
@@ -55,9 +59,8 @@ export function MetricCards({ metrics }: MetricCardsProps) {
               ESTIMASI REVENUE HARI INI
             </span>
             <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xs text-muted-foreground font-bold">RP</span>
               <span className="font-heading text-3xl sm:text-4xl xl:text-4xl font-bold text-foreground tracking-tight">
-                {formatRupiah(metrics.revenueToday)}
+                {formatMoney(metrics.revenueToday, currency, locale)}
               </span>
             </div>
           </div>
@@ -66,7 +69,7 @@ export function MetricCards({ metrics }: MetricCardsProps) {
         <div className="mt-4 pt-3 border-t border-border flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-[11px] font-semibold">
             <span className="text-muted-foreground">
-              Target Rp {formatRupiah(metrics.revenueTarget)}
+              Target {formatMoney(metrics.revenueTarget, currency, locale)}
             </span>
             <span className="text-foreground font-bold">
               {metrics.targetAchievedPercent}% TERCAPAI
@@ -98,38 +101,13 @@ export function MetricCards({ metrics }: MetricCardsProps) {
           <Armchair className="w-5 h-5 text-primary" />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11px] font-semibold">
-          <span className="text-muted-foreground">3 CABANG BDG</span>
+          <span className="text-muted-foreground">KAPASITAS</span>
           <span className="text-foreground font-bold">
             {metrics.activeChairs} DARI {metrics.totalChairs} KURSI AKTIF
           </span>
         </div>
       </div>
 
-      {/* Card 4: VIP & Loyalty Metric */}
-      <div className="bg-card border border-border p-5 flex flex-col justify-between hover:border-primary hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_0px_var(--primary)] transition-all">
-        <div className="flex items-start justify-between">
-          <div className="flex flex-col">
-            <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold">
-              LOYALITAS & VIP AKTIF
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-heading text-4xl sm:text-5xl font-bold text-foreground">
-                {metrics.vipVisitsToday}
-              </span>
-              <span className="text-xs uppercase text-foreground/80 font-bold">
-                KUNJUNGAN MEMBER
-              </span>
-            </div>
-          </div>
-          <Award className="w-5 h-5 text-destructive" />
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11px] font-semibold">
-          <span className="text-muted-foreground">POIN TERBIT HARI INI</span>
-          <span className="text-info font-bold">
-            +{metrics.pointsIssuedToday} PTS KELUAR
-          </span>
-        </div>
-      </div>
     </div>
   );
 }

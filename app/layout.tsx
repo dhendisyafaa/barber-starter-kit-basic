@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
+import type { CSSProperties } from "react";
 import Script from "next/script";
 import { AppQueryProvider } from "@/components/app-query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { getSiteSettings } from "@/lib/site-settings";
 import { siteConfig, siteVerification } from "@/lib/site-config";
 import "./globals.css";
 
-const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
 const googleAnalyticsId = process.env["NEXT_PUBLIC_GA_ID"]?.trim();
 
 const verification: NonNullable<Metadata["verification"]> = {};
@@ -18,85 +20,102 @@ if (siteVerification.bing) {
   verification.other = { "msvalidate.01": siteVerification.bing };
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: defaultTitle,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  keywords: [...siteConfig.keywords],
-  authors: [{ name: siteConfig.name, url: siteConfig.url }],
-  creator: siteConfig.name,
-  publisher: siteConfig.name,
-  category: "Beauty & Personal Care",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: siteConfig.locale,
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: defaultTitle,
-    description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} - ${siteConfig.tagline}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: defaultTitle,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+type BrandStyles = CSSProperties & {
+  "--primary": string;
+  "--primary-hover": string;
+  "--ring": string;
+  "--accent": string;
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const settings = await getSiteSettings();
+  const defaultTitle = `${settings.businessName} | ${settings.tagline}`;
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${settings.businessName}`,
+    },
+    description: settings.description,
+    applicationName: settings.businessName,
+    keywords: [...siteConfig.keywords],
+    authors: [{ name: settings.businessName, url: siteConfig.url }],
+    creator: settings.businessName,
+    publisher: settings.businessName,
+    category: "Beauty & Personal Care",
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      locale: siteConfig.locale,
+      url: siteConfig.url,
+      siteName: settings.businessName,
+      title: defaultTitle,
+      description: settings.description,
+      images: [
+        {
+          url: siteConfig.ogImage,
+          width: 1200,
+          height: 630,
+          alt: "Barbershop website preview",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description: settings.description,
+      images: [siteConfig.ogImage],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
-  ...(Object.keys(verification).length > 0 ? { verification } : {}),
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [
-      {
-        url: "/apple-touch-icon.png",
-        sizes: "180x180",
-        type: "image/png",
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
-    ],
-  },
-};
+    },
+    ...(Object.keys(verification).length > 0 ? { verification } : {}),
+  };
+}
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#09090b",
-};
+export async function generateViewport(): Promise<Viewport> {
+  await connection();
+  const settings = await getSiteSettings();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor: settings.primaryColor,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
+  const settings = await getSiteSettings();
+  const brandStyles: BrandStyles = {
+    "--primary": settings.primaryColor,
+    "--primary-hover": `color-mix(in srgb, ${settings.primaryColor} 82%, black)`,
+    "--ring": settings.primaryColor,
+    "--accent": settings.accentColor,
+  };
+
   return (
-    <html lang={siteConfig.language} className="dark h-full antialiased" suppressHydrationWarning>
+    <html
+      lang={siteConfig.language}
+      className="dark h-full antialiased"
+      style={brandStyles}
+      suppressHydrationWarning
+    >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -110,6 +129,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:border focus:border-primary focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"
+        >
+          Lewati ke konten utama
+        </a>
         {googleAnalyticsId ? (
           <>
             <Script
@@ -135,7 +160,7 @@ export default function RootLayout({
           defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
-          storageKey="zeus-theme"
+          storageKey="barber-starter-theme"
         >
           <AppQueryProvider>{children}</AppQueryProvider>
         </ThemeProvider>

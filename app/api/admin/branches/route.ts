@@ -6,6 +6,7 @@ import { parsePagination } from '@/lib/api/pagination';
 import { createBranchSchema } from '@/lib/schemas/branch.schema';
 import { conflict } from '@/lib/api/errors';
 import { readJson } from '@/lib/api/request';
+import { DEFAULT_TIMEZONE } from '@/lib/timezone';
 
 export async function GET(request: NextRequest) {
   try {
@@ -49,6 +50,7 @@ export async function POST(request: NextRequest) {
         city: input.city,
         phone: input.phone ?? null,
         mapsUrl: input.mapsUrl || null,
+        timezone: input.timezone ?? DEFAULT_TIMEZONE,
     });
 
     return created(branch);

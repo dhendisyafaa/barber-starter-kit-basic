@@ -1,13 +1,9 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
-    "ApplicationDocument": {
-      "model": "ApplicationDocument",
-      "namespace": "public"
-    },
     "Barber": {
       "model": "Barber",
       "namespace": "public"
@@ -44,36 +40,12 @@
       "model": "BranchSchedule",
       "namespace": "public"
     },
-    "CareerVacancy": {
-      "model": "CareerVacancy",
-      "namespace": "public"
-    },
     "Customer": {
       "model": "Customer",
       "namespace": "public"
     },
-    "HaircutModel": {
-      "model": "HaircutModel",
-      "namespace": "public"
-    },
-    "JobApplication": {
-      "model": "JobApplication",
-      "namespace": "public"
-    },
-    "JobApplicationStatusEvent": {
-      "model": "JobApplicationStatusEvent",
-      "namespace": "public"
-    },
-    "Membership": {
-      "model": "Membership",
-      "namespace": "public"
-    },
-    "MembershipPointPolicy": {
-      "model": "MembershipPointPolicy",
-      "namespace": "public"
-    },
-    "MembershipPointTransaction": {
-      "model": "MembershipPointTransaction",
+    "NotificationDelivery": {
+      "model": "NotificationDelivery",
       "namespace": "public"
     },
     "Payment": {
@@ -94,10 +66,6 @@
     },
     "Service": {
       "model": "Service",
-      "namespace": "public"
-    },
-    "SiteContent": {
-      "model": "SiteContent",
       "namespace": "public"
     },
     "SiteSetting": {
@@ -143,44 +111,6 @@
               {
                 "name": "CANCELLED",
                 "value": "CANCELLED"
-              }
-            ]
-          },
-          "JobApplicationStatus": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "SUBMITTED",
-                "value": "SUBMITTED"
-              },
-              {
-                "name": "REVIEWING",
-                "value": "REVIEWING"
-              },
-              {
-                "name": "ACCEPTED",
-                "value": "ACCEPTED"
-              },
-              {
-                "name": "REJECTED",
-                "value": "REJECTED"
-              }
-            ]
-          },
-          "MembershipStatus": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "ACTIVE",
-                "value": "ACTIVE"
-              },
-              {
-                "name": "INACTIVE",
-                "value": "INACTIVE"
-              },
-              {
-                "name": "EXPIRED",
-                "value": "EXPIRED"
               }
             ]
           },
@@ -262,107 +192,6 @@
           }
         },
         "models": {
-          "ApplicationDocument": {
-            "fields": {
-              "applicationId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "mimeType": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "originalFileName": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sizeBytes": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "storagePath": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "application": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "applicationId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "JobApplication",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "applicationId": {
-                  "column": "applicationId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "mimeType": {
-                  "column": "mimeType"
-                },
-                "originalFileName": {
-                  "column": "originalFileName"
-                },
-                "sizeBytes": {
-                  "column": "sizeBytes"
-                },
-                "storagePath": {
-                  "column": "storagePath"
-                }
-              },
-              "namespaceId": "public",
-              "table": "ApplicationDocument"
-            }
-          },
           "Barber": {
             "fields": {
               "bio": {
@@ -789,6 +618,13 @@
                   }
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerId": {
                 "nullable": true,
                 "type": {
@@ -942,21 +778,6 @@
                   "namespace": "public"
                 }
               },
-              "pointEntries": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "bookingId"
-                  ]
-                },
-                "to": {
-                  "model": "MembershipPointTransaction",
-                  "namespace": "public"
-                }
-              },
               "statusEvents": {
                 "cardinality": "1:N",
                 "on": {
@@ -1002,6 +823,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -1092,7 +916,7 @@
                   "kind": "scalar"
                 }
               },
-              "unitPriceRupiahSnapshot": {
+              "unitPriceMinorSnapshot": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -1157,8 +981,8 @@
                 "sortOrder": {
                   "column": "sortOrder"
                 },
-                "unitPriceRupiahSnapshot": {
-                  "column": "unitPriceRupiahSnapshot"
+                "unitPriceMinorSnapshot": {
+                  "column": "unitPriceMinorSnapshot"
                 }
               },
               "namespaceId": "public",
@@ -1416,6 +1240,13 @@
                   "kind": "scalar"
                 }
               },
+              "timezone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1455,21 +1286,6 @@
                 },
                 "to": {
                   "model": "Booking",
-                  "namespace": "public"
-                }
-              },
-              "haircutModels": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "branchId"
-                  ]
-                },
-                "to": {
-                  "model": "HaircutModel",
                   "namespace": "public"
                 }
               },
@@ -1532,6 +1348,9 @@
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "timezone": {
+                  "column": "timezone"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1645,125 +1464,6 @@
               "table": "BranchSchedule"
             }
           },
-          "CareerVacancy": {
-            "fields": {
-              "closesAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "description": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "isPublished": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "publishedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {
-              "applications": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "vacancyId"
-                  ]
-                },
-                "to": {
-                  "model": "JobApplication",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "closesAt": {
-                  "column": "closesAt"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "description": {
-                  "column": "description"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "isPublished": {
-                  "column": "isPublished"
-                },
-                "publishedAt": {
-                  "column": "publishedAt"
-                },
-                "title": {
-                  "column": "title"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "CareerVacancy"
-            }
-          },
           "Customer": {
             "fields": {
               "createdAt": {
@@ -1838,22 +1538,6 @@
                   "namespace": "public"
                 }
               },
-              "membership": {
-                "cardinality": "1:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "customerId"
-                  ]
-                },
-                "to": {
-                  "model": "Membership",
-                  "namespace": "public"
-                }
-              },
               "profile": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1914,627 +1598,12 @@
               "table": "Customer"
             }
           },
-          "HaircutModel": {
+          "NotificationDelivery": {
             "fields": {
-              "branchId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "description": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "imagePath": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "isPublished": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "sortOrder": {
+              "attempts": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {
-              "branch": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "branchId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Branch",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "branchId": {
-                  "column": "branchId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "description": {
-                  "column": "description"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "imagePath": {
-                  "column": "imagePath"
-                },
-                "isPublished": {
-                  "column": "isPublished"
-                },
-                "sortOrder": {
-                  "column": "sortOrder"
-                },
-                "title": {
-                  "column": "title"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "HaircutModel"
-            }
-          },
-          "JobApplication": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "email": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "message": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "name": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "phone": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "JobApplicationStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "vacancyId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "documents": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "applicationId"
-                  ]
-                },
-                "to": {
-                  "model": "ApplicationDocument",
-                  "namespace": "public"
-                }
-              },
-              "statusEvents": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "applicationId"
-                  ]
-                },
-                "to": {
-                  "model": "JobApplicationStatusEvent",
-                  "namespace": "public"
-                }
-              },
-              "vacancy": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "vacancyId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "CareerVacancy",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "email": {
-                  "column": "email"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "message": {
-                  "column": "message"
-                },
-                "name": {
-                  "column": "name"
-                },
-                "phone": {
-                  "column": "phone"
-                },
-                "status": {
-                  "column": "status"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "vacancyId": {
-                  "column": "vacancyId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "JobApplication"
-            }
-          },
-          "JobApplicationStatusEvent": {
-            "fields": {
-              "actorProfileId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "applicationId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "fromStatus": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "JobApplicationStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "note": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "toStatus": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "JobApplicationStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              }
-            },
-            "relations": {
-              "actor": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "actorProfileId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Profile",
-                  "namespace": "public"
-                }
-              },
-              "application": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "applicationId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "JobApplication",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "actorProfileId": {
-                  "column": "actorProfileId"
-                },
-                "applicationId": {
-                  "column": "applicationId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "fromStatus": {
-                  "column": "fromStatus"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "note": {
-                  "column": "note"
-                },
-                "toStatus": {
-                  "column": "toStatus"
-                }
-              },
-              "namespaceId": "public",
-              "table": "JobApplicationStatusEvent"
-            }
-          },
-          "Membership": {
-            "fields": {
-              "activatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "customerId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "expiresAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "MembershipStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {
-              "customer": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "customerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Customer",
-                  "namespace": "public"
-                }
-              },
-              "pointTransactions": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "membershipId"
-                  ]
-                },
-                "to": {
-                  "model": "MembershipPointTransaction",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "activatedAt": {
-                  "column": "activatedAt"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "customerId": {
-                  "column": "customerId"
-                },
-                "expiresAt": {
-                  "column": "expiresAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "status": {
-                  "column": "status"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "Membership"
-            }
-          },
-          "MembershipPointPolicy": {
-            "fields": {
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "pointsPerCompletedBooking": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "updatedByProfileId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "updatedBy": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "updatedByProfileId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Profile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "id": {
-                  "column": "id"
-                },
-                "pointsPerCompletedBooking": {
-                  "column": "pointsPerCompletedBooking"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "updatedByProfileId": {
-                  "column": "updatedByProfileId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "MembershipPointPolicy"
-            }
-          },
-          "MembershipPointTransaction": {
-            "fields": {
-              "actorProfileId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2555,21 +1624,11 @@
                   }
                 }
               },
-              "deltaPoints": {
+              "event": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
-                }
-              },
-              "expiresAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
                 }
               },
               "id": {
@@ -2580,104 +1639,66 @@
                 }
               },
               "idempotencyKey": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "membershipId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "reason": {
+              "lastError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "provider": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "transactionId": {
-                "nullable": true,
+              "recipient": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "sentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
-            "relations": {
-              "actor": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "actorProfileId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Profile",
-                  "namespace": "public"
-                }
-              },
-              "booking": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "bookingId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Booking",
-                  "namespace": "public"
-                }
-              },
-              "membership": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "membershipId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Membership",
-                  "namespace": "public"
-                }
-              },
-              "transaction": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "transactionId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Transaction",
-                  "namespace": "public"
-                }
-              }
-            },
+            "relations": {},
             "storage": {
               "fields": {
-                "actorProfileId": {
-                  "column": "actorProfileId"
+                "attempts": {
+                  "column": "attempts"
                 },
                 "bookingId": {
                   "column": "bookingId"
@@ -2685,11 +1706,8 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "deltaPoints": {
-                  "column": "deltaPoints"
-                },
-                "expiresAt": {
-                  "column": "expiresAt"
+                "event": {
+                  "column": "event"
                 },
                 "id": {
                   "column": "id"
@@ -2697,23 +1715,32 @@
                 "idempotencyKey": {
                   "column": "idempotencyKey"
                 },
-                "membershipId": {
-                  "column": "membershipId"
+                "lastError": {
+                  "column": "lastError"
                 },
-                "reason": {
-                  "column": "reason"
+                "provider": {
+                  "column": "provider"
                 },
-                "transactionId": {
-                  "column": "transactionId"
+                "recipient": {
+                  "column": "recipient"
+                },
+                "sentAt": {
+                  "column": "sentAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "MembershipPointTransaction"
+              "table": "NotificationDelivery"
             }
           },
           "Payment": {
             "fields": {
-              "amountRupiah": {
+              "amountMinor": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -2728,6 +1755,13 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "destinationSnapshot": {
@@ -2887,11 +1921,14 @@
             },
             "storage": {
               "fields": {
-                "amountRupiah": {
-                  "column": "amountRupiah"
+                "amountMinor": {
+                  "column": "amountMinor"
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "destinationSnapshot": {
                   "column": "destinationSnapshot"
@@ -3319,36 +2356,6 @@
                   "namespace": "public"
                 }
               },
-              "jobApplicationEvents": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "actorProfileId"
-                  ]
-                },
-                "to": {
-                  "model": "JobApplicationStatusEvent",
-                  "namespace": "public"
-                }
-              },
-              "membershipPointEntries": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "actorProfileId"
-                  ]
-                },
-                "to": {
-                  "model": "MembershipPointTransaction",
-                  "namespace": "public"
-                }
-              },
               "paymentStatusEvents": {
                 "cardinality": "1:N",
                 "on": {
@@ -3361,21 +2368,6 @@
                 },
                 "to": {
                   "model": "PaymentStatusEvent",
-                  "namespace": "public"
-                }
-              },
-              "updatedMembershipPointPolicies": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "updatedByProfileId"
-                  ]
-                },
-                "to": {
-                  "model": "MembershipPointPolicy",
                   "namespace": "public"
                 }
               }
@@ -3456,7 +2448,7 @@
                   "kind": "scalar"
                 }
               },
-              "priceRupiah": {
+              "priceMinor": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -3536,8 +2528,8 @@
                 "name": {
                   "column": "name"
                 },
-                "priceRupiah": {
-                  "column": "priceRupiah"
+                "priceMinor": {
+                  "column": "priceMinor"
                 },
                 "sortOrder": {
                   "column": "sortOrder"
@@ -3550,95 +2542,50 @@
               "table": "Service"
             }
           },
-          "SiteContent": {
-            "fields": {
-              "body": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "isPublished": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "key": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {},
-            "storage": {
-              "fields": {
-                "body": {
-                  "column": "body"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "isPublished": {
-                  "column": "isPublished"
-                },
-                "key": {
-                  "column": "key"
-                },
-                "title": {
-                  "column": "title"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "SiteContent"
-            }
-          },
           "SiteSetting": {
             "fields": {
+              "accentColor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "businessName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "facebookUrl": {
                 "nullable": true,
                 "type": {
@@ -3660,7 +2607,28 @@
                   "kind": "scalar"
                 }
               },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "logoPath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "primaryColor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tagline": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3695,6 +2663,24 @@
             "relations": {},
             "storage": {
               "fields": {
+                "accentColor": {
+                  "column": "accentColor"
+                },
+                "businessName": {
+                  "column": "businessName"
+                },
+                "contactEmail": {
+                  "column": "contactEmail"
+                },
+                "contactPhone": {
+                  "column": "contactPhone"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "description": {
+                  "column": "description"
+                },
                 "facebookUrl": {
                   "column": "facebookUrl"
                 },
@@ -3704,8 +2690,17 @@
                 "instagramUrl": {
                   "column": "instagramUrl"
                 },
+                "locale": {
+                  "column": "locale"
+                },
                 "logoPath": {
                   "column": "logoPath"
+                },
+                "primaryColor": {
+                  "column": "primaryColor"
+                },
+                "tagline": {
+                  "column": "tagline"
                 },
                 "tiktokUrl": {
                   "column": "tiktokUrl"
@@ -3754,6 +2749,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerId": {
                 "nullable": true,
                 "type": {
@@ -3788,7 +2790,7 @@
                   "plane": "domain"
                 }
               },
-              "totalAmountRupiah": {
+              "totalAmountMinor": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -3900,21 +2902,6 @@
                   "model": "Payment",
                   "namespace": "public"
                 }
-              },
-              "pointEntries": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "transactionId"
-                  ]
-                },
-                "to": {
-                  "model": "MembershipPointTransaction",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -3931,6 +2918,9 @@
                 "createdByProfileId": {
                   "column": "createdByProfileId"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "customerId": {
                   "column": "customerId"
                 },
@@ -3943,8 +2933,8 @@
                 "status": {
                   "column": "status"
                 },
-                "totalAmountRupiah": {
-                  "column": "totalAmountRupiah"
+                "totalAmountMinor": {
+                  "column": "totalAmountMinor"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -4001,7 +2991,7 @@
                   "kind": "scalar"
                 }
               },
-              "unitPriceRupiahSnapshot": {
+              "unitPriceMinorSnapshot": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -4063,8 +3053,8 @@
                 "transactionId": {
                   "column": "transactionId"
                 },
-                "unitPriceRupiahSnapshot": {
-                  "column": "unitPriceRupiahSnapshot"
+                "unitPriceMinorSnapshot": {
+                  "column": "unitPriceMinorSnapshot"
                 }
               },
               "namespaceId": "public",
@@ -4087,89 +3077,6 @@
             }
           },
           "table": {
-            "ApplicationDocument": {
-              "columns": {
-                "applicationId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "mimeType": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "originalFileName": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "sizeBytes": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "storagePath": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "ApplicationDocument_applicationId_idx_8158f91a"
-                  },
-                  "source": {
-                    "columns": [
-                      "applicationId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ApplicationDocument"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "JobApplication"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "applicationId"
-                  ],
-                  "name": "ApplicationDocument_applicationId_idx_8158f91a",
-                  "prefix": "ApplicationDocument_applicationId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "Barber": {
               "columns": {
                 "bio": {
@@ -4519,6 +3426,15 @@
                     "precision": 3
                   }
                 },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "IDR"
+                  },
+                  "nullable": false
+                },
                 "customerId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4595,11 +3511,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Booking_customerId_idx_b2a8a46c"
+                    "name": "Booking_barberId_idx_e2910164"
                   },
                   "source": {
                     "columns": [
-                      "customerId"
+                      "barberId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Booking"
@@ -4609,7 +3525,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Customer"
+                    "tableName": "Barber"
                   }
                 },
                 {
@@ -4633,11 +3549,11 @@
                 },
                 {
                   "index": {
-                    "name": "Booking_barberId_idx_e2910164"
+                    "name": "Booking_customerId_idx_b2a8a46c"
                   },
                   "source": {
                     "columns": [
-                      "barberId"
+                      "customerId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Booking"
@@ -4647,7 +3563,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Barber"
+                    "tableName": "Customer"
                   }
                 }
               ],
@@ -4769,7 +3685,7 @@
                   },
                   "nullable": false
                 },
-                "unitPriceRupiahSnapshot": {
+                "unitPriceMinorSnapshot": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -4968,25 +3884,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "BookingStatusEvent_bookingId_idx_17848f4a"
-                  },
-                  "source": {
-                    "columns": [
-                      "bookingId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "BookingStatusEvent"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Booking"
-                  }
-                },
-                {
-                  "index": {
                     "name": "BookingStatusEvent_actorProfileId_idx_a9d0ffa5"
                   },
                   "source": {
@@ -5002,6 +3899,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Profile"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "BookingStatusEvent_bookingId_idx_17848f4a"
+                  },
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingStatusEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
                   }
                 }
               ],
@@ -5095,6 +4011,15 @@
                 "slug": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "timezone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Asia/Jakarta"
+                  },
                   "nullable": false
                 },
                 "updatedAt": {
@@ -5223,88 +4148,6 @@
                 }
               ]
             },
-            "CareerVacancy": {
-              "columns": {
-                "closesAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "description": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "isPublished": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
-                "publishedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [
-                {
-                  "columns": [
-                    "isPublished",
-                    "publishedAt"
-                  ],
-                  "name": "CareerVacancy_isPublished_publishedAt_idx_c144ee7e",
-                  "prefix": "CareerVacancy_isPublished_publishedAt_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "Customer": {
               "columns": {
                 "createdAt": {
@@ -5399,50 +4242,9 @@
                 }
               ]
             },
-            "HaircutModel": {
+            "NotificationDelivery": {
               "columns": {
-                "branchId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "description": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "imagePath": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "isPublished": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
-                "sortOrder": {
+                "attempts": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "default": {
@@ -5450,531 +4252,6 @@
                     "value": 0
                   },
                   "nullable": false
-                },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "HaircutModel_branchId_idx_d04da5bb"
-                  },
-                  "source": {
-                    "columns": [
-                      "branchId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "HaircutModel"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Branch"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "branchId"
-                  ],
-                  "name": "HaircutModel_branchId_idx_d04da5bb",
-                  "prefix": "HaircutModel_branchId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "isPublished",
-                    "sortOrder"
-                  ],
-                  "name": "HaircutModel_isPublished_sortOrder_idx_654fec3c",
-                  "prefix": "HaircutModel_isPublished_sortOrder_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "JobApplication": {
-              "checks": [
-                {
-                  "expression": "\"status\" IN ('SUBMITTED', 'REVIEWING', 'ACCEPTED', 'REJECTED')",
-                  "name": "JobApplication_status_check_e216b530",
-                  "prefix": "JobApplication_status_check"
-                }
-              ],
-              "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "email": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "message": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "phone": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "SUBMITTED"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "JobApplicationStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "vacancyId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "JobApplication_vacancyId_idx_826eb071"
-                  },
-                  "source": {
-                    "columns": [
-                      "vacancyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "JobApplication"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "CareerVacancy"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "createdAt"
-                  ],
-                  "name": "JobApplication_createdAt_idx_9575dbd7",
-                  "prefix": "JobApplication_createdAt_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "vacancyId"
-                  ],
-                  "name": "JobApplication_vacancyId_idx_826eb071",
-                  "prefix": "JobApplication_vacancyId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "vacancyId",
-                    "status"
-                  ],
-                  "name": "JobApplication_vacancyId_status_idx_64d96965",
-                  "prefix": "JobApplication_vacancyId_status_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "JobApplicationStatusEvent": {
-              "checks": [
-                {
-                  "expression": "\"fromStatus\" IN ('SUBMITTED', 'REVIEWING', 'ACCEPTED', 'REJECTED')",
-                  "name": "JobApplicationStatusEvent_fromStatus_check_82eb3ad6",
-                  "prefix": "JobApplicationStatusEvent_fromStatus_check"
-                },
-                {
-                  "expression": "\"toStatus\" IN ('SUBMITTED', 'REVIEWING', 'ACCEPTED', 'REJECTED')",
-                  "name": "JobApplicationStatusEvent_toStatus_check_7b2fde3e",
-                  "prefix": "JobApplicationStatusEvent_toStatus_check"
-                }
-              ],
-              "columns": {
-                "actorProfileId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "applicationId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "fromStatus": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "JobApplicationStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "note": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "toStatus": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "JobApplicationStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "JobApplicationStatusEvent_applicationId_idx_8158f91a"
-                  },
-                  "source": {
-                    "columns": [
-                      "applicationId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "JobApplicationStatusEvent"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "JobApplication"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "JobApplicationStatusEvent_actorProfileId_idx_a9d0ffa5"
-                  },
-                  "source": {
-                    "columns": [
-                      "actorProfileId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "JobApplicationStatusEvent"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "actorProfileId"
-                  ],
-                  "name": "JobApplicationStatusEvent_actorProfileId_idx_a9d0ffa5",
-                  "prefix": "JobApplicationStatusEvent_actorProfileId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "applicationId",
-                    "createdAt"
-                  ],
-                  "name": "JobApplicationStatusEvent_applicationId_createdAt_idx_9384a092",
-                  "prefix": "JobApplicationStatusEvent_applicationId_createdAt_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "applicationId"
-                  ],
-                  "name": "JobApplicationStatusEvent_applicationId_idx_8158f91a",
-                  "prefix": "JobApplicationStatusEvent_applicationId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "Membership": {
-              "checks": [
-                {
-                  "expression": "\"status\" IN ('ACTIVE', 'INACTIVE', 'EXPIRED')",
-                  "name": "Membership_status_check_65b312e3",
-                  "prefix": "Membership_status_check"
-                }
-              ],
-              "columns": {
-                "activatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "customerId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "ACTIVE"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "MembershipStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "unique": [
-                      "customerId"
-                    ]
-                  },
-                  "source": {
-                    "columns": [
-                      "customerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Membership"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Customer"
-                  }
-                }
-              ],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "customerId"
-                  ]
-                }
-              ]
-            },
-            "MembershipPointPolicy": {
-              "columns": {
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "default"
-                  },
-                  "nullable": false
-                },
-                "pointsPerCompletedBooking": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "updatedByProfileId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "MembershipPointPolicy_updatedByProfileId_idx_1de4b6c9"
-                  },
-                  "source": {
-                    "columns": [
-                      "updatedByProfileId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MembershipPointPolicy"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "updatedByProfileId"
-                  ],
-                  "name": "MembershipPointPolicy_updatedByProfileId_idx_1de4b6c9",
-                  "prefix": "MembershipPointPolicy_updatedByProfileId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "MembershipPointTransaction": {
-              "columns": {
-                "actorProfileId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
                 },
                 "bookingId": {
                   "codecId": "pg/text@1",
@@ -5993,18 +4270,10 @@
                     "precision": 3
                   }
                 },
-                "deltaPoints": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                "event": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
-                },
-                "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -6014,142 +4283,67 @@
                 "idempotencyKey": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "lastError": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
-                "membershipId": {
+                "provider": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "reason": {
+                "recipient": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "transactionId": {
+                "sentAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "MembershipPointTransaction_membershipId_idx_fdcfb7b5"
-                  },
-                  "source": {
-                    "columns": [
-                      "membershipId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MembershipPointTransaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Membership"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "MembershipPointTransaction_bookingId_idx_17848f4a"
-                  },
-                  "source": {
-                    "columns": [
-                      "bookingId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MembershipPointTransaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Booking"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "MembershipPointTransaction_transactionId_idx_d3180832"
-                  },
-                  "source": {
-                    "columns": [
-                      "transactionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MembershipPointTransaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Transaction"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "MembershipPointTransaction_actorProfileId_idx_a9d0ffa5"
-                  },
-                  "source": {
-                    "columns": [
-                      "actorProfileId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MembershipPointTransaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profile"
-                  }
-                }
-              ],
+              "foreignKeys": [],
               "indexes": [
                 {
                   "columns": [
-                    "actorProfileId"
-                  ],
-                  "name": "MembershipPointTransaction_actorProfileId_idx_a9d0ffa5",
-                  "prefix": "MembershipPointTransaction_actorProfileId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "bookingId"
-                  ],
-                  "name": "MembershipPointTransaction_bookingId_idx_17848f4a",
-                  "prefix": "MembershipPointTransaction_bookingId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "membershipId",
+                    "bookingId",
                     "createdAt"
                   ],
-                  "name": "MembershipPointTransaction_membershipId_createdAt_idx_dda62662",
-                  "prefix": "MembershipPointTransaction_membershipId_createdAt_idx",
+                  "name": "NotificationDelivery_bookingId_createdAt_idx_b0a32e18",
+                  "prefix": "NotificationDelivery_bookingId_createdAt_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "membershipId"
+                    "status",
+                    "createdAt"
                   ],
-                  "name": "MembershipPointTransaction_membershipId_idx_fdcfb7b5",
-                  "prefix": "MembershipPointTransaction_membershipId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "transactionId"
-                  ],
-                  "name": "MembershipPointTransaction_transactionId_idx_d3180832",
-                  "prefix": "MembershipPointTransaction_transactionId_idx",
+                  "name": "NotificationDelivery_status_createdAt_idx_58610442",
+                  "prefix": "NotificationDelivery_status_createdAt_idx",
                   "unique": false
                 }
               ],
@@ -6180,7 +4374,7 @@
                 }
               ],
               "columns": {
-                "amountRupiah": {
+                "amountMinor": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -6196,6 +4390,15 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "IDR"
+                  },
+                  "nullable": false
                 },
                 "destinationSnapshot": {
                   "codecId": "pg/text@1",
@@ -6286,25 +4489,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Payment_transactionId_idx_d3180832"
-                  },
-                  "source": {
-                    "columns": [
-                      "transactionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Payment"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Transaction"
-                  }
-                },
-                {
-                  "index": {
                     "name": "Payment_paymentOptionId_idx_21a18585"
                   },
                   "source": {
@@ -6320,6 +4504,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "PaymentOption"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Payment_transactionId_idx_d3180832"
+                  },
+                  "source": {
+                    "columns": [
+                      "transactionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Payment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
                   }
                 }
               ],
@@ -6551,25 +4754,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "PaymentStatusEvent_paymentId_idx_b2fe9a10"
-                  },
-                  "source": {
-                    "columns": [
-                      "paymentId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "PaymentStatusEvent"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Payment"
-                  }
-                },
-                {
-                  "index": {
                     "name": "PaymentStatusEvent_actorProfileId_idx_a9d0ffa5"
                   },
                   "source": {
@@ -6585,6 +4769,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Profile"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PaymentStatusEvent_paymentId_idx_b2fe9a10"
+                  },
+                  "source": {
+                    "columns": [
+                      "paymentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PaymentStatusEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Payment"
                   }
                 }
               ],
@@ -6740,7 +4943,7 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "priceRupiah": {
+                "priceMinor": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -6782,84 +4985,42 @@
               },
               "uniques": []
             },
-            "SiteContent": {
-              "columns": {
-                "body": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "isPublished": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
-                "key": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [
-                {
-                  "columns": [
-                    "isPublished"
-                  ],
-                  "name": "SiteContent_isPublished_idx_d7ee5985",
-                  "prefix": "SiteContent_isPublished_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "key"
-                  ]
-                }
-              ]
-            },
             "SiteSetting": {
               "columns": {
+                "accentColor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "businessName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "contactEmail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "contactPhone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "IDR"
+                  },
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "facebookUrl": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6879,7 +5040,26 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "id-ID"
+                  },
+                  "nullable": false
+                },
                 "logoPath": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "primaryColor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tagline": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -6948,6 +5128,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "IDR"
+                  },
+                  "nullable": false
+                },
                 "customerId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6978,7 +5167,7 @@
                     "plane": "storage"
                   }
                 },
-                "totalAmountRupiah": {
+                "totalAmountMinor": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -6993,46 +5182,6 @@
                 }
               },
               "foreignKeys": [
-                {
-                  "index": {
-                    "unique": [
-                      "bookingId"
-                    ]
-                  },
-                  "source": {
-                    "columns": [
-                      "bookingId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Transaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Booking"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "Transaction_customerId_idx_b2a8a46c"
-                  },
-                  "source": {
-                    "columns": [
-                      "customerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Transaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Customer"
-                  }
-                },
                 {
                   "index": {
                     "name": "Transaction_branchId_idx_d04da5bb"
@@ -7069,6 +5218,46 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Profile"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Transaction_customerId_idx_b2a8a46c"
+                  },
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "bookingId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
                   }
                 }
               ],
@@ -7181,32 +5370,13 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "unitPriceRupiahSnapshot": {
+                "unitPriceMinorSnapshot": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
-                {
-                  "index": {
-                    "name": "TransactionItem_transactionId_idx_d3180832"
-                  },
-                  "source": {
-                    "columns": [
-                      "transactionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "TransactionItem"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Transaction"
-                  }
-                },
                 {
                   "index": {
                     "name": "TransactionItem_serviceId_idx_b5d9acbf"
@@ -7224,6 +5394,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Service"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "TransactionItem_transactionId_idx_d3180832"
+                  },
+                  "source": {
+                    "columns": [
+                      "transactionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TransactionItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
                   }
                 }
               ],
@@ -7263,23 +5452,6 @@
                 "REJECTED",
                 "COMPLETED",
                 "CANCELLED"
-              ]
-            },
-            "JobApplicationStatus": {
-              "kind": "valueSet",
-              "values": [
-                "SUBMITTED",
-                "REVIEWING",
-                "ACCEPTED",
-                "REJECTED"
-              ]
-            },
-            "MembershipStatus": {
-              "kind": "valueSet",
-              "values": [
-                "ACTIVE",
-                "INACTIVE",
-                "EXPIRED"
               ]
             },
             "PaymentMethod": {
@@ -7322,37 +5494,12 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7b381d48495f4e056d8a8a838ec74051195f9e11aa5b0619f72a1d3671ab54bd"
+    "storageHash": "d138322b7861b8fcff951a28451c9500bfce2b4da9ed222e76637c393156d0d5"
   },
   "execution": {
-    "executionHash": "591952b0441575b07f687694aee0bdd6b66eb78f83d8a7b936cd8fc598e978aa",
+    "executionHash": "76374c74068ec103ee8cba4790498a4002d61b90d99d51c1c1967ecb84aac5f0",
     "mutations": {
       "defaults": [
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "ApplicationDocument",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ApplicationDocument",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
         {
           "onCreate": {
             "id": "timestampNow",
@@ -7709,52 +5856,6 @@
             }
           },
           "ref": {
-            "entry": "CareerVacancy",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "CareerVacancy",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "CareerVacancy",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
             "entry": "Customer",
             "field": "createdAt",
             "namespace": "public"
@@ -7801,7 +5902,7 @@
             }
           },
           "ref": {
-            "entry": "HaircutModel",
+            "entry": "NotificationDelivery",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -7812,7 +5913,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "HaircutModel",
+            "entry": "NotificationDelivery",
             "field": "id",
             "namespace": "public"
           }
@@ -7833,185 +5934,8 @@
             }
           },
           "ref": {
-            "entry": "HaircutModel",
+            "entry": "NotificationDelivery",
             "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "JobApplication",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "JobApplication",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "JobApplication",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "JobApplicationStatusEvent",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "JobApplicationStatusEvent",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Membership",
-            "field": "activatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Membership",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Membership",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Membership",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "MembershipPointPolicy",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "MembershipPointTransaction",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "MembershipPointTransaction",
-            "field": "id",
             "namespace": "public"
           }
         },
@@ -8220,52 +6144,6 @@
           },
           "ref": {
             "entry": "Service",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "SiteContent",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "SiteContent",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "SiteContent",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -8365,34 +6243,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

@@ -5,8 +5,11 @@ import Link from "next/link";
 import { BranchOption } from "./step-branch";
 import { CapsterOption } from "./step-capster";
 import { BookingServiceItem } from "./step-services";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney, sumMoney } from "@/lib/money";
 
 interface BookingSummarySlipProps {
+  currency?: string;
+  locale?: string;
   branch?: BranchOption;
   capster?: CapsterOption;
   dateLabel: string;
@@ -19,6 +22,8 @@ interface BookingSummarySlipProps {
 }
 
 export function BookingSummarySlip({
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
   branch,
   capster,
   dateLabel,
@@ -29,7 +34,7 @@ export function BookingSummarySlip({
   isValidToSubmit,
   whatsappUrl,
 }: BookingSummarySlipProps) {
-  const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
+  const totalPrice = sumMoney(selectedServices.map((service) => service.price));
   const bookingHelpUrl = whatsappUrl
     ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent("'Halo min, saya [nama kamu] izin bertanya'")}`
     : undefined;
@@ -111,7 +116,7 @@ export function BookingSummarySlip({
                   >
                     <span className="truncate pr-2">• {srv.title}</span>
                     <span className="font-heading font-bold shrink-0">
-                      Rp {srv.price.toLocaleString("id-ID")}
+                      {formatMoney(srv.price, currency, locale)}
                     </span>
                   </div>
                 ))
@@ -135,7 +140,7 @@ export function BookingSummarySlip({
               TOTAL BIAYA:
             </span>
             <span className="font-heading text-2xl font-bold text-foreground">
-              Rp {totalPrice.toLocaleString("id-ID")}
+              {formatMoney(totalPrice, currency, locale)}
             </span>
           </div>
         </div>

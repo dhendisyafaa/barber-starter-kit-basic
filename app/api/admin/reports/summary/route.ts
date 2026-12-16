@@ -3,39 +3,51 @@ import { z } from 'zod';
 import { requireAdmin } from '@/lib/api/auth';
 import { validationError } from '@/lib/api/errors';
 import { handleError, ok } from '@/lib/api/response';
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_LOCALE,
+  normalizeCurrency,
+  normalizeLocale,
+  sumMoney,
+} from '@/lib/money';
+import {
+  DEFAULT_TIMEZONE,
+  addDaysToDateKey,
+  formatInTimeZone,
+  getDayBounds,
+  getLocalDateKey,
+  normalizeTimeZone,
+} from '@/lib/timezone';
 import { db } from '@/src/prisma/db';
-import { expireDueMemberships } from '@/lib/services/customer-account.service';
 
 const branchIdSchema = z.string().uuid();
-const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
-
-function getJakartaDayStart(date: Date) {
-  const localDate = new Date(date.getTime() + JAKARTA_OFFSET_MS);
-  localDate.setUTCHours(0, 0, 0, 0);
-  return new Date(localDate.getTime() - JAKARTA_OFFSET_MS);
-}
-
-function formatDay(date: Date) {
-  return date.toLocaleDateString('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    weekday: 'short',
-    day: '2-digit',
-  }).toUpperCase();
-}
+const REVENUE_TARGET_MINOR = 4_000_000;
 
 export async function GET(request: NextRequest) {
   try {
     await requireAdmin(request);
-    await expireDueMemberships();
     const rawBranchId = request.nextUrl.searchParams.get('branchId');
     const branchId = rawBranchId && rawBranchId !== 'all'
       ? branchIdSchema.parse(rawBranchId)
       : undefined;
+
+    const [siteSettings, branch] = await Promise.all([
+      db.orm.public.SiteSetting.first({ id: 'default' }),
+      branchId
+        ? db.orm.public.Branch.first({ id: branchId })
+        : Promise.resolve(null),
+    ]);
+    const currency = normalizeCurrency(siteSettings?.currency ?? '') ?? DEFAULT_CURRENCY;
+    const locale = normalizeLocale(siteSettings?.locale ?? '') ?? DEFAULT_LOCALE;
+    const timeZone = normalizeTimeZone(branch?.timezone ?? '') ?? DEFAULT_TIMEZONE;
+
     const now = new Date();
-    const todayStart = getJakartaDayStart(now);
-    const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-    const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000);
-    const weekStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const todayDateKey = getLocalDateKey(now, timeZone);
+    const yesterdayDateKey = addDaysToDateKey(todayDateKey, -1);
+    const weekStartDateKey = addDaysToDateKey(todayDateKey, -6);
+    const { start: todayStart, end: tomorrowStart } = getDayBounds(todayDateKey, timeZone);
+    const { start: yesterdayStart } = getDayBounds(yesterdayDateKey, timeZone);
+    const { start: weekStart } = getDayBounds(weekStartDateKey, timeZone);
 
     const todayBookingsQuery = db.orm.public.Booking
       .where((booking) => booking.startsAt.gte(todayStart))
@@ -53,57 +65,53 @@ export async function GET(request: NextRequest) {
       ? db.orm.public.Barber.where({ branchId })
       : db.orm.public.Barber;
 
-    const [todayBookings, yesterdayBookingCount, weekBookings, activeMembers, activeBarbers, totalBarbers, pointsToday] = await Promise.all([
+    const [todayBookings, yesterdayBookingCount, weekBookings, activeBarbers, totalBarbers] = await Promise.all([
       todayBookingsQuery
         .select('status')
         .include('transaction', (transaction) =>
-          transaction.select('status', 'totalAmountRupiah'),
+          transaction.select('status', 'totalAmountMinor'),
         )
         .all(),
       yesterdayBookingsQuery.aggregate((aggregate) => ({ total: aggregate.count() })),
       weekBookingsQuery
         .select('startsAt', 'status')
         .include('transaction', (transaction) =>
-          transaction.select('status', 'totalAmountRupiah'),
+          transaction.select('status', 'totalAmountMinor'),
         )
         .all(),
-      db.orm.public.Membership
-        .where({ status: 'ACTIVE' })
-        .aggregate((aggregate) => ({ total: aggregate.count() })),
       barbersQuery
         .where((barber) => barber.isActive.eq(true))
         .aggregate((aggregate) => ({ total: aggregate.count() })),
       barbersQuery.aggregate((aggregate) => ({ total: aggregate.count() })),
-      db.orm.public.MembershipPointTransaction
-        .where((entry) => entry.createdAt.gte(todayStart))
-        .where((entry) => entry.createdAt.lt(tomorrowStart))
-        .select('deltaPoints')
-        .all(),
     ]);
 
     const queueCount = todayBookings.filter((booking) =>
       booking.status === 'AWAITING_CONFIRMATION' ||
       (booking.status === 'PENDING_PAYMENT' && booking.transaction?.status === 'PENDING'),
     ).length;
-    const revenueToday = todayBookings.reduce((sum, booking) => {
-      if (booking.transaction?.status !== 'PAID') return sum;
-      return sum + booking.transaction.totalAmountRupiah;
-    }, 0);
+    const revenueToday = sumMoney(
+      todayBookings
+        .filter((booking) => booking.transaction?.status === 'PAID')
+        .map((booking) => booking.transaction!.totalAmountMinor),
+    );
 
     const weeklyTrends = Array.from({ length: 7 }, (_, index) => {
-      const dayStart = new Date(weekStart.getTime() + index * 24 * 60 * 60 * 1000);
-      const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+      const dateKey = addDaysToDateKey(weekStartDateKey, index);
+      const { start: dayStart, end: dayEnd } = getDayBounds(dateKey, timeZone);
       const dayBookings = weekBookings.filter(
         (booking) => booking.startsAt >= dayStart && booking.startsAt < dayEnd,
       );
-      const revenue = dayBookings.reduce((sum, booking) => {
-        return booking.transaction?.status === 'PAID'
-          ? sum + booking.transaction.totalAmountRupiah
-          : sum;
-      }, 0);
+      const revenue = sumMoney(
+        dayBookings
+          .filter((booking) => booking.transaction?.status === 'PAID')
+          .map((booking) => booking.transaction!.totalAmountMinor),
+      );
 
       return {
-        day: formatDay(dayStart),
+        day: formatInTimeZone(dayStart, timeZone, locale, {
+          weekday: 'short',
+          day: '2-digit',
+        }).toUpperCase(),
         revenue,
         bookings: dayBookings.length,
       };
@@ -114,9 +122,12 @@ export async function GET(request: NextRequest) {
     const growthPercentage = yesterdayBookingCount.total
       ? Math.round(((todayBookings.length - yesterdayBookingCount.total) / yesterdayBookingCount.total) * 100)
       : todayBookings.length > 0 ? 100 : 0;
-    const revenueTarget = 4_000_000;
+    const revenueTarget = REVENUE_TARGET_MINOR;
 
     return ok({
+      currency,
+      locale,
+      timeZone,
       metrics: {
         totalBookingsToday: todayBookings.length,
         growthPercentage,
@@ -125,18 +136,15 @@ export async function GET(request: NextRequest) {
         queueCount,
         revenueToday,
         revenueTarget,
-        targetAchievedPercent: Math.min(100, Math.round((revenueToday / revenueTarget) * 1000) / 10),
+        targetAchievedPercent: Math.min(
+          100,
+          Math.round((revenueToday / revenueTarget) * 1000) / 10,
+        ),
         chairUtilizationPercent: activeBarbers.total
           ? Math.round((inProgressCount / activeBarbers.total) * 1000) / 10
           : 0,
         activeChairs: inProgressCount,
         totalChairs: totalBarbers.total,
-        vipVisitsToday: 0,
-        pointsIssuedToday: pointsToday.reduce(
-          (sum, entry) => sum + Math.max(0, entry.deltaPoints),
-          0,
-        ),
-        totalActiveMembers: activeMembers.total,
         softLockAlertCount: todayBookings.filter((booking) =>
           booking.status === 'AWAITING_CONFIRMATION',
         ).length,

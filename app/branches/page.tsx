@@ -9,16 +9,16 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Cabang & Lokasi Barbershop di Bandung Raya",
+  title: "Cabang & Lokasi Barbershop",
   description:
-    "Temukan lokasi Zeus BarberHouse terdekat di Bandung Raya. Lihat alamat lengkap, nomor telepon, jam operasional, dan petunjuk arah ke setiap cabang.",
+    "Lihat alamat, nomor telepon, jam operasional, dan petunjuk arah untuk setiap cabang.",
   alternates: {
     canonical: "/branches",
   },
   openGraph: {
-    title: "Cabang & Lokasi Zeus BarberHouse di Bandung Raya",
+    title: "Cabang & Lokasi Barbershop",
     description:
-      "Alamat, jam operasional, dan petunjuk arah ke cabang Zeus BarberHouse di Bandung Raya.",
+      "Alamat, jam operasional, dan petunjuk arah ke setiap cabang.",
     url: "/branches",
     images: [siteConfig.ogImage],
   },

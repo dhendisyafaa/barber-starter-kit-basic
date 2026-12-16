@@ -6,6 +6,7 @@ import { notFound } from '@/lib/api/errors';
 import { updateBookingStatusSchema } from '@/lib/schemas/booking.schema';
 import { adminUpdateBookingStatus } from '@/lib/services/booking.service';
 import { parseUuid, readJson } from '@/lib/api/request';
+import { notifyBookingStatusChange } from '@/lib/notifications/service';
 
 export async function GET(
   _request: NextRequest,
@@ -55,6 +56,10 @@ export async function PATCH(
     const input = updateBookingStatusSchema.parse(body);
 
     const updated = await adminUpdateBookingStatus(id, input.status, admin.id, input.note);
+    await notifyBookingStatusChange({
+      bookingId: id,
+      toStatus: input.status,
+    });
     return ok(updated);
   } catch (error) {
     return handleError(error);

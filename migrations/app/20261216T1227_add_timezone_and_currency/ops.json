@@ -1,0 +1,802 @@
+[
+  {
+    "id": "renameColumn.Service.priceRupiah",
+    "label": "Rename column \"Service\".\"priceRupiah\" to \"priceMinor\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priceMinor",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"priceRupiah\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "priceRupiah"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priceRupiah\" on \"Service\""
+        }
+      },
+      {
+        "description": "ensure column \"priceMinor\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "priceMinor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priceMinor\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"priceRupiah\" to \"priceMinor\"",
+        "sql": "ALTER TABLE \"public\".\"Service\" RENAME COLUMN \"priceRupiah\" TO \"priceMinor\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priceMinor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "priceMinor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priceMinor\" on \"Service\""
+        }
+      },
+      {
+        "description": "verify column \"priceRupiah\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "priceRupiah"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priceRupiah\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.BookingItem.unitPriceRupiahSnapshot",
+    "label": "Rename column \"BookingItem\".\"unitPriceRupiahSnapshot\" to \"unitPriceMinorSnapshot\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unitPriceMinorSnapshot",
+        "table": "BookingItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unitPriceRupiahSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingItem",
+          "unitPriceRupiahSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitPriceRupiahSnapshot\" on \"BookingItem\""
+        }
+      },
+      {
+        "description": "ensure column \"unitPriceMinorSnapshot\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingItem",
+          "unitPriceMinorSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitPriceMinorSnapshot\" on \"BookingItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"unitPriceRupiahSnapshot\" to \"unitPriceMinorSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"BookingItem\" RENAME COLUMN \"unitPriceRupiahSnapshot\" TO \"unitPriceMinorSnapshot\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unitPriceMinorSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingItem",
+          "unitPriceMinorSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitPriceMinorSnapshot\" on \"BookingItem\""
+        }
+      },
+      {
+        "description": "verify column \"unitPriceRupiahSnapshot\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingItem",
+          "unitPriceRupiahSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitPriceRupiahSnapshot\" on \"BookingItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.Transaction.totalAmountRupiah",
+    "label": "Rename column \"Transaction\".\"totalAmountRupiah\" to \"totalAmountMinor\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "totalAmountMinor",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"totalAmountRupiah\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "totalAmountRupiah"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"totalAmountRupiah\" on \"Transaction\""
+        }
+      },
+      {
+        "description": "ensure column \"totalAmountMinor\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "totalAmountMinor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"totalAmountMinor\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"totalAmountRupiah\" to \"totalAmountMinor\"",
+        "sql": "ALTER TABLE \"public\".\"Transaction\" RENAME COLUMN \"totalAmountRupiah\" TO \"totalAmountMinor\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"totalAmountMinor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "totalAmountMinor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"totalAmountMinor\" on \"Transaction\""
+        }
+      },
+      {
+        "description": "verify column \"totalAmountRupiah\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "totalAmountRupiah"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"totalAmountRupiah\" on \"Transaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.TransactionItem.unitPriceRupiahSnapshot",
+    "label": "Rename column \"TransactionItem\".\"unitPriceRupiahSnapshot\" to \"unitPriceMinorSnapshot\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unitPriceMinorSnapshot",
+        "table": "TransactionItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unitPriceRupiahSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TransactionItem",
+          "unitPriceRupiahSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitPriceRupiahSnapshot\" on \"TransactionItem\""
+        }
+      },
+      {
+        "description": "ensure column \"unitPriceMinorSnapshot\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TransactionItem",
+          "unitPriceMinorSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitPriceMinorSnapshot\" on \"TransactionItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"unitPriceRupiahSnapshot\" to \"unitPriceMinorSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"TransactionItem\" RENAME COLUMN \"unitPriceRupiahSnapshot\" TO \"unitPriceMinorSnapshot\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unitPriceMinorSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TransactionItem",
+          "unitPriceMinorSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitPriceMinorSnapshot\" on \"TransactionItem\""
+        }
+      },
+      {
+        "description": "verify column \"unitPriceRupiahSnapshot\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TransactionItem",
+          "unitPriceRupiahSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitPriceRupiahSnapshot\" on \"TransactionItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.Payment.amountRupiah",
+    "label": "Rename column \"Payment\".\"amountRupiah\" to \"amountMinor\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "amountMinor",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"amountRupiah\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "amountRupiah"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"amountRupiah\" on \"Payment\""
+        }
+      },
+      {
+        "description": "ensure column \"amountMinor\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "amountMinor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"amountMinor\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"amountRupiah\" to \"amountMinor\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" RENAME COLUMN \"amountRupiah\" TO \"amountMinor\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"amountMinor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "amountMinor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"amountMinor\" on \"Payment\""
+        }
+      },
+      {
+        "description": "verify column \"amountRupiah\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "amountRupiah"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"amountRupiah\" on \"Payment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.currency",
+    "label": "Add column \"currency\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Booking\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"currency\" text DEFAULT 'IDR' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Booking\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"currency\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Branch.timezone",
+    "label": "Add column \"timezone\" to \"Branch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "timezone",
+        "table": "Branch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"timezone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Branch",
+          "timezone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"timezone\" on \"Branch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"timezone\"",
+        "sql": "ALTER TABLE \"public\".\"Branch\" ADD COLUMN \"timezone\" text DEFAULT 'Asia/Jakarta' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"timezone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Branch",
+          "timezone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"timezone\" on \"Branch\""
+        }
+      },
+      {
+        "description": "verify column \"timezone\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Branch",
+          "timezone",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"timezone\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Branch",
+          "timezone",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Payment.currency",
+    "label": "Add column \"currency\" to \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD COLUMN \"currency\" text DEFAULT 'IDR' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Payment\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "currency",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"currency\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "currency",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.currency",
+    "label": "Add column \"currency\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"currency\" text DEFAULT 'IDR' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "currency",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"currency\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "currency",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SiteSetting.locale",
+    "label": "Add column \"locale\" to \"SiteSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "locale",
+        "table": "SiteSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"locale\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "locale"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"locale\" on \"SiteSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"locale\"",
+        "sql": "ALTER TABLE \"public\".\"SiteSetting\" ADD COLUMN \"locale\" text DEFAULT 'id-ID' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"locale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "locale"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"locale\" on \"SiteSetting\""
+        }
+      },
+      {
+        "description": "verify column \"locale\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "locale",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"locale\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "SiteSetting",
+          "locale",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Transaction.currency",
+    "label": "Add column \"currency\" to \"Transaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"Transaction\" ADD COLUMN \"currency\" text DEFAULT 'IDR' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Transaction\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "currency",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"currency\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Transaction",
+          "currency",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

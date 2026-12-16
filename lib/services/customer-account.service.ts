@@ -49,23 +49,6 @@ export async function provisionCustomerAccount(
       });
     }
 
-    let membership = await tx.orm.public.Membership.first({ customerId: customer.id });
-    if (!membership) {
-      membership = await tx.orm.public.Membership.create({
-        customerId: customer.id,
-        status: 'ACTIVE',
-        activatedAt: new Date(),
-        expiresAt: null,
-      });
-    }
-
-    return { profile, customer, membership };
+    return { profile, customer };
   });
-}
-
-export async function expireDueMemberships(now = new Date()) {
-  await db.orm.public.Membership
-    .where((membership) => membership.status.eq('ACTIVE'))
-    .where((membership) => membership.expiresAt.lte(now))
-    .update({ status: 'EXPIRED' });
 }

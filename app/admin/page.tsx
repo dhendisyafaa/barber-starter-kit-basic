@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/admin/page-auth";
 import { AdminDashboardWorkbench } from "@/components/admin/admin-dashboard-workbench";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Admin Operations Console",
@@ -12,5 +14,12 @@ export const metadata: Metadata = {
 
 export default async function AdminPage() {
   await requireAdminPage();
-  return <AdminDashboardWorkbench />;
+  await connection();
+  const settings = await getSiteSettings();
+  return (
+    <AdminDashboardWorkbench
+      currency={settings.currency}
+      locale={settings.locale}
+    />
+  );
 }

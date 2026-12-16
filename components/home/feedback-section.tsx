@@ -9,7 +9,7 @@ export function FeedbackSection({ whatsappUrl }: { whatsappUrl: string | null })
           Kritik <span className="text-primary">&amp; Saran</span>
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
-          Bantu kami menjadi lebih baik. Sampaikan pengalamanmu langsung kepada tim Zeus.
+          Bantu kami menjadi lebih baik. Sampaikan pengalamanmu langsung kepada tim kami.
         </p>
         {whatsappUrl && (
           <a

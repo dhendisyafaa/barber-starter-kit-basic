@@ -46,13 +46,15 @@ export function StepBranch({
           const isSelected = selectedBranchId === branch.id;
 
           return (
-            <div
+            <button
+              type="button"
               key={branch.id}
               onClick={() => onSelectBranch(branch.id)}
-              className={`relative cursor-pointer p-5 bg-card transition-all duration-150 flex flex-col justify-between ${
+              aria-pressed={isSelected}
+              className={`relative flex cursor-pointer flex-col justify-between p-5 text-left transition-all duration-150 ${
                 isSelected
-                  ? "border-2 border-primary shadow-[4px_4px_0px_0px_var(--primary)]"
-                  : "border border-border hover:border-primary/60"
+                  ? "border-2 border-primary bg-card shadow-[4px_4px_0px_0px_var(--primary)]"
+                  : "border border-border bg-card hover:border-primary/60"
               }`}
             >
               <div>
@@ -83,7 +85,7 @@ export function StepBranch({
                 </span>
                 <span className="text-foreground font-bold">{branch.city}</span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

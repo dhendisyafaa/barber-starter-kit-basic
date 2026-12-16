@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const service = await db.orm.public.Service.create({
         name: input.name,
         description: input.description ?? null,
-        priceRupiah: input.priceRupiah,
+        priceMinor: input.priceMinor,
         durationMinutes: input.durationMinutes,
         sortOrder: input.sortOrder,
     });

@@ -4,13 +4,16 @@ import { createBooking } from '@/lib/services/booking.service';
 import { getSession } from '@/lib/api/auth';
 import { unauthorized } from '@/lib/api/errors';
 import { assertSameOrigin, readJson } from '@/lib/api/request';
+import { enforceRateLimit, RATE_LIMITS } from '@/lib/api/rate-limit';
 import { created, handleError } from '@/lib/api/response';
 import { db } from '@/src/prisma/db';
 import { createGuestBookingAccessToken } from '@/lib/api/guest-booking-access';
+import { notifyBookingEvent } from '@/lib/notifications/service';
 
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
+    enforceRateLimit(request, 'booking-create', RATE_LIMITS.publicBookingCreate);
     const body = await readJson(request, 16 * 1024);
     const input = createBookingSchema.parse(body);
 
@@ -24,6 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     const booking = await createBooking(input, customerId);
+    await notifyBookingEvent({ event: 'booking_created', bookingId: booking.id });
     return created({
       id: booking.id,
       status: booking.status,
@@ -32,6 +36,7 @@ export async function POST(request: NextRequest) {
       endsAt: booking.endsAt,
       branchId: booking.branchId,
       barberId: booking.barberId,
+      currency: booking.currency,
       items: booking.items,
       ...(customerId === null && booking.holdExpiresAt
         ? { guestAccessToken: createGuestBookingAccessToken(booking.id, booking.holdExpiresAt) }

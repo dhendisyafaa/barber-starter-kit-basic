@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/api/auth';
+import { logServerError } from '@/lib/api/logging';
 import { provisionCustomerAccount } from '@/lib/services/customer-account.service';
 
 export async function GET(request: NextRequest) {
@@ -26,14 +27,14 @@ export async function GET(request: NextRequest) {
     (Array.isArray(providers) && providers.includes('google'));
   if (!isGoogleUser || !data.user.email_confirmed_at) {
     const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
-    if (signOutError) console.error('[OAuth session cleanup]', signOutError);
+    if (signOutError) logServerError('[OAuth session cleanup]', signOutError);
     return NextResponse.redirect(authErrorUrl);
   }
 
   try {
     await provisionCustomerAccount(data.user);
   } catch (provisionError) {
-    console.error('[Customer account provisioning]', provisionError);
+    logServerError('[Customer account provisioning]', provisionError);
     const setupErrorUrl = new URL('/login', request.url);
     setupErrorUrl.searchParams.set('error', 'setup');
     return NextResponse.redirect(setupErrorUrl);

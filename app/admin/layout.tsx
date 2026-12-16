@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: {
     default: "Admin Console",
-    template: "%s | Admin Zeus BarberHouse",
+    template: "%s | Admin",
   },
   robots: {
     index: false,

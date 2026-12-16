@@ -1,28 +1,31 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site-config";
+import { connection } from "next/server";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  await connection();
+  const settings = await getSiteSettings();
   return {
-    name: siteConfig.name,
-    short_name: siteConfig.shortName,
-    description: siteConfig.description,
+    name: settings.businessName,
+    short_name: settings.businessName.slice(0, 12),
+    description: settings.description,
     start_url: "/",
     display: "standalone",
     background_color: "#0c1528",
-    theme_color: "#0c1528",
-    lang: siteConfig.language,
+    theme_color: settings.primaryColor,
+    lang: "id",
     categories: ["beauty", "lifestyle"],
     icons: [
       {
-        src: "/android-chrome-192x192.png",
-        sizes: "192x192",
+        src: "/icon",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/android-chrome-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
+        src: "/brand-mark.svg",
+        sizes: "any",
+        type: "image/svg+xml",
         purpose: "any",
       },
     ],

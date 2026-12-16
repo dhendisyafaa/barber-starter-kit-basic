@@ -6,6 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { X, CheckCircle, XCircle, FileText, User, CreditCard, Clock } from "lucide-react";
 import type { AdminBookingItem } from "./admin-types";
 import { adminQueryKeys, fetchAdminPaymentProof } from "@/lib/admin/queries";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney, sumMoney } from "@/lib/money";
+import {
+  DEFAULT_TIMEZONE,
+  formatInTimeZone,
+  normalizeTimeZone,
+} from "@/lib/timezone";
 
 interface ReceiptPreviewModalProps {
   booking: AdminBookingItem | null;
@@ -13,6 +19,8 @@ interface ReceiptPreviewModalProps {
   onClose: () => void;
   onApprove: (bookingId: string) => Promise<boolean>;
   onReject: (bookingId: string) => Promise<boolean>;
+  currency?: string;
+  locale?: string;
 }
 
 export function ReceiptPreviewModal({
@@ -21,6 +29,8 @@ export function ReceiptPreviewModal({
   onClose,
   onApprove,
   onReject,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: ReceiptPreviewModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const bookingId = booking?.id;
@@ -46,21 +56,19 @@ export function ReceiptPreviewModal({
 
   if (!isOpen || !booking) return null;
 
+  const receiptCurrency = booking.transaction?.currency ?? currency;
   const totalAmount =
-    booking.transaction?.totalAmountRupiah ??
-    booking.items.reduce(
-      (sum, it) => sum + (it.unitPriceRupiahSnapshot || 0),
-      0,
+    booking.transaction?.totalAmountMinor ??
+    sumMoney(
+      booking.items.map((it) => it.unitPriceMinorSnapshot || 0),
     );
+  const branchTimeZone =
+    normalizeTimeZone(booking.branch?.timezone ?? "") ?? DEFAULT_TIMEZONE;
 
   const payment = booking.transaction?.payments?.[0];
   const customerName = booking.customer?.name || booking.guestName || "Pelanggan tamu";
   const customerPhone = booking.customer?.phone || booking.guestPhone || "—";
   const paymentMethod = payment?.method || "Tidak tersedia";
-
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID").format(val);
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -111,7 +119,7 @@ export function ReceiptPreviewModal({
                 <div className="flex flex-col">
                   <span className="text-[10px] text-muted-foreground uppercase">Nominal Ditransfer</span>
                   <span className="text-base font-bold text-info font-mono">
-                    Rp {formatRupiah(totalAmount)}
+                    {formatMoney(totalAmount, receiptCurrency, locale)}
                   </span>
                   <span className="text-[11px] text-muted-foreground font-medium">{paymentMethod}</span>
                 </div>
@@ -122,11 +130,19 @@ export function ReceiptPreviewModal({
                 <div className="flex flex-col">
                   <span className="text-[10px] text-muted-foreground uppercase">Waktu Pengajuan</span>
                   <span className="text-xs text-foreground font-mono">
-                    {new Date(booking.createdAt).toLocaleTimeString("id-ID", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}{" "}
-                    WIB
+                    {formatInTimeZone(
+                      new Date(booking.createdAt),
+                      branchTimeZone,
+                      locale,
+                      {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZoneName: "short",
+                      },
+                    )}
                   </span>
                 </div>
               </div>
@@ -142,7 +158,7 @@ export function ReceiptPreviewModal({
                   <div key={idx} className="flex items-center justify-between text-xs">
                     <span className="text-foreground">{it.serviceNameSnapshot}</span>
                     <span className="text-muted-foreground font-mono font-bold">
-                      Rp {formatRupiah(it.unitPriceRupiahSnapshot)}
+                      {formatMoney(it.unitPriceMinorSnapshot, receiptCurrency, locale)}
                     </span>
                   </div>
                 ))}

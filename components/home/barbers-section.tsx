@@ -29,7 +29,7 @@ export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 pb-8 text-center">
           <h2 className="font-heading text-3xl font-extrabold uppercase tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            Capster Zeus
+            Barber Kami
           </h2>
           <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">
             Pilih barber yang paling cocok untuk gaya rambutmu.
@@ -79,7 +79,7 @@ export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
                       </h3>
                       <p className="mt-2 mb-4 min-h-12 text-sm leading-relaxed text-muted-foreground">
                         {barber.bio ||
-                          "Capster aktif di cabang Zeus BarberHouse."}
+                          "Barber aktif di cabang tersebut."}
                       </p>
                       <Link
                         href={`/booking?branch=${encodeURIComponent(barber.branchId)}`}

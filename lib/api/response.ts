@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
 import { AppError } from './errors';
+import { logServerError } from './logging';
 
 type PaginationMeta = {
   page: number;
@@ -34,7 +35,10 @@ export function handleError(error: unknown): Response {
           ...(error.details ? { details: error.details } : {}),
         },
       },
-      { status: error.status, headers: API_HEADERS },
+      {
+        status: error.status,
+        headers: { ...API_HEADERS, ...error.headers },
+      },
     );
   }
 
@@ -58,7 +62,7 @@ export function handleError(error: unknown): Response {
     );
   }
 
-  console.error('[Unhandled error]', error);
+  logServerError('[Unhandled error]', error);
   return Response.json(
     {
       error: {

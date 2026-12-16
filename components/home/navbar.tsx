@@ -7,15 +7,19 @@ import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
-  { name: "Tentang Zeus", href: "/#about" },
   { name: "Barber", href: "/#barbers" },
-  { name: "Menu", href: "/#pricelist" },
-  { name: "Galeri", href: "/#gallery" },
+  { name: "Layanan", href: "/#pricelist" },
   { name: "Cabang", href: "/#locations" },
   { name: "Kritik & Saran", href: "/#kritik" },
 ];
 
-export function Navbar({ logoUrl }: { logoUrl: string }) {
+export function Navbar({
+  logoUrl,
+  businessName,
+}: {
+  logoUrl: string;
+  businessName: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -24,7 +28,7 @@ export function Navbar({ logoUrl }: { logoUrl: string }) {
         <Link href="/" className="relative h-9 w-28">
           <Image
             src={logoUrl}
-            alt="Zeus Barberhouse Logo"
+            alt={`Logo ${businessName}`}
             fill
             priority
             sizes="112px"
@@ -67,6 +71,7 @@ export function Navbar({ logoUrl }: { logoUrl: string }) {
             className="rounded-full border border-border bg-card p-2.5 text-foreground transition hover:border-primary lg:hidden"
             aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -74,7 +79,10 @@ export function Navbar({ logoUrl }: { logoUrl: string }) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-border bg-card px-5 py-6 shadow-2xl sm:px-8">
+        <div
+          id="mobile-navigation"
+          className="border-t border-border bg-card px-5 py-6 shadow-2xl sm:px-8"
+        >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {navLinks.map((link) => (
               <a
@@ -98,7 +106,7 @@ export function Navbar({ logoUrl }: { logoUrl: string }) {
               onClick={() => setMenuOpen(false)}
               className="rounded-full border border-border py-3.5 text-center text-xs font-bold uppercase tracking-wider text-foreground"
             >
-              Akun Member
+              Akun
             </Link>
           </div>
         </div>

@@ -13,12 +13,12 @@ const SERVICES_PAGE_SIZE = 9;
 export const metadata: Metadata = {
   title: "Layanan & Harga Potong Rambut Pria",
   description:
-    "Daftar layanan dan harga Zeus BarberHouse: haircut, fade, pompadour, grooming, dan perawatan pria lainnya. Harga transparan dengan durasi layanan yang jelas.",
+    "Jelajahi layanan barbershop, harga, dan estimasi durasi sebelum membuat booking.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "Layanan & Harga Zeus BarberHouse",
+    title: "Layanan & Harga Barbershop",
     description:
       "Haircut, fade, pompadour, grooming, dan perawatan pria dengan harga transparan.",
     url: "/services",
@@ -41,7 +41,11 @@ export default async function ServicesPage() {
           settings,
         })}
       />
-      <ServicesInfiniteList initialPage={initialPage} />
+      <ServicesInfiniteList
+        initialPage={initialPage}
+        currency={settings.currency}
+        locale={settings.locale}
+      />
     </PublicPageFrame>
   );
 }

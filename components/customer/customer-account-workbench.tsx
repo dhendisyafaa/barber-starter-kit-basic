@@ -6,6 +6,12 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { ApiResponseError, customerQueryKeys, fetchApiData } from '@/lib/queries/api';
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from '@/lib/money';
+import {
+  DEFAULT_TIMEZONE,
+  formatInTimeZone,
+  normalizeTimeZone,
+} from '@/lib/timezone';
 
 type CustomerProfile = {
   id: string;
@@ -24,33 +30,25 @@ type Booking = {
   status: string;
   startsAt: string;
   createdAt: string;
-  branch: { id: string; name: string };
+  branch: { id: string; name: string; timezone: string };
   barber: { id: string; name: string };
   items: {
     id: string;
     serviceNameSnapshot: string;
-    unitPriceRupiahSnapshot: number;
+    unitPriceMinorSnapshot: number;
     durationMinutesSnapshot: number;
   }[];
 };
 
-type Membership = {
-  id: string;
-  status: string;
-  activatedAt: string;
-  expiresAt: string | null;
-  pointBalance: number;
-  recentTransactions: { id: string; deltaPoints: number; reason: string; createdAt: string }[];
-} | null;
-
 type Transaction = {
   id: string;
   status: string;
-  totalAmountRupiah: number;
+  totalAmountMinor: number;
+  currency: string;
   createdAt: string;
-  branch: { id: string; name: string };
-  items: { nameSnapshot: string; quantity: number; unitPriceRupiahSnapshot: number }[];
-  payments: { method: string; status: string; amountRupiah: number }[];
+  branch: { id: string; name: string; timezone: string };
+  items: { nameSnapshot: string; quantity: number; unitPriceMinorSnapshot: number }[];
+  payments: { method: string; status: string; amountMinor: number; currency: string }[];
 };
 
 const fieldClass = 'mt-1 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary';
@@ -127,7 +125,13 @@ function SectionError({ label, onRetry }: { label: string; onRetry: () => void }
   );
 }
 
-export function CustomerAccountWorkbench() {
+export function CustomerAccountWorkbench({
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  currency?: string;
+  locale?: string;
+}) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const profileQuery = useQuery({
@@ -137,11 +141,6 @@ export function CustomerAccountWorkbench() {
   const bookingsQuery = useQuery({
     queryKey: customerQueryKeys.bookings,
     queryFn: () => fetchApiData<Booking[]>('/api/customer/bookings?page=1&limit=100'),
-    enabled: Boolean(profileQuery.data),
-  });
-  const membershipQuery = useQuery({
-    queryKey: customerQueryKeys.membership,
-    queryFn: () => fetchApiData<Membership>('/api/customer/membership'),
     enabled: Boolean(profileQuery.data),
   });
   const transactionsQuery = useQuery({
@@ -158,21 +157,21 @@ export function CustomerAccountWorkbench() {
   });
 
   if (profileQuery.isPending) {
-    return <main className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6 lg:px-8" role="status">Memuat akun…</main>;
+    return <main id="main-content" className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6 lg:px-8" role="status">Memuat akun…</main>;
   }
   if (profileQuery.error instanceof ApiResponseError &&
       (profileQuery.error.status === 401 || profileQuery.error.status === 403)) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
+      <main id="main-content" className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
         <h1 className="font-heading text-3xl font-bold uppercase">Masuk untuk melihat akun</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Profil, membership, booking, dan transaksi hanya dapat dilihat oleh pemilik akun.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Profil, booking, dan transaksi hanya dapat dilihat oleh pemilik akun.</p>
         <Link href="/login" className="mt-6 inline-block bg-primary text-primary-foreground px-6 py-3 text-xs font-bold uppercase">Masuk dengan Google</Link>
       </main>
     );
   }
   if (profileQuery.isError || !profileQuery.data) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
+      <main id="main-content" className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
         <p role="alert" className="flex items-center justify-center gap-2 text-sm text-destructive">
           <AlertCircle className="h-4 w-4" />
           {profileQuery.error instanceof Error ? profileQuery.error.message : 'Profil akun tidak dapat dimuat.'}
@@ -183,18 +182,16 @@ export function CustomerAccountWorkbench() {
   }
 
   const customer = profileQuery.data.customer;
-  const membership = membershipQuery.data;
   const bookings = bookingsQuery.data ?? [];
   const transactions = transactionsQuery.data ?? [];
   const hasBackgroundRefresh = [
     profileQuery,
     bookingsQuery,
-    membershipQuery,
     transactionsQuery,
   ].some((query) => query.isFetching && !query.isPending);
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+    <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-primary">Area pelanggan</p>
@@ -221,33 +218,6 @@ export function CustomerAccountWorkbench() {
       <ProfileEditor profile={customer} />
 
       <section className="border border-border bg-card">
-        <h2 className="border-b border-border px-5 py-4 font-heading text-lg font-bold uppercase">Membership & poin</h2>
-        {membershipQuery.isPending ? <SectionLoading label="membership" /> : membershipQuery.isError ? (
-          <SectionError label="Membership" onRetry={() => void membershipQuery.refetch()} />
-        ) : membership ? (
-          <div className="grid gap-4 p-5 sm:grid-cols-3">
-            <div><p className="text-xs uppercase text-muted-foreground">Status</p><p className="mt-1 font-bold">{membership.status}</p></div>
-            <div><p className="text-xs uppercase text-muted-foreground">Saldo poin</p><p className="mt-1 font-heading text-2xl font-bold">{membership.pointBalance.toLocaleString('id-ID')}</p></div>
-            <div><p className="text-xs uppercase text-muted-foreground">Berlaku sampai</p><p className="mt-1 font-bold">{membership.expiresAt ? new Date(membership.expiresAt).toLocaleDateString('id-ID') : 'Tanpa batas waktu'}</p></div>
-            <div className="border-t border-border pt-3 sm:col-span-3">
-              <h3 className="text-xs font-bold uppercase text-muted-foreground">Riwayat poin terbaru</h3>
-              {membership.recentTransactions.length ? (
-                <ul className="mt-2 divide-y divide-border">
-                  {membership.recentTransactions.map((entry) => (
-                    <li key={entry.id} className="flex justify-between gap-4 py-2 text-sm">
-                      <span>{entry.reason}</span><span className={entry.deltaPoints >= 0 ? 'text-success' : 'text-destructive'}>{entry.deltaPoints > 0 ? '+' : ''}{entry.deltaPoints}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="mt-2 text-sm text-muted-foreground">Belum ada transaksi poin.</p>}
-            </div>
-          </div>
-        ) : (
-          <p className="p-5 text-sm text-muted-foreground">Membership belum tersedia untuk akun ini.</p>
-        )}
-      </section>
-
-      <section className="border border-border bg-card">
         <h2 className="border-b border-border px-5 py-4 font-heading text-lg font-bold uppercase">Riwayat booking</h2>
         {bookingsQuery.isPending ? <SectionLoading label="booking" /> : bookingsQuery.isError ? (
           <SectionError label="Booking" onRetry={() => void bookingsQuery.refetch()} />
@@ -256,7 +226,14 @@ export function CustomerAccountWorkbench() {
             {bookings.map((booking) => (
               <article key={booking.id} className="grid gap-3 p-5 sm:grid-cols-3">
                 <div>
-                  <p className="font-bold">{new Date(booking.startsAt).toLocaleString('id-ID')}</p>
+                  <p className="font-bold">
+                    {formatInTimeZone(
+                      new Date(booking.startsAt),
+                      normalizeTimeZone(booking.branch.timezone) ?? DEFAULT_TIMEZONE,
+                      locale,
+                      { dateStyle: 'medium', timeStyle: 'short' },
+                    )}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">{booking.branch.name} · {booking.barber.name}</p>
                 </div>
                 <div className="text-sm text-muted-foreground">
@@ -278,8 +255,21 @@ export function CustomerAccountWorkbench() {
             {transactions.map((transaction) => (
               <article key={transaction.id} className="grid gap-3 p-5 sm:grid-cols-3">
                 <div>
-                  <p className="font-bold">Rp {transaction.totalAmountRupiah.toLocaleString('id-ID')}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{new Date(transaction.createdAt).toLocaleString('id-ID')} · {transaction.branch.name}</p>
+                  <p className="font-bold">
+                    {formatMoney(
+                      transaction.totalAmountMinor,
+                      transaction.currency || currency,
+                      locale,
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {formatInTimeZone(
+                      new Date(transaction.createdAt),
+                      normalizeTimeZone(transaction.branch.timezone) ?? DEFAULT_TIMEZONE,
+                      locale,
+                      { dateStyle: 'medium', timeStyle: 'short' },
+                    )} · {transaction.branch.name}
+                  </p>
                 </div>
                 <div className="text-sm text-muted-foreground">
                   {transaction.items.map((item, index) => <p key={`${item.nameSnapshot}-${index}`}>{item.quantity}× {item.nameSnapshot}</p>)}

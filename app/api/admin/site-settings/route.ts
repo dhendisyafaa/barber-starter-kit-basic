@@ -48,6 +48,15 @@ export async function PATCH(request: NextRequest) {
       ? null
       : (newLogoPath ?? existing?.logoPath ?? null);
     const values = {
+      businessName: input.businessName,
+      tagline: input.tagline,
+      description: input.description,
+      currency: input.currency,
+      locale: input.locale,
+      primaryColor: input.primaryColor.toLowerCase(),
+      accentColor: input.accentColor.toLowerCase(),
+      contactPhone: input.contactPhone || null,
+      contactEmail: input.contactEmail || null,
       instagramUrl: input.instagramUrl || null,
       tiktokUrl: input.tiktokUrl || null,
       facebookUrl: input.facebookUrl || null,

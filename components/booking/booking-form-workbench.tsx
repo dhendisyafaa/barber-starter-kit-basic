@@ -10,6 +10,15 @@ import {
   fetchApiData,
   publicQueryKeys,
 } from "@/lib/queries/api";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, sumMoney } from "@/lib/money";
+import {
+  DEFAULT_TIMEZONE,
+  formatInTimeZone,
+  getDayBounds,
+  getLocalDateKey,
+  getLocalWeekday,
+  tryResolveLocalDateTime,
+} from "@/lib/timezone";
 import { BookingStepper } from "./booking-stepper";
 import { BookingSummarySlip } from "./booking-summary-slip";
 import { SoftLockModal } from "./soft-lock-modal";
@@ -26,6 +35,7 @@ type BranchApiRow = {
   city: string;
   address: string;
   phone: string | null;
+  timezone: string;
   schedules: { dayOfWeek: number; openMinute: number; closeMinute: number }[];
 };
 
@@ -43,7 +53,7 @@ type ServiceApiRow = {
   name: string;
   description: string | null;
   durationMinutes: number;
-  priceRupiah: number;
+  priceMinor: number;
 };
 
 type AvailabilityResponse = { date: string; slots: string[] };
@@ -73,16 +83,18 @@ function formatMinute(minute: number) {
   return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 }
 
-function todayInBandung() {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(
-    new Date(),
-  );
+function todayInTimeZone(timeZone: string) {
+  return getLocalDateKey(new Date(), timeZone);
 }
 
 export function BookingFormWorkbench({
   whatsappUrl,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: {
   whatsappUrl: string | null;
+  currency?: string;
+  locale?: string;
 }) {
   const searchParams = useSearchParams();
   const [selectedBranchKey, setSelectedBranchKey] = useState(
@@ -93,7 +105,10 @@ export function BookingFormWorkbench({
     const serviceId = searchParams.get("service");
     return serviceId ? [serviceId] : [];
   });
-  const [selectedDateKey, setSelectedDateKey] = useState(todayInBandung);
+  const [selectedDateState, setSelectedDateState] = useState<{
+    dateKey: string;
+    timeZone: string;
+  } | null>(null);
   const [selectedTime, setSelectedTime] = useState("");
   const [customerData, setCustomerData] = useState<CustomerFormData>({
     name: "",
@@ -144,6 +159,18 @@ export function BookingFormWorkbench({
       (branch) =>
         branch.id === selectedBranchKey || branch.slug === selectedBranchKey,
     ) ?? branches[0];
+  const timeZone = activeBranch?.timezone || DEFAULT_TIMEZONE;
+  // The selected date belongs to the timezone it was picked in. Before branches
+  // load (or after switching to a branch in another timezone) "today" is
+  // derived in the active branch's local calendar instead of keeping a date
+  // computed from the default timezone.
+  const selectedDateKey =
+    selectedDateState && selectedDateState.timeZone === timeZone
+      ? selectedDateState.dateKey
+      : todayInTimeZone(timeZone);
+  const selectDate = (dateKey: string) => {
+    setSelectedDateState({ dateKey, timeZone });
+  };
   const branchOptions: BranchOption[] = branches.map((branch, index) => ({
     id: branch.id,
     number: `CABANG #${String(index + 1).padStart(2, "0")}`,
@@ -153,9 +180,7 @@ export function BookingFormWorkbench({
     phone: branch.phone,
     hours: branch.schedules.length
       ? (() => {
-          const dayOfWeek = new Date(
-            `${selectedDateKey}T00:00:00.000Z`,
-          ).getUTCDay();
+          const dayOfWeek = getLocalWeekday(selectedDateKey);
           const schedule = branch.schedules.find(
             (entry) => entry.dayOfWeek === dayOfWeek,
           );
@@ -193,7 +218,7 @@ export function BookingFormWorkbench({
         title: service.name,
         description: service.description ?? "",
         duration: service.durationMinutes,
-        price: service.priceRupiah,
+        price: service.priceMinor,
       })),
     [services],
   );
@@ -208,10 +233,7 @@ export function BookingFormWorkbench({
     (total, service) => total + service.duration,
     0,
   );
-  const totalPrice = selectedServices.reduce(
-    (total, service) => total + service.price,
-    0,
-  );
+  const totalPrice = sumMoney(selectedServices.map((service) => service.price));
 
   const availabilityQuery = useQuery({
     queryKey: publicQueryKeys.availability(
@@ -288,26 +310,34 @@ export function BookingFormWorkbench({
     setSelectedBranchKey("");
     setSelectedCapsterId("");
     setSelectedServiceIds([]);
-    setSelectedDateKey(todayInBandung());
+    setSelectedDateState(null);
     setSelectedTime("");
     setCustomerData({ name: "", phone: "", notes: "" });
   };
-  const formattedDate = selectedTime
-    ? new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "full",
-        timeZone: "Asia/Jakarta",
-      }).format(new Date(`${selectedDateKey}T${selectedTime}:00+07:00`))
-    : new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "full",
-        timeZone: "Asia/Jakarta",
-      }).format(new Date(`${selectedDateKey}T00:00:00+07:00`));
-  const formattedDateTime = selectedTime
-    ? `${formattedDate}, ${selectedTime}`
-    : formattedDate;
+  const resolvedStart = selectedTime
+    ? tryResolveLocalDateTime(selectedDateKey, selectedTime, timeZone)
+    : null;
+  const selectedStart =
+    resolvedStart ?? getDayBounds(selectedDateKey, timeZone).start;
+  const formattedDate = formatInTimeZone(selectedStart, timeZone, locale, {
+    dateStyle: "full",
+  });
+  const formattedDateTime =
+    selectedTime && resolvedStart
+      ? `${formattedDate}, ${selectedTime}`
+      : formattedDate;
 
   const handleCreateBooking = () => {
     if (!isValidToSubmit || !activeBranch || !selectedCapster) return;
-    const startsAt = new Date(`${selectedDateKey}T${selectedTime}:00+07:00`);
+    const startsAt = tryResolveLocalDateTime(
+      selectedDateKey,
+      selectedTime,
+      timeZone,
+    );
+    if (!startsAt) {
+      setSelectedTime("");
+      return;
+    }
     createBookingMutation.mutate(
       {
         branchId: activeBranch.id,
@@ -427,10 +457,13 @@ export function BookingFormWorkbench({
                 services={bookingServices}
                 selectedServiceIds={selectedServiceIds}
                 onToggleService={toggleService}
+                currency={currency}
+                locale={locale}
               />
             )}
 
             <StepDateTime
+              timeZone={timeZone}
               selectedDateKey={selectedDateKey}
               selectedTime={selectedTime}
               availableTimes={availabilitySlots}
@@ -458,7 +491,7 @@ export function BookingFormWorkbench({
               }
               onRetry={() => void availabilityQuery.refetch()}
               onSelectDate={(date) => {
-                setSelectedDateKey(date);
+                selectDate(date);
                 setSelectedTime("");
               }}
               onSelectTime={setSelectedTime}
@@ -477,6 +510,8 @@ export function BookingFormWorkbench({
           </div>
 
           <BookingSummarySlip
+            currency={currency}
+            locale={locale}
             branch={selectedBranch}
             capster={selectedCapster}
             dateLabel={formattedDate}
@@ -500,6 +535,8 @@ export function BookingFormWorkbench({
       )}
       {createdBooking?.holdExpiresAt && createdBooking.paymentSummary && (
         <SoftLockModal
+          currency={currency}
+          locale={locale}
           isOpen
           onClose={() => setCreatedBooking(null)}
           branchName={createdBooking.paymentSummary.branchName}

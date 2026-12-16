@@ -1,15 +1,20 @@
 "use client";
 
 import type { ServiceDistributionItem } from "./admin-types";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 interface ServiceDistributionChartProps {
   totalOrders?: number;
   distribution?: ServiceDistributionItem[];
+  currency?: string;
+  locale?: string;
 }
 
 export function ServiceDistributionChart({
   totalOrders = 0,
   distribution = [],
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
 }: ServiceDistributionChartProps) {
   const circumference = 2 * Math.PI * 38;
   const segments = distribution.reduce<{
@@ -24,9 +29,6 @@ export function ServiceDistributionChart({
       { item, length, offset: previous ? previous.offset + previous.length : 0 },
     ];
   }, []);
-  const formatPrice = (val: number) => {
-    return `Rp ${Math.round(val / 1000)}K`;
-  };
 
   return (
     <div className="bg-card border border-border p-5 flex flex-col justify-between">
@@ -101,7 +103,7 @@ export function ServiceDistributionChart({
             <div className="flex items-center gap-3 shrink-0">
               <span className="text-muted-foreground font-mono">{item.percentage}%</span>
               <span className="text-foreground font-bold">
-                {formatPrice(item.priceRupiah)}
+                {formatMoney(item.priceMinor, currency, locale)}
               </span>
             </div>
           </div>

@@ -5,7 +5,7 @@ export type PublicService = {
   name: string;
   description: string | null;
   durationMinutes: number;
-  priceRupiah: number;
+  priceMinor: number;
 };
 
 export type PublicServicesPage = {
@@ -29,7 +29,7 @@ export async function getPublicServicesPage(
   limit: number,
 ): Promise<PublicServicesPage> {
   const services = await publicServicesQuery()
-    .select("id", "name", "description", "durationMinutes", "priceRupiah")
+    .select("id", "name", "description", "durationMinutes", "priceMinor")
     .offset((page - 1) * limit)
     .limit(limit + 1)
     .all();

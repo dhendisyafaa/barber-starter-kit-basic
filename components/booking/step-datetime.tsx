@@ -1,8 +1,10 @@
 "use client";
 
 import { AlertTriangle, CalendarDays, Clock } from "lucide-react";
+import { getLocalDateKey } from "@/lib/timezone";
 
 interface StepDateTimeProps {
+  timeZone: string;
   selectedDateKey: string;
   selectedTime: string;
   availableTimes: string[];
@@ -16,13 +18,8 @@ interface StepDateTimeProps {
   onSelectTime: (time: string) => void;
 }
 
-function bandungDate(date: Date) {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(
-    date,
-  );
-}
-
 export function StepDateTime({
+  timeZone,
   selectedDateKey,
   selectedTime,
   availableTimes,
@@ -35,7 +32,7 @@ export function StepDateTime({
   onSelectDate,
   onSelectTime,
 }: StepDateTimeProps) {
-  const today = bandungDate(new Date());
+  const today = getLocalDateKey(new Date(), timeZone);
 
   return (
     <section id="step-jadwal" className="flex flex-col gap-4">

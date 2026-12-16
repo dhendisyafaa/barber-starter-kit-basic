@@ -1,21 +1,30 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 export type ServiceListItem = {
   id: string;
   name: string;
   description: string | null;
   durationMinutes: number;
-  priceRupiah: number;
+  priceMinor: number;
 };
 
-export function ServiceCard({ service }: { service: ServiceListItem }) {
+export function ServiceCard({
+  service,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  service: ServiceListItem;
+  currency?: string;
+  locale?: string;
+}) {
   return (
     <article className="flex flex-col justify-between rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary">
       <div>
         <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="font-bold uppercase tracking-wider text-primary">
-            LAYANAN ZEUS
+            LAYANAN
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />
@@ -27,7 +36,7 @@ export function ServiceCard({ service }: { service: ServiceListItem }) {
         </h3>
         <p className="min-h-12 text-sm leading-relaxed text-muted-foreground">
           {service.description ||
-            "Layanan tersedia untuk booking di cabang Zeus."}
+            "Layanan ini tersedia untuk booking di cabang aktif."}
         </p>
       </div>
       <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
@@ -36,7 +45,7 @@ export function ServiceCard({ service }: { service: ServiceListItem }) {
             Harga
           </span>
           <span className="font-heading text-xl font-bold text-foreground">
-            Rp {service.priceRupiah.toLocaleString("id-ID")}
+            {formatMoney(service.priceMinor, currency, locale)}
           </span>
         </div>
         <Link
@@ -52,7 +61,15 @@ export function ServiceCard({ service }: { service: ServiceListItem }) {
   );
 }
 
-export function ServicesSection({ services }: { services: ServiceListItem[] }) {
+export function ServicesSection({
+  services,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+}: {
+  services: ServiceListItem[];
+  currency?: string;
+  locale?: string;
+}) {
   return (
     <section
       id="pricelist"
@@ -75,7 +92,12 @@ export function ServicesSection({ services }: { services: ServiceListItem[] }) {
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
+              <ServiceCard
+                key={service.id}
+                service={service}
+                currency={currency}
+                locale={locale}
+              />
             ))}
           </div>
         )}
@@ -86,12 +108,6 @@ export function ServicesSection({ services }: { services: ServiceListItem[] }) {
             className="border-b border-primary pb-1 text-sm font-bold uppercase tracking-wide text-foreground hover:text-muted-foreground"
           >
             Lihat semua layanan →
-          </Link>
-          <Link
-            href="/haircut-models"
-            className="border-b border-primary pb-1 text-sm font-bold uppercase tracking-wide text-foreground hover:text-muted-foreground"
-          >
-            Lihat inspirasi model rambut →
           </Link>
         </div>
       </div>

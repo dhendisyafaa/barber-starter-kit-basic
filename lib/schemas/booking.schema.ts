@@ -11,12 +11,12 @@ export const createBookingSchema = z.object({
   // Guest fields — required if no authenticated customer
   guestName: z.string().min(1).max(100).optional(),
   guestPhone: z.string().min(5).max(20).optional(),
-});
+}).strict();
 
 export const updateBookingStatusSchema = z.object({
-  status: z.enum(['CONFIRMED', 'REJECTED', 'COMPLETED']),
+  status: z.enum(['CONFIRMED', 'REJECTED', 'COMPLETED', 'CANCELLED']),
   note: z.string().max(500).optional(),
-});
+}).strict();
 
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type UpdateBookingStatusInput = z.infer<typeof updateBookingStatusSchema>;

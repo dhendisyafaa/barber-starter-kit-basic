@@ -1,20 +1,21 @@
 import type { NextRequest } from 'next/server';
 import { validationError } from '@/lib/api/errors';
 import { parseUuid } from '@/lib/api/request';
+import { enforceRateLimit, RATE_LIMITS } from '@/lib/api/rate-limit';
 import { handleError, ok } from '@/lib/api/response';
+import { isValidDateKey } from '@/lib/timezone';
 import { getAvailableTimeSlots } from '@/lib/services/availability.service';
 
 export async function GET(request: NextRequest) {
   try {
+    enforceRateLimit(request, 'availability', RATE_LIMITS.publicAvailability);
     const params = request.nextUrl.searchParams;
     const branchId = parseUuid(params.get('branchId') ?? '', 'ID cabang');
     const barberId = parseUuid(params.get('barberId') ?? '', 'ID capster');
     const date = params.get('date') ?? '';
     const durationMinutes = Number(params.get('durationMinutes'));
-    const parsedDate = new Date(`${date}T00:00:00.000Z`);
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) ||
-        parsedDate.toISOString().slice(0, 10) !== date) {
+    if (!isValidDateKey(date)) {
       throw validationError('Tanggal harus berformat YYYY-MM-DD');
     }
     if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 600) {
