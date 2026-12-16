@@ -57,4 +57,4 @@ A booking blocks the barber's calendar when:
   - Skips when `TEST_DATABASE_URL` is unset.
   - Covers: 6 concurrent overlapping requests produce at most one active booking, concurrent buffer-overlap requests cannot both succeed, non-overlapping concurrent requests both succeed, and an expired `PENDING_PAYMENT` hold does not block a new booking (uses a disjoint 08:00 slot to avoid colliding with other test slots).
   - Uses `tests/support/ts-alias-loader.mjs` to import the real TypeScript service modules under Node.
-  - Verified locally on PostgreSQL 15.17 (2026-12-16): full serial integration suite 9/9 passed twice with fixtures cleaned; PostgreSQL 18 target remains unverified.
+  - Verified locally on PostgreSQL 15.17 (2026-12-16): full serial integration suite 9/9 passed twice with fixtures cleaned. Also verified in GitHub Actions CI on PostgreSQL 18 (run 49849378047): 9/9 passed.

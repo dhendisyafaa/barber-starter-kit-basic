@@ -2,7 +2,7 @@
 
 `scripts/seed-demo.mjs` (`npm run seed:demo`) seeds deterministic, clearly fictional Basic-Core-only data. It creates no admin users, no Supabase Auth users, and no default password.
 
-> Status in this workspace (2026-12-16): the seed script and its guard/unit tests pass offline, and the seed was **executed and verified live on local PostgreSQL 15.17** (isolated local DB, not production): first run seeded 2 branches, 4 barbers, 6 services, 2 payment options, 3 customers and 3 bookings; second run was idempotent; `NODE_ENV=production` refused (exit 1); `--reset` without `DEMO_SEED_CONFIRM=RESET_DEMO_DATA` refused (exit 1); confirmed `--reset` succeeded and restored clean demo state. Bulk deletes use Prisma ORM 8 `.deleteAll()` (`.delete()` removes only one row). Re-verify on the PostgreSQL 18 target stack.
+> Status in this workspace (2026-12-16): the seed script and its guard/unit tests pass offline, and the seed was **executed and verified live on local PostgreSQL 15.17** (isolated local DB, not production): first run seeded 2 branches, 4 barbers, 6 services, 2 payment options, 3 customers and 3 bookings; second run was idempotent; `NODE_ENV=production` refused (exit 1); `--reset` without `DEMO_SEED_CONFIRM=RESET_DEMO_DATA` refused (exit 1); confirmed `--reset` succeeded and restored clean demo state. GitHub Actions CI run 49849378047 also ran `npm run seed:demo` successfully on PostgreSQL 18. Bulk deletes use Prisma ORM 8 `.deleteAll()` (`.delete()` removes only one row).
 
 ## What is seeded
 

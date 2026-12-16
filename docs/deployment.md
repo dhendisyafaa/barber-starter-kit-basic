@@ -2,7 +2,7 @@
 
 This checklist covers taking Basic from a local checkout to a production deployment. The app is a standard Next.js 16 App Router application that can run on Vercel or any Node 24 LTS host (`npm run build` then `npm run start`) alongside a PostgreSQL 18 database and a Supabase project for Auth/Storage. It is **not tied to Vercel**.
 
-> Verification status in this workspace (2026-12-16): offline checks passed (`lint`, `typecheck`, `test:unit` 78/78, `build`, `test:basic-boundary` 3/3, `prisma migration check`, `audit` 0 vulnerabilities). Local PostgreSQL 15.17 live checks also passed: 6 migrations applied/schema verified, demo seed/idempotent rerun/guarded reset, serial integration tests 9/9 twice, and `next start` public/unauthenticated smoke (guest booking/cash, validation, auth/origin negatives, notification `noop` and localhost webhook). **Not verified here:** PostgreSQL 18 target (local Docker is 15.17 while the contract requires `postgres18`), Supabase Auth/Google OAuth/Admin login/`seed:admin` provisioning, Supabase private Storage/signed URLs/real uploads, browser E2E and deployed environment — complete every item below on a staging/isolated deployment and record the results before going live.
+> Verification status in this workspace (2026-12-16): offline checks passed (`lint`, `typecheck`, `test:unit` 78/78, `build`, `test:basic-boundary` 3/3, `prisma migration check`, `audit` 0 vulnerabilities). Local PostgreSQL 15.17 live checks also passed: 6 migrations applied/schema verified, demo seed/idempotent rerun/guarded reset, serial integration tests 9/9 twice, and `next start` public/unauthenticated smoke (guest booking/cash, validation, auth/origin negatives, notification `noop` and localhost webhook). GitHub Actions CI run 49849378047 passed on Node 24 + PostgreSQL 18 (clean install without `--legacy-peer-deps`, audit, contract/migration check, lint, typecheck, unit 78/78, build, boundary 3/3, applying all 6 migrations to `postgres:18-alpine`, demo seed and integration 9/9). **Not verified here:** Supabase Auth/Google OAuth/Admin login/`seed:admin` provisioning, Supabase private Storage/signed URLs/real uploads, browser E2E and the live deployed environment — complete every item below on a staging/isolated deployment and record the results before going live.
 
 ## 1. External services you must own
 
@@ -44,7 +44,7 @@ Use a CI artifact/release process; never run ad-hoc commands from a laptop again
    (or `npm run db:migrate` when `DATABASE_URL` is in the process env).
 7. Confirm the production schema matches by checking `Booking`, `Transaction`, `Payment`, `NotificationDelivery` tables and running a read-only smoke check.
 
-> **Verified only on local PostgreSQL 15.17 in this workspace (2026-12-16):** all 6 committed migrations applied and schema checked. The contract's PostgreSQL 18 target and any production database remain unverified; never assume migrations have been applied to your target until you run step 6 there.
+> **Verified on local PostgreSQL 15.17 (2026-12-16):** all 6 committed migrations applied and schema checked. **Verified in GitHub Actions CI on PostgreSQL 18 (run 49849378047):** migrations applied, demo seed and integration tests 9/9 passed on `postgres:18-alpine`. Your own production database remains unverified; never assume migrations have been applied until you run step 6 there.
 
 ## 4. Seed and first admin
 
@@ -112,4 +112,4 @@ E2E_FULL_STACK=true npm run test:e2e
 
 ## 9. Owner/release blockers
 
-Before commercial distribution, resolve [licensing.md](./licensing.md) (product license TBD), [release.md](./release.md) (pricing/license/support policy and final brand), and confirm `LICENSE`/notices are included. PostgreSQL 18 target, Supabase Auth/Storage, browser E2E, GitHub CI and the live deployment checks above are not yet verified in this workspace (local PostgreSQL 15.17 checks are recorded in [release.md](./release.md)).
+Before commercial distribution, resolve [licensing.md](./licensing.md) (product license TBD), [release.md](./release.md) (pricing/license/support policy and final brand), and confirm `LICENSE`/notices are included. PostgreSQL 18 migrations/seed/integration and GitHub Actions CI are verified in run 49849378047; Supabase Auth/Storage, browser E2E, the live deployed environment checks above and owner decisions remain unresolved.

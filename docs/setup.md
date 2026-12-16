@@ -67,7 +67,7 @@ npm run db:migrate
 Notes:
 - Never apply destructive migrations (including premium-module removal and notification-delivery addition) to production without a backup; see [database.md](./database.md).
 - `npx prisma migration check` verifies migration graph consistency without a database.
-- In this workspace all 6 committed migrations (157 operations) were applied and verified locally on PostgreSQL 15.17 (2026-12-16); the contract's PostgreSQL 18 target remains unverified. See [database.md](./database.md).
+- In this workspace all 6 committed migrations (157 operations) were applied and verified locally on PostgreSQL 15.17 (2026-12-16) and in GitHub Actions CI on PostgreSQL 18 (run 49849378047). See [database.md](./database.md).
 
 ## 5. Seed demo data (optional, recommended for evaluation)
 
@@ -82,7 +82,7 @@ This creates fictional Basic-Core demo data only (no admin user/password). To re
 npm run seed:demo -- --reset
 ```
 
-Read [demo-data.md](./demo-data.md) before using reset. The seed, idempotent rerun, production guard and confirmed `--reset` were verified on local PostgreSQL 15.17 (2026-12-16); re-verify on the PostgreSQL 18/target stack.
+Read [demo-data.md](./demo-data.md) before using reset. The seed, idempotent rerun, production guard and confirmed `--reset` were verified on local PostgreSQL 15.17 (2026-12-16), and GitHub Actions CI seeded PostgreSQL 18 successfully (run 49849378047).
 
 ## 6. Provision the first admin
 
@@ -117,6 +117,7 @@ With an isolated PostgreSQL and `TEST_DATABASE_URL` set, also run `npm run test:
 
 ## What is verified in this repository/workspace
 
-- Offline checks: `npm ci --ignore-scripts`, `npm run test:unit` (78/78), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build`, `npm run test:basic-boundary` (3/3), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
+- Offline checks: clean `npm ci --ignore-scripts` with peer dependencies resolved and `--legacy-peer-deps` disabled (960 packages added, 967 audited, 0 vulnerabilities), `npm run test:unit` (78/78), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build`, `npm run test:basic-boundary` (3/3), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
 - Local PostgreSQL 15.17 (2026-12-16): applied all 6 committed migrations, ran demo seed/idempotent rerun/guarded reset, `npm run test:integration` 9/9 (serial, twice), and public/unauthenticated server smoke on `npm run start` (pages/APIs, guest booking/cash, invalid-proof validation, auth/origin negatives, notification `noop` and localhost webhook).
-- **Not verified here:** PostgreSQL 18 target, Supabase Auth (Google OAuth, Admin email/password login), `seed:admin` live provisioning, Supabase private Storage/signed URLs/real uploads, Playwright E2E, and GitHub Actions CI. Follow the steps above on an isolated environment and complete the [deployment.md](./deployment.md) checklist before going live.
+- GitHub Actions CI run 49849378047 (Node 24 + PostgreSQL 18): passed clean install without `--legacy-peer-deps`, audit, contract/migration check, lint, typecheck, unit 78/78, production build, boundary 3/3, applying all 6 migrations to `postgres:18-alpine`, demo seed and integration 9/9.
+- **Not verified here:** Supabase Auth (Google OAuth, Admin email/password login), `seed:admin` live provisioning, Supabase private Storage/signed URLs/real uploads, Playwright E2E and the live deployed environment. Follow the steps above on an isolated environment and complete the [deployment.md](./deployment.md) checklist before going live.

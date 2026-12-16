@@ -8,12 +8,12 @@ This document prepares Basic for distribution as a developer starter kit. Some i
 | --- | --- |
 | Basic Core feature set and Premium removal | Implemented; static/unit verified (78/78 unit tests at last run) |
 | Offline build/quality checks | Passing at last run: `lint` (0 errors, 2 benign warnings), `typecheck`, `test:unit`, `build`, `test:basic-boundary`, `prisma migration check`, `npm audit` (0 vulnerabilities) |
-| Clean install (`npm ci`) | Verified: `npm ci --ignore-scripts` installed 965 packages with 0 vulnerabilities; CI uses the same command on Node 24 |
-| Live PostgreSQL migrations + demo seed + integration tests | **Verified on local PostgreSQL 15.17** (isolated local DB, 2026-12-16): 6 migrations/157 ops, 19 `public` Core tables + 4 `prisma` tables, seed/idempotent rerun/guarded reset, serial `test:integration` 9/9 twice with clean teardown. **PostgreSQL 18 target** (contract `postgres18`) not yet verified |
+| Clean install (`npm ci`) | Verified: clean `npm ci --ignore-scripts` with peer dependencies resolved and no `--legacy-peer-deps` (960 packages added, 967 audited, 0 vulnerabilities); also verified in CI on Node 24 |
+| Live PostgreSQL migrations + demo seed + integration tests | **Verified on local PostgreSQL 15.17 and in GitHub Actions CI on PostgreSQL 18** (2026-12-16): locally 6 migrations/157 ops, 19 `public` Core tables + 4 `prisma` tables, seed/idempotent rerun/guarded reset, serial `test:integration` 9/9 twice with clean teardown; CI run 49849378047 applied the 6 committed migrations to fresh `postgres:18-alpine`, seeded demo data and passed integration 9/9 |
 | Live public/unauthenticated server smoke | **Verified on local PostgreSQL 15.17** via `next start` with local-only placeholder Supabase env: public pages/APIs 200, guest booking 201, duplicate slot 422, cash confirmation 200, invalid availability/proof 400, cross-origin/missing-token 403, unauthenticated Admin API 401, notifications `noop` SKIPPED and localhost webhook SENT/FAILED isolation. Authenticated flows not verified |
 | Supabase Auth/Google OAuth/Storage live verification | **Not executed** — blocked because user's Supabase free-tier quota is exhausted; `seed:admin` live provisioning also unverified (missing-env guard verified) |
 | Browser E2E (customer/admin/mobile) | Specs exist (`npm run test:e2e`), **not executed** (no browser binary; Supabase Auth/Storage stack unavailable) |
-| GitHub Actions CI | Workflow committed; **not yet executed on GitHub** from this workspace |
+| GitHub Actions CI | **Passing** — [run 49849378047](https://github.com/dhendisyafaa/barber-starter-kit-basic/actions/runs/49849378047) succeeded on commit `a05b9c6` (Node 24 + PostgreSQL 18) |
 | Product license | **Owner decision — TBD** (no `LICENSE` file) |
 | Pricing / support policy | **Owner decision — TBD** (do not publish unapproved pricing) |
 | Final product brand / replacement assets | **Owner decision — TBD** (neutral demo identity used) |
@@ -73,7 +73,7 @@ npm run dev
 
 Demo preview includes `Demo Barbershop`, two branches (`Demo Branch Menteng` in `Asia/Jakarta`, `Demo Branch Brooklyn` in `America/New_York`), six services priced in IDR minor units, four barbers, manual payment options (Demo Cash at Branch, Demo Bank Transfer), three fictional customers in `@demo.example`, and three bookings covering `CONFIRMED`/`COMPLETED`/`PENDING_PAYMENT` states. QRIS demo requires uploading a QR image in Admin.
 
-> Migration application and demo seed were verified on local PostgreSQL 15.17 (2026-12-16); the contract's PostgreSQL 18 target is not yet verified. See [demo-data.md](./demo-data.md).
+> Migration application and demo seed were verified on local PostgreSQL 15.17 (including guarded reset) and in GitHub Actions CI on PostgreSQL 18 (run 49849378047). See [demo-data.md](./demo-data.md).
 
 ## Versioning and changelog policy
 
@@ -98,14 +98,14 @@ Demo preview includes `Demo Barbershop`, two branches (`Demo Branch Menteng` in 
 - [x] Documentation written and linked from README; changelog and third-party notices present.
 
 ### Engineering (live isolated stack)
-- [x] Apply all committed migrations to a fresh local PostgreSQL 15.17 database; verified 6 migrations/157 ops, resulting schema and active lineage (2026-12-16). Note: this is PG15, not the contract's PostgreSQL 18 target.
-- [ ] Apply all committed migrations to a fresh PostgreSQL 18 database (target capability remains unverified).
-- [x] Run `npm run seed:demo`, verify idempotent second run, verify guarded `--reset` (local PostgreSQL 15.17).
+- [x] Apply all committed migrations to a fresh local PostgreSQL 15.17 database; verified 6 migrations/157 ops, resulting schema and active lineage (2026-12-16).
+- [x] Apply all committed migrations to a fresh PostgreSQL 18 database — verified in GitHub Actions CI run 49849378047 (`postgres:18-alpine`; migrations applied, demo seed and integration 9/9 passed).
+- [x] Run `npm run seed:demo`, verify idempotent second run, verify guarded `--reset` (local PostgreSQL 15.17); CI also seeded demo data on PostgreSQL 18.
 - [x] Run `npm run test:integration` with `TEST_DATABASE_URL` against migrated local PostgreSQL 15.17 (9/9 serial, twice; fixtures cleaned).
 - [x] Live public/unauthenticated `next start` smoke against local PostgreSQL 15.17 with local-only placeholder Supabase env (pages/APIs, guest booking/cash, validation, auth/origin negatives, notification `noop`/localhost webhook).
 - [ ] Provision isolated Supabase project; verify Google OAuth callback, Admin email/password login, `seed:admin` provisioning, private buckets/signed URLs and real uploads (blocked: Supabase free-tier quota exhausted; `seed:admin` missing-env guard verified).
 - [ ] Install Playwright Chromium (`npm run test:e2e:install`) and run `npm run test:e2e` with isolated full stack (mobile + desktop); optionally add E2E job to CI (blocked: no browser binary/Supabase stack).
-- [ ] Push branch/PR and confirm GitHub Actions CI passes on CI runner.
+- [x] Push main and confirm GitHub Actions CI passes on CI runner — [run 49849378047](https://github.com/dhendisyafaa/barber-starter-kit-basic/actions/runs/49849378047) succeeded on commit `a05b9c6`.
 - [ ] Verify deployed staging build using [deployment.md](./deployment.md) checklist.
 
 ### Owner / legal decisions (NOT yet done)
@@ -128,5 +128,5 @@ Demo preview includes `Demo Barbershop`, two branches (`Demo Branch Menteng` in 
 - Rate limiting is in-process best-effort; production multi-instance needs edge rate limiting.
 - Image uploads validate metadata/magic bytes but do not decode/re-encode images.
 - No external payment gateway; refund settlement for cancelled paid bookings is a manual/offline action.
-- E2E specs are unrun in this workspace and not wired into CI; GitHub CI workflow itself has not run on GitHub.
-- Live PostgreSQL migrations/seed/integration and public/unauthenticated smoke were verified only on local PostgreSQL 15.17, not the contract's PostgreSQL 18 target; Supabase Auth/Storage and authenticated flows remain unverified pending a Supabase project.
+- E2E specs are unrun in this workspace and not wired into CI.
+- Live public/unauthenticated smoke was verified on local PostgreSQL 15.17; PostgreSQL 18 migrations/seed/integration are verified in CI run 49849378047. Supabase Auth/Storage, authenticated flows and deployed-environment smoke remain unverified pending a Supabase project and deployment.

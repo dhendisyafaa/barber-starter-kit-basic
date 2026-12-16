@@ -16,9 +16,10 @@ This document records the verified dependency and toolchain choices for Basic an
 | `@prisma/cli-engine` | `0.10.4` (exact) | CLI config helper. |
 | `pg` | `8.23.1` (exact) | PostgreSQL driver. |
 | Supabase JS / SSR | `@supabase/supabase-js 2.119.0`, `@supabase/ssr 0.12.7` (exact) | |
+| TanStack Query / Devtools | `@tanstack/react-query 5.108.7`, `@tanstack/react-query-devtools 5.108.7` (exact) | Versions kept aligned so the devtools peer dependency matches; avoids clean-install peer conflicts. |
 | Tests | Node built-in `node --test`, `@playwright/test 1.66.0` (exact, dev) | See [testing.md](./testing.md) and [e2e.md](./e2e.md). |
 
-All direct dependencies are pinned to exact versions in `package.json` (no `^`/`~` ranges), and `package-lock.json` is committed and kept in sync. `engines.node` enforces the minimum Node 24.11 runtime.
+All direct dependencies are pinned to exact versions in `package.json` (no `^`/`~` ranges), and `package-lock.json` is committed and kept in sync. `engines.node` enforces the minimum Node 24.11 runtime. Keep `package-lock.json` generated with peer dependencies resolved and without `--legacy-peer-deps` so a clean install matches CI.
 
 ## Accepted exceptions (Prisma 8 release candidates)
 
@@ -52,7 +53,7 @@ Upgrade procedure when Prisma 8 stable ships (re-verify before production releas
 
 - Active schema source: `src/prisma/contract.prisma` (generated artifacts `src/prisma/contract.json` and `src/prisma/contract.d.ts` are emitted via `npm run contract:emit`).
 - Migrations live under `migrations/app/`; `npx prisma migration check` validates the migration graph/snapshots.
-- Current new migration created offline for notifications: `20261216T1405_add_notification_deliveries`. It was applied and verified locally on PostgreSQL 15.17 (2026-12-16); the contract's PostgreSQL 18 target remains unverified.
+- Current new migration created offline for notifications: `20261216T1405_add_notification_deliveries`. It was applied and verified locally on PostgreSQL 15.17 (2026-12-16) and in GitHub Actions CI on PostgreSQL 18 (run 49849378047).
 - Never edit `migrations/app/*/ops.json` by hand. See [database.md](./database.md) for the workflow.
 
 ## Verification status in this workspace
@@ -65,12 +66,14 @@ Upgrade procedure when Prisma 8 stable ships (re-verify before production releas
 | `npm run build` | Passed (run again after docs/UX/E2E changes in final verification) |
 | `npx prisma migration check` | Passed |
 | `npm audit` | 0 vulnerabilities (after exact pins; re-run to confirm on buyer's lockfile) |
-| Clean `npm ci --ignore-scripts` | Verified after final dependency set: 965 packages installed, 0 vulnerabilities; lockfile in sync. CI runs the same command on Node 24. |
-| Local PostgreSQL 15.17 live verification | 6 committed migrations applied/schema verified (19 public Core tables + 4 `prisma` tables); demo seed/idempotent rerun/guarded reset; serial `test:integration` 9/9 twice; public/unauthenticated `next start` smoke including notification `noop` and localhost webhook. PostgreSQL 18 target remains unverified. |
+| Clean `npm ci --ignore-scripts` | Verified after final dependency set with peer dependencies resolved and `legacy-peer-deps` disabled: 960 packages added, 967 audited, 0 vulnerabilities; lockfile in sync. CI runs the same command on Node 24 and passed. |
+| Local PostgreSQL 15.17 live verification | 6 committed migrations applied/schema verified (19 public Core tables + 4 `prisma` tables); demo seed/idempotent rerun/guarded reset; serial `test:integration` 9/9 twice; public/unauthenticated `next start` smoke including notification `noop` and localhost webhook. |
+| GitHub Actions CI (Node 24 + PostgreSQL 18) | [Run 49849378047](https://github.com/dhendisyafaa/barber-starter-kit-basic/actions/runs/49849378047) passed on commit `a05b9c6`: clean install, audit, contract/migration check/clean diff, lint, typecheck, unit 78/78, build, boundary 3/3, apply 6 migrations to `postgres:18-alpine`, demo seed, integration 9/9. |
 
 ## Known toolchain notes for buyers
 
 - `npm run dev`/`npm run build` use webpack explicitly (`next dev --webpack`, `next build --webpack`); Turbopack is not used.
 - Prisma CLI commands require `DATABASE_URL` via `prisma.config.ts`; use an isolated development/test database only.
 - `.env*` files are gitignored; use `.env.local` locally and environment variables in deployment.
+- Do not enable `legacy-peer-deps` for this repository. It hides missing transitive peer dependencies in the lockfile (for example `redis` required by Prisma's Effect dependency); regenerate with `--legacy-peer-deps=false` and verify with a clean `npm ci --ignore-scripts`. CI verifies strict default peer resolution.
 - The two Google Font families are loaded via `<link>` in `app/layout.tsx` (Inter and Oswald, SIL Open Font License 1.1); this triggers the benign Next.js custom-font lint warning and requires network access at page load unless self-hosted.

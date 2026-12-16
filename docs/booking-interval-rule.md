@@ -39,4 +39,4 @@ A booking is active for overlap purposes when its status is `AWAITING_CONFIRMATI
 ## Tests
 
 - Unit tests: `npm run test:booking-buffer` (`tests/booking-buffer.test.mjs`) cover zero/non-zero buffer, half-open adjacency, candidate buffer blocking a following booking, snapshot stability after policy changes, active/expired holds, and the clamp bound.
-- PostgreSQL integration tests for the same boundaries require the test database infrastructure tracked in Issue #13 (not yet present).
+- PostgreSQL integration tests for the same boundaries live in `tests/booking-concurrency.integration.test.mjs` (`npm run test:integration`, serial `--test-concurrency=1`), verified 9/9 locally on PostgreSQL 15.17 and in GitHub Actions CI on PostgreSQL 18 (run 49849378047). They require an isolated migrated database with `TEST_DATABASE_URL` set.
