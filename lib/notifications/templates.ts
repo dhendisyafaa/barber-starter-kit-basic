@@ -50,57 +50,57 @@ export const NOTIFICATION_EVENT_MATRIX: Record<
   booking_created: {
     recipients: ['customer', 'admin'],
     description:
-      'Booking dibuat (PENDING_PAYMENT). Customer menerima ringkasan jika memiliki email; admin menerima notifikasi operasional jika email admin dikonfigurasi.',
+      'Booking created (PENDING_PAYMENT). The customer receives a summary if an email is available; Admin receives an operational notification if an admin email is configured.',
   },
   payment_proof_received: {
     recipients: ['admin'],
     description:
-      'Customer/guest mengunggah bukti pembayaran manual. Admin meninjau dan memverifikasi.',
+      'The guest uploads manual payment proof. Admin reviews and verifies it.',
   },
   booking_confirmed: {
     recipients: ['customer'],
     description:
-      'Booking dikonfirmasi (pembayaran cash dipilih atau admin memverifikasi bukti).',
+      'Booking confirmed (cash payment selected or Admin verified the proof).',
   },
   booking_rejected: {
     recipients: ['customer'],
-    description: 'Admin menolak booking setelah bukti pembayaran ditolak.',
+    description: 'Admin rejected the booking after rejecting the payment proof.',
   },
   booking_cancelled: {
     recipients: ['customer'],
     description:
-      'Admin membatalkan booking atau hold kedaluwarsa (hold_expired dikirim untuk expiry otomatis).',
+      'Admin cancelled the booking or the hold expired (hold_expired is sent for automatic expiry).',
   },
   booking_completed: {
     recipients: ['customer'],
-    description: 'Admin menyelesaikan layanan.',
+    description: 'Admin completed the service.',
   },
   payment_verified: {
     recipients: ['customer'],
     description:
-      'Pembayaran terverifikasi (termasuk settlement cash saat booking selesai).',
+      'Payment verified (including cash settlement when the booking is completed).',
   },
   payment_rejected: {
     recipients: ['customer'],
-    description: 'Bukti pembayaran ditolak oleh admin.',
+    description: 'Payment proof rejected by Admin.',
   },
   hold_expired: {
     recipients: ['customer'],
     description:
-      'Hold PENDING_PAYMENT kedaluwarsa dan dibatalkan otomatis; guest tanpa email tidak dikirimi email.',
+      'The PENDING_PAYMENT hold expired and was cancelled automatically; guests without an email receive no email.',
   },
 };
 
 const SUBJECTS: Record<NotificationEvent, string> = {
-  booking_created: 'Booking diterima',
-  payment_proof_received: 'Bukti pembayaran baru menunggu verifikasi',
-  booking_confirmed: 'Booking dikonfirmasi',
-  booking_rejected: 'Booking ditolak',
-  booking_cancelled: 'Booking dibatalkan',
-  booking_completed: 'Booking selesai',
-  payment_verified: 'Pembayaran terverifikasi',
-  payment_rejected: 'Pembayaran ditolak',
-  hold_expired: 'Hold booking kedaluwarsa',
+  booking_created: 'Booking received',
+  payment_proof_received: 'New payment proof awaiting verification',
+  booking_confirmed: 'Booking confirmed',
+  booking_rejected: 'Booking rejected',
+  booking_cancelled: 'Booking cancelled',
+  booking_completed: 'Booking completed',
+  payment_verified: 'Payment verified',
+  payment_rejected: 'Payment rejected',
+  hold_expired: 'Booking hold expired',
 };
 
 export function notificationIdempotencyKey(input: {
@@ -130,26 +130,26 @@ export function renderNotificationTemplate(
   const business = data.businessName || 'Barbershop';
   const subject = `[${business}] ${SUBJECTS[event]}`;
   const lines = [
-    `Halo ${data.customerName || 'Pelanggan'},`,
+    `Hello ${data.customerName || 'Customer'},`,
     '',
-    `Status booking: ${data.statusLabel}`,
-    `Cabang: ${data.branchName}`,
-    `Capster: ${data.barberName}`,
-    `Waktu (${data.branchTimezone}): ${data.startsAt}`,
-    `Layanan: ${data.serviceNames}`,
+    `Booking status: ${data.statusLabel}`,
+    `Branch: ${data.branchName}`,
+    `Barber: ${data.barberName}`,
+    `Time (${data.branchTimezone}): ${data.startsAt}`,
+    `Services: ${data.serviceNames}`,
     `Total: ${data.totalFormatted}`,
     '',
     event === 'booking_created'
-      ? 'Selesaikan pembayaran sebelum batas hold agar slot tidak dilepas.'
+      ? 'Complete payment before the hold expires so your slot is not released.'
       : event === 'payment_proof_received'
-        ? 'Admin akan memverifikasi bukti pembayaran Anda.'
+        ? 'Admin will verify your payment proof.'
         : event === 'hold_expired'
-          ? 'Batas waktu pembayaran telah lewat sehingga booking dibatalkan. Silakan buat booking baru.'
-          : 'Terima kasih telah menggunakan layanan kami.',
+          ? 'The payment window has passed and the booking was cancelled. Please create a new booking.'
+          : 'Thank you for choosing our services.',
     '',
-    `Detail booking: ${data.appUrl}/account`,
+    `Booking details: ${data.appUrl}/booking`,
     '',
-    'Email ini dikirim otomatis. Jangan membalas email ini.',
+    'This email was sent automatically. Please do not reply to this email.',
   ];
   return { subject, text: lines.join('\n') };
 }

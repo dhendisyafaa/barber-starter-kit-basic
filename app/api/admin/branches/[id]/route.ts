@@ -13,20 +13,20 @@ export async function PATCH(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID cabang');
+    const id = parseUuid(rawId, 'branch ID');
     const body = await readJson(request);
     const input = updateBranchSchema.parse(body);
 
     const existing = await db.orm.public.Branch.first({ id });
-    if (!existing) throw notFound('Cabang');
+    if (!existing) throw notFound('Branch');
 
     if (input.slug && input.slug !== existing.slug) {
       const slugTaken = await db.orm.public.Branch.first({ slug: input.slug });
-      if (slugTaken) throw conflict('Slug cabang sudah digunakan');
+      if (slugTaken) throw conflict('Branch slug is already in use');
     }
 
     const updated = await db.orm.public.Branch.where({ id }).update(input);
-    if (!updated) throw notFound('Cabang');
+    if (!updated) throw notFound('Branch');
 
     return ok(updated);
   } catch (error) {
@@ -41,10 +41,10 @@ export async function DELETE(
   try {
     await requireAdmin(_request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID cabang');
+    const id = parseUuid(rawId, 'branch ID');
 
     const existing = await db.orm.public.Branch.first({ id });
-    if (!existing) throw notFound('Cabang');
+    if (!existing) throw notFound('Branch');
 
     // Soft delete — mark as inactive instead of hard delete
     await db.orm.public.Branch.where({ id }).update({ isActive: false });

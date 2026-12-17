@@ -4,11 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock3, Upload, X } from "lucide-react";
-import {
-  customerQueryKeys,
-  fetchApiData,
-  publicQueryKeys,
-} from "@/lib/queries/api";
+import { fetchApiData, publicQueryKeys } from "@/lib/queries/api";
 import { DEFAULT_CURRENCY, DEFAULT_LOCALE, formatMoney } from "@/lib/money";
 
 interface SoftLockModalProps {
@@ -113,14 +109,6 @@ export function SoftLockModal({
         },
       );
     },
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: customerQueryKeys.bookings }),
-        queryClient.invalidateQueries({
-          queryKey: customerQueryKeys.transactions,
-        }),
-      ]);
-    },
     onError: () =>
       queryClient.invalidateQueries({
         queryKey: publicQueryKeys.paymentOptions,
@@ -149,14 +137,6 @@ export function SoftLockModal({
           body: JSON.stringify({ paymentOptionId: targetPaymentOptionId }),
         },
       ),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: customerQueryKeys.bookings }),
-        queryClient.invalidateQueries({
-          queryKey: customerQueryKeys.transactions,
-        }),
-      ]);
-    },
   });
 
   useEffect(() => {
@@ -230,10 +210,10 @@ export function SoftLockModal({
       setSelectedFile(null);
       const message =
         metadata.reason === "unsupported_type"
-          ? "Pilih file JPEG, PNG, atau WebP."
+          ? "Choose a JPEG, PNG, or WebP file."
           : metadata.reason === "invalid_extension"
-            ? "Ekstensi file harus sesuai (jpg/jpeg, png, atau webp)."
-            : `Ukuran file harus lebih dari 0 dan maksimal ${PAYMENT_PROOF_MAX_MB} MB.`;
+            ? "The file extension must match the image type (jpg/jpeg, png, or webp)."
+            : `File size must be greater than 0 and at most ${PAYMENT_PROOF_MAX_MB} MB.`;
       setFileError({ bookingId, message });
       return;
     }
@@ -241,149 +221,158 @@ export function SoftLockModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background/90 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4">
       <section
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-payment-title"
-        className="my-auto flex w-full max-w-xl flex-col gap-5 border-2 border-primary bg-card p-6 shadow-[6px_6px_0px_0px_var(--primary)] sm:p-8"
+        className="my-auto flex w-full max-w-xl flex-col gap-5 rounded-[2px] border border-border bg-card p-6 sm:p-8"
       >
-        <header className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2">
+        <header className="flex items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="flex items-center gap-2.5">
             <span
-              className={`h-3 w-3 ${uploaded ? "bg-success" : expired ? "bg-subtle" : "animate-pulse bg-destructive"}`}
+              className={`h-2.5 w-2.5 rounded-full ${uploaded ? "bg-success" : expired ? "bg-subtle" : "animate-pulse bg-destructive"}`}
             />
             <h2
               id="booking-payment-title"
-              className="font-heading text-lg font-bold uppercase sm:text-xl"
+              className="font-heading text-2xl font-medium text-foreground"
             >
               {uploaded || cashConfirmed
                 ? cashConfirmed
-                  ? "Booking terkonfirmasi"
-                  : "Bukti menunggu verifikasi"
+                  ? "Booking confirmed"
+                  : "Proof awaiting verification"
                 : expired
-                  ? "Waktu pembayaran habis"
-                  : "Slot booking terkunci"}
+                  ? "Payment window expired"
+                  : "Booking slot locked"}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
-            className="text-muted-foreground hover:text-foreground"
+            aria-label="Close"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
 
         {uploaded || cashConfirmed ? (
           <div role="status" aria-live="polite" className="space-y-4 py-4 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
-            <h3 className="font-heading text-2xl font-bold uppercase">
-              {cashConfirmed ? "Booking terkonfirmasi" : "Bukti berhasil dikirim"}
+            <CheckCircle2
+              className="mx-auto h-11 w-11 text-success"
+              aria-hidden="true"
+            />
+            <h3 className="font-heading text-3xl font-medium text-foreground">
+              {cashConfirmed ? "Booking confirmed" : "Proof sent successfully"}
             </h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {cashConfirmed
-                ? "Booking cash tidak memerlukan persetujuan admin. Silakan bayar tunai di cabang saat layanan selesai."
-                : "Booking kamu menunggu verifikasi admin. Simpan kode tiket untuk referensi."}
+                ? "Cash bookings do not need admin approval. Please pay in cash at the branch when the service is completed."
+                : "Your booking is awaiting admin verification. Keep the ticket code for reference."}
             </p>
-            <p className="border border-border bg-background p-3 font-mono text-sm">
+            <p className="rounded-[2px] border border-border bg-background p-3 font-mono text-sm tracking-wider text-foreground">
               {ticketCode}
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="w-full bg-primary text-primary-foreground px-4 py-3 text-xs font-bold uppercase"
+              className="w-full rounded-[2px] bg-primary px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
             >
-              Selesai
+              Done
             </button>
           </div>
         ) : expired ? (
           <div className="space-y-4 py-4 text-center">
-            <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-            <h3 className="font-heading text-2xl font-bold uppercase">
-              Slot tidak lagi terkunci
+            <AlertTriangle
+              className="mx-auto h-11 w-11 text-destructive"
+              aria-hidden="true"
+            />
+            <h3 className="font-heading text-3xl font-medium text-foreground">
+              The slot is no longer locked
             </h3>
-            <p className="text-sm text-muted-foreground">
-              Waktu pembayaran booking sudah berakhir. Silakan buat booking
-              baru.
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              The booking payment window has ended. Please create a new booking.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="w-full bg-primary text-primary-foreground px-4 py-3 text-xs font-bold uppercase"
+              className="w-full rounded-[2px] bg-primary px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
             >
-              Kembali
+              Back
             </button>
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between border border-border bg-background p-4">
+            <div className="flex items-center justify-between gap-4 rounded-[2px] border border-border bg-background p-4">
               <div>
-                <span className="block text-[11px] font-bold uppercase text-muted-foreground">
-                  Sisa waktu pembayaran
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Payment time remaining
                 </span>
-                <span className="font-heading font-mono text-3xl font-bold text-destructive">
+                <span
+                  className={`mt-1 block font-heading text-4xl font-medium tabular-nums ${secondsLeft <= 60 ? "text-destructive" : "text-accent-ink"}`}
+                >
                   {String(minutes).padStart(2, "0")}:
                   {String(seconds).padStart(2, "0")}
                 </span>
               </div>
-              <Clock3 className="h-6 w-6 text-primary" />
+              <Clock3 className="h-6 w-6 text-accent-ink" aria-hidden="true" />
             </div>
-            <div className="space-y-2 border border-border bg-background p-4 text-sm">
+            <div className="space-y-2 rounded-[2px] border border-border bg-background p-4 text-sm">
               <p>
-                <span className="text-muted-foreground">Cabang:</span> {branchName}
+                <span className="text-muted-foreground">Branch:</span> {branchName}
               </p>
               <p>
-                <span className="text-muted-foreground">Jadwal:</span> {datetimeLabel}
+                <span className="text-muted-foreground">Schedule:</span> {datetimeLabel}
               </p>
               <p>
                 <span className="text-muted-foreground">Total:</span>{" "}
-                {formatMoney(totalPrice, currency, locale)}
+                <span className="font-semibold text-foreground">
+                  {formatMoney(totalPrice, currency, locale)}
+                </span>
               </p>
               <p>
-                <span className="text-muted-foreground">Kode booking:</span>{" "}
-                {ticketCode}
+                <span className="text-muted-foreground">Booking code:</span>{" "}
+                <span className="font-mono">{ticketCode}</span>
               </p>
             </div>
             <section className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Pilih metode pembayaran
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                Choose a payment method
               </h3>
               {paymentOptionsQuery.isPending ? (
                 <p className="text-sm text-muted-foreground">
-                  Memuat metode pembayaran…
+                  Loading payment methods…
                 </p>
               ) : paymentOptionsQuery.isError ? (
                 <p
                   role="alert"
-                  className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
                 >
-                  Metode pembayaran gagal dimuat:{" "}
+                  Failed to load payment methods:{" "}
                   {paymentOptionsQuery.error.message}
                 </p>
               ) : paymentOptions.length === 0 ? (
                 <p
                   role="alert"
-                  className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
                 >
-                  Belum ada metode pembayaran aktif. Silakan hubungi admin
-                  sebelum melanjutkan.
+                  No active payment methods yet. Please contact the admin before
+                  continuing.
                 </p>
               ) : (
                 <div className="space-y-2">
                   {paymentOptions.map((option) => (
                     <label
                       key={option.id}
-                      className={`block cursor-pointer border p-3 ${
+                      className={`block cursor-pointer rounded-[2px] border p-4 transition-colors ${
                         paymentOptionId === option.id
-                          ? "border-primary bg-primary/15"
-                          : "border-border bg-background"
+                          ? "border-primary bg-background"
+                          : "border-border bg-background hover:border-primary/60"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-sm font-semibold">
+                      <span className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
                         <input
                           type="radio"
                           name="payment-option"
@@ -395,6 +384,7 @@ export function SoftLockModal({
                               id: option.id,
                             })
                           }
+                          className="h-4 w-4 accent-[var(--primary)]"
                         />
                         {option.label}
                       </span>
@@ -402,35 +392,38 @@ export function SoftLockModal({
                         <span className="mt-3 block space-y-2 text-sm">
                           {option.method === "BANK_TRANSFER" ? (
                             <>
-                              <span className="block">{option.bankName}</span>
-                              <span className="block font-mono text-lg">
+                              <span className="block text-muted-foreground">
+                                {option.bankName}
+                              </span>
+                              <span className="block font-mono text-lg tracking-wide text-foreground">
                                 {option.accountNumber}
                               </span>
                               <span className="block text-muted-foreground">
-                                a.n. {option.accountHolder}
+                                Account holder: {option.accountHolder}
                               </span>
                             </>
                           ) : option.method === "CASH" ? (
                             <span className="block text-muted-foreground">
-                              Bayar tunai langsung di cabang saat layanan selesai.
+                              Pay in cash at the branch when the service is
+                              completed.
                             </span>
                           ) : option.qrImageUrl ? (
                             <Image
                               src={option.qrImageUrl}
-                              alt={`Kode QR ${option.label}`}
+                              alt={`QR code for ${option.label}`}
                               width={240}
                               height={240}
                               unoptimized
-                              className="mx-auto h-56 w-56 bg-white object-contain p-2"
+                              className="mx-auto h-56 w-56 rounded-[2px] border border-border bg-white object-contain p-2"
                             />
                           ) : (
                             <span role="alert" className="block text-destructive">
-                              Gambar QRIS tidak tersedia. Pilih metode lain atau
-                              hubungi admin.
+                              The QRIS image is unavailable. Choose another
+                              method or contact the admin.
                             </span>
                           )}
                           {option.instructions && (
-                            <span className="block whitespace-pre-wrap text-xs text-muted-foreground">
+                            <span className="block whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
                               {option.instructions}
                             </span>
                           )}
@@ -442,18 +435,18 @@ export function SoftLockModal({
               )}
             </section>
             {selectedOption?.method !== "CASH" && (
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Bukti pembayaran (JPEG, PNG, WebP · maks. 5 MB)
+              <label className="block text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                Payment proof (JPEG, PNG, WebP · max. 5 MB)
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(event) =>
                     chooseFile(event.target.files?.[0] ?? null)
                   }
-                  className="mt-2 w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
+                  className="mt-2 block w-full cursor-pointer rounded-[2px] border border-border bg-background text-sm text-foreground file:mr-3 file:border-0 file:border-r file:border-border file:bg-transparent file:px-3 file:py-2.5 file:text-[11px] file:font-bold file:uppercase file:tracking-[0.12em] file:text-foreground hover:border-primary"
                 />
                 {file && (
-                  <span className="mt-2 block normal-case text-foreground">
+                  <span className="mt-2 block normal-case tracking-normal text-foreground">
                     {file.name}
                   </span>
                 )}
@@ -462,7 +455,7 @@ export function SoftLockModal({
             {(validationError || uploadError || cashError) && (
               <p
                 role="alert"
-                className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
               >
                 {validationError || uploadError?.message || cashError?.message}
               </p>
@@ -483,11 +476,11 @@ export function SoftLockModal({
                   paymentMutation.isPending ||
                   expired
                 }
-                className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-4 text-xs font-bold uppercase tracking-wider text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-primary px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {cashPaymentMutation.isPending
-                  ? "Mengonfirmasi booking…"
-                  : "Konfirmasi booking cash"}
+                  ? "Confirming booking…"
+                  : "Confirm cash booking"}
               </button>
             ) : (
               <button
@@ -508,12 +501,12 @@ export function SoftLockModal({
                   cashPaymentMutation.isPending ||
                   expired
                 }
-                className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-4 text-xs font-bold uppercase tracking-wider text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-primary px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Upload className="h-4 w-4" />
+                <Upload className="h-4 w-4" aria-hidden="true" />
                 {paymentMutation.isPending
-                  ? "Mengirim bukti…"
-                  : "Kirim bukti pembayaran"}
+                  ? "Sending proof…"
+                  : "Send payment proof"}
               </button>
             )}
           </>

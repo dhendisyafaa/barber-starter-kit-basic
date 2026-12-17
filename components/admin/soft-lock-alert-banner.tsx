@@ -24,35 +24,38 @@ export function SoftLockAlertBanner({
   };
 
   return (
-    <div className="w-full bg-card border-l-4 border-destructive border-y border-r border-border p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-destructive/20 border border-destructive flex items-center justify-center shrink-0">
-          <AlertTriangle className="w-5 h-5 text-destructive" />
+    <div className="flex w-full flex-col justify-between gap-4 rounded-[2px] border border-border border-l-2 border-l-destructive bg-card p-4 md:flex-row md:items-center">
+      <div className="flex items-center gap-3.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-destructive/40 bg-destructive/10">
+          <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden="true" />
         </div>
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] uppercase text-destructive font-bold tracking-wider">
-              ANTREAN VERIFIKASI PEMBAYARAN
+            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-destructive">
+              Payment verification queue
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-ping" />
+            <span
+              className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive"
+              aria-hidden="true"
+            />
           </div>
-          <span className="font-heading text-lg text-foreground uppercase tracking-tight font-bold">
-            {unverifiedCount} bukti pembayaran menunggu persetujuan admin
+          <span className="mt-0.5 font-heading text-lg font-medium leading-tight text-foreground">
+            {unverifiedCount} payment {unverifiedCount === 1 ? "proof" : "proofs"} awaiting admin approval
           </span>
-          <span className="text-xs text-muted-foreground">
-            Tinjau bukti yang benar-benar diunggah sebelum mengonfirmasi booking.
+          <span className="mt-0.5 text-xs text-muted-foreground">
+            Review the actually uploaded proof before confirming the booking.
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         <a
           href="#verifikasi-section"
           onClick={handleClick}
-          className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground text-xs uppercase font-bold tracking-wider transition-all border border-primary hover:shadow-[3px_3px_0px_0px_var(--foreground)] flex items-center gap-1.5"
+          className="flex items-center gap-1.5 rounded-[2px] border border-primary bg-primary px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover"
         >
-          <CheckCircle className="w-4 h-4" />
-          Periksa Antrean Sekarang
+          <CheckCircle className="h-4 w-4" aria-hidden="true" />
+          Review Queue Now
         </a>
       </div>
     </div>

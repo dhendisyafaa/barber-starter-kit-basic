@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const input = createBranchSchema.parse(body);
 
     const existing = await db.orm.public.Branch.first({ slug: input.slug });
-    if (existing) throw conflict('Slug cabang sudah digunakan');
+    if (existing) throw conflict('Branch slug is already in use');
 
     const branch = await db.orm.public.Branch.create({
         name: input.name,

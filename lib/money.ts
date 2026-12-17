@@ -7,7 +7,7 @@
  * exact string/BigInt operations.
  */
 export const DEFAULT_CURRENCY = 'IDR';
-export const DEFAULT_LOCALE = 'id-ID';
+export const DEFAULT_LOCALE = 'en-US';
 
 const SUPPORTED_CURRENCIES = new Set([
   ...Intl.supportedValuesOf('currency'),
@@ -78,14 +78,14 @@ function resolveLocale(locale: string | undefined): string {
 
 function assertCurrency(currency: string): void {
   if (!isValidCurrency(currency)) {
-    throw new RangeError(`Kode mata uang ISO 4217 tidak valid: ${currency}`);
+    throw new RangeError(`Invalid ISO 4217 currency code: ${currency}`);
   }
 }
 
 export function assertMinorAmount(value: number): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
     throw new RangeError(
-      'Nilai uang harus berupa bilangan bulat minor yang aman (safe integer)',
+      'Money amount must be a safe integer in minor units',
     );
   }
   return value;
@@ -107,7 +107,7 @@ export function getCurrencyPrecision(
   }).resolvedOptions();
   const precision = options.maximumFractionDigits;
   if (typeof precision !== 'number' || precision < 0 || precision > 6) {
-    throw new RangeError(`Presisi mata uang tidak didukung: ${currency}`);
+    throw new RangeError(`Unsupported currency precision: ${currency}`);
   }
   return precision;
 }
@@ -143,11 +143,11 @@ export function parseMajorToMinor(
 ): number {
   assertCurrency(currency);
   if (typeof input !== 'string') {
-    throw new RangeError('Nominal uang harus berupa teks desimal');
+    throw new RangeError('Money amount must be a decimal string');
   }
   const raw = input.trim();
   if (!MAJOR_AMOUNT_PATTERN.test(raw)) {
-    throw new RangeError('Format nominal uang tidak valid');
+    throw new RangeError('Invalid money amount format');
   }
   const precision = getCurrencyPrecision(currency, locale);
   const negative = raw.startsWith('-');
@@ -160,7 +160,7 @@ export function parseMajorToMinor(
       fraction = fraction.slice(0, precision);
     } else {
       throw new RangeError(
-        `Mata uang ${currency} hanya mendukung ${precision} angka desimal`,
+        `Currency ${currency} supports at most ${precision} decimal places`,
       );
     }
   }
@@ -170,14 +170,14 @@ export function parseMajorToMinor(
     BigInt(whole) * scale + (paddedFraction ? BigInt(paddedFraction) : BigInt(0));
   const signed = negative && minorBig !== BigInt(0) ? -minorBig : minorBig;
   if (signed > MAX_SAFE_INTEGER_BIGINT || signed < -MAX_SAFE_INTEGER_BIGINT) {
-    throw new RangeError('Nominal uang melebihi batas bilangan aman');
+    throw new RangeError('Money amount exceeds the safe integer limit');
   }
   return Number(signed);
 }
 
 function safeBigIntToNumber(value: bigint): number {
   if (value > MAX_SAFE_INTEGER_BIGINT || value < -MAX_SAFE_INTEGER_BIGINT) {
-    throw new RangeError('Hasil perhitungan uang melebihi batas bilangan aman');
+    throw new RangeError('Money calculation exceeds the safe integer limit');
   }
   return Number(value);
 }
@@ -209,7 +209,7 @@ export function subtractMoney(left: number, right: number): number {
 export function multiplyMoney(amount: number, quantity: number): number {
   assertMinorAmount(amount);
   if (!Number.isSafeInteger(quantity)) {
-    throw new RangeError('Kuantitas harus berupa bilangan bulat yang aman');
+    throw new RangeError('Quantity must be a safe integer');
   }
   return safeBigIntToNumber(BigInt(amount) * BigInt(quantity));
 }
@@ -234,7 +234,7 @@ export function formatMoney(
   const [whole, fraction = ''] = unsigned.split('.');
   const majorNumber = Number(whole);
   if (!Number.isSafeInteger(majorNumber)) {
-    throw new RangeError('Nominal uang melebihi batas bilangan aman');
+    throw new RangeError('Money amount exceeds the safe integer limit');
   }
 
   const formatter = new Intl.NumberFormat(resolvedLocale, {

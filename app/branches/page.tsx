@@ -9,16 +9,16 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Cabang & Lokasi Barbershop",
+  title: "Branches & Locations",
   description:
-    "Lihat alamat, nomor telepon, jam operasional, dan petunjuk arah untuk setiap cabang.",
+    "View the address, phone number, opening hours, and directions for each branch.",
   alternates: {
     canonical: "/branches",
   },
   openGraph: {
-    title: "Cabang & Lokasi Barbershop",
+    title: "Barbershop Branches & Locations",
     description:
-      "Alamat, jam operasional, dan petunjuk arah ke setiap cabang.",
+      "Addresses, opening hours, and directions to every branch.",
     url: "/branches",
     images: [siteConfig.ogImage],
   },

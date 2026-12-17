@@ -73,7 +73,7 @@ See [testing.md](./testing.md) and [e2e.md](./e2e.md).
 Business identity and localization are configured in Admin > Site Settings (row `SiteSetting.id = 'default'`), with neutral demo fallbacks in `lib/site-config.ts`:
 
 - `businessName`, `tagline`, `description`
-- `currency` (ISO 4217, default `IDR`), `locale` (BCP 47, default `id-ID`)
+- `currency` (ISO 4217, app/seed default `IDR`), `locale` (BCP 47, app/seed default `en-US`; legacy `id-ID` remains valid)
 - `primaryColor`, `accentColor` (hex `#RRGGBB`)
 - `contactPhone`, `contactEmail`, `instagramUrl`, `tiktokUrl`, `facebookUrl`, `whatsappPhone`
 - Logo upload stored in private `site-logos` bucket and served via short-lived signed URL; remove/reset returns to the neutral original `/brand-mark.svg`.
@@ -87,6 +87,6 @@ Other DB-configured settings:
 
 ## Environment file usage
 
-- `.env*` is gitignored; create `.env.local` for local development.
+- `.env*` is gitignored, except the committed `.env.example` template; copy it to `.env.local` for local development.
 - `prisma.config.ts` and `scripts/seed-admin.mjs` load `dotenv/config`; Next.js loads `.env.local` automatically.
 - Never put `SUPABASE_SECRET_KEY`, `DATABASE_URL` credentials, `ADMIN_PASSWORD`, or notification webhook tokens in `NEXT_PUBLIC_*` or client components.

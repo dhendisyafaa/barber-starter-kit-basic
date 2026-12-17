@@ -41,6 +41,11 @@ const EMPTY_FORM: OptionForm = {
   isActive: true,
 };
 
+const labelClass =
+  "block space-y-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground";
+const controlClass =
+  "block w-full rounded-[2px] border border-border bg-background px-3 py-2.5 text-sm font-normal normal-case tracking-normal text-foreground outline-none transition-colors placeholder:text-subtle focus:border-primary focus:bg-card";
+
 function optionFormData(form: OptionForm, qrImage: File | null) {
   const data = new FormData();
   for (const [key, value] of Object.entries(form)) {
@@ -55,12 +60,13 @@ function PageFrame({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background font-sans text-foreground antialiased">
       <AdminSidebar activeTab="payment-options" />
       <main id="main-content" className="min-h-screen min-w-0 pl-0 lg:pl-72">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center border-b border-border bg-card/95 pl-14 pr-4 backdrop-blur-md sm:px-6 sm:pl-16 lg:pl-6">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground">
-            Admin <span className="mx-2 text-subtle">/</span> Payment Options
+        <header className="sticky top-0 z-30 flex min-h-16 items-center border-b border-border bg-card pl-14 pr-4 sm:px-6 sm:pl-16 lg:pl-8">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Admin <span className="mx-2 text-subtle">/</span>
+            <span className="text-foreground">Payment Options</span>
           </div>
         </header>
-        <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+        <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
           {children}
         </div>
       </main>
@@ -156,30 +162,33 @@ export function AdminPaymentOptionsWorkbench() {
 
   return (
     <PageFrame>
-      <section className="border border-border bg-card p-6">
-        <div className="mb-5">
-          <h1 className="font-heading text-2xl font-bold uppercase">Metode pembayaran</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Kelola pembayaran tunai, transfer bank, dan QRIS untuk semua cabang. Opsi nonaktif tetap tersimpan untuk riwayat pembayaran.
+      <section className="rounded-[2px] border border-border bg-card p-5 sm:p-6">
+        <div className="border-b border-border pb-5">
+          <p className="eyebrow text-accent-ink">Payment Configuration</p>
+          <h1 className="mt-2 font-heading text-3xl font-medium leading-tight text-foreground sm:text-4xl">
+            Payment methods
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Manage cash payments, bank transfers, and QRIS for all branches. Inactive options stay saved for payment history.
           </p>
         </div>
-        <form onSubmit={submitForm} className="grid gap-4 md:grid-cols-2">
-          <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Metode
+        <form onSubmit={submitForm} className="mt-5 grid gap-4 md:grid-cols-2">
+          <label className={labelClass}>
+            Method
             <select
               value={form.method}
               onChange={(event) => {
                 setForm({ ...form, method: event.target.value as PaymentOption["method"] });
                 setQrImage(null);
               }}
-              className="block w-full border border-border bg-background p-3 text-sm text-foreground"
+              className={controlClass}
             >
-              <option value="CASH">Tunai</option>
-              <option value="BANK_TRANSFER">Transfer bank</option>
+              <option value="CASH">Cash</option>
+              <option value="BANK_TRANSFER">Bank transfer</option>
               <option value="QRIS">QRIS</option>
             </select>
           </label>
-          <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className={labelClass}>
             Label
             <input
               required
@@ -188,141 +197,192 @@ export function AdminPaymentOptionsWorkbench() {
               onChange={(event) => setForm({ ...form, label: event.target.value })}
               placeholder={
                 form.method === "CASH"
-                  ? "Contoh: Bayar tunai di cabang"
+                  ? "Example: Pay cash at the branch"
                   : form.method === "QRIS"
-                    ? "Contoh: QRIS bisnis"
-                    : "Contoh: BCA"
+                    ? "Example: Business QRIS"
+                    : "Example: Bank transfer"
               }
-              className="block w-full border border-border bg-background p-3 text-sm text-foreground"
+              className={controlClass}
             />
           </label>
           {form.method === "BANK_TRANSFER" ? (
             <>
-              <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Nama bank
-                <input required value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} className="block w-full border border-border bg-background p-3 text-sm text-foreground" />
+              <label className={labelClass}>
+                Bank name
+                <input required value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} className={controlClass} />
               </label>
-              <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Nomor rekening
-                <input required value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} className="block w-full border border-border bg-background p-3 text-sm text-foreground" />
+              <label className={labelClass}>
+                Account number
+                <input required value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} className={controlClass} />
               </label>
-              <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
-                Atas nama
-                <input required value={form.accountHolder} onChange={(event) => setForm({ ...form, accountHolder: event.target.value })} className="block w-full border border-border bg-background p-3 text-sm text-foreground" />
+              <label className={`${labelClass} md:col-span-2`}>
+                Account holder
+                <input required value={form.accountHolder} onChange={(event) => setForm({ ...form, accountHolder: event.target.value })} className={controlClass} />
               </label>
             </>
           ) : form.method === "QRIS" ? (
-            <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
-              Gambar QRIS {editingId ? "(unggah untuk mengganti)" : ""}
+            <label className={`${labelClass} md:col-span-2`}>
+              QRIS image {editingId ? "(upload to replace)" : ""}
               <input
                 key={`${editingId ?? "new"}-${form.method}`}
                 required={!editingId || !currentEditingOption?.qrImageUrl}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(event) => setQrImage(event.target.files?.[0] ?? null)}
-                className="block w-full border border-border bg-background p-3 text-sm text-foreground"
+                className="block w-full cursor-pointer rounded-[2px] border border-border bg-background text-sm text-foreground file:mr-3 file:border-0 file:border-r file:border-border file:bg-transparent file:px-3 file:py-2.5 file:text-[11px] file:font-bold file:uppercase file:tracking-[0.1em] file:text-foreground hover:border-primary"
               />
-              <span className="block normal-case text-muted-foreground">JPEG, PNG, atau WebP, maksimal 5 MB.</span>
+              <span className="block normal-case tracking-normal text-muted-foreground">JPEG, PNG, or WebP, maximum 5 MB.</span>
             </label>
           ) : (
-            <p className="text-sm text-muted-foreground md:col-span-2">
-              Booking akan langsung terkonfirmasi. Pelanggan membayar tunai di cabang saat layanan selesai.
+            <p className="rounded-[2px] border border-border bg-background p-4 text-sm text-muted-foreground md:col-span-2">
+              The booking will be confirmed immediately. Customers pay cash at the branch when the service is completed.
             </p>
           )}
-          <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
-            Instruksi (opsional)
+          <label className={`${labelClass} md:col-span-2`}>
+            Instructions (optional)
             <textarea
               maxLength={500}
               rows={3}
               value={form.instructions}
               onChange={(event) => setForm({ ...form, instructions: event.target.value })}
-              className="block w-full border border-border bg-background p-3 text-sm text-foreground"
+              className={`${controlClass} resize-y`}
             />
           </label>
-          <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Urutan tampil
+          <label className={labelClass}>
+            Display order
             <input
               type="number"
               min={0}
               max={10000}
               value={form.sortOrder}
               onChange={(event) => setForm({ ...form, sortOrder: event.target.value })}
-              className="block w-full border border-border bg-background p-3 text-sm text-foreground"
+              className={controlClass}
             />
           </label>
-          <label className="flex items-center gap-2 self-end pb-3 text-sm text-foreground">
-            <input type="checkbox" checked={form.isActive} onChange={(event) => setForm({ ...form, isActive: event.target.checked })} />
-            Tampilkan ke pelanggan
+          <label className="flex items-center gap-2.5 self-end pb-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={form.isActive}
+              onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
+              className="h-4 w-4 accent-[var(--primary)]"
+            />
+            Show to customers
           </label>
           {formError && (
-            <p role="alert" className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive md:col-span-2">{formError}</p>
+            <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive md:col-span-2">
+              {formError}
+            </p>
           )}
-          <div className="flex gap-2 md:col-span-2">
-            <button type="submit" disabled={saveMutation.isPending} className="bg-primary text-primary-foreground px-5 py-3 text-xs font-bold uppercase tracking-wider disabled:opacity-50">
-              {saveMutation.isPending ? "Menyimpan…" : editingId ? "Simpan perubahan" : "Tambah metode"}
+          <div className="flex flex-wrap gap-2 border-t border-border pt-4 md:col-span-2">
+            <button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className="rounded-[2px] bg-primary px-5 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+            >
+              {saveMutation.isPending ? "Saving…" : editingId ? "Save changes" : "Add method"}
             </button>
             {editingId && (
-              <button type="button" onClick={resetForm} className="border border-subtle px-5 py-3 text-xs font-bold uppercase tracking-wider">
-                Batal
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded-[2px] border border-border px-5 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-primary hover:bg-hover"
+              >
+                Cancel
               </button>
             )}
           </div>
         </form>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-heading text-xl font-bold uppercase">Daftar metode tersimpan</h2>
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-medium text-foreground">
+          Saved payment methods
+        </h2>
         {optionsQuery.isPending ? (
-          <p className="text-sm text-muted-foreground">Memuat metode pembayaran…</p>
+          <p role="status" className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground">
+            Loading payment methods…
+          </p>
         ) : optionsQuery.isError ? (
-          <p role="alert" className="border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-            Gagal memuat opsi pembayaran: {optionsQuery.error.message}
+          <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            Failed to load payment options: {optionsQuery.error.message}
           </p>
         ) : optionsQuery.data.length === 0 ? (
-          <p className="border border-border bg-card p-4 text-sm text-muted-foreground">
-            Belum ada metode pembayaran.
+          <p className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground">
+            No payment methods yet.
           </p>
-        ) : optionsQuery.data.map((option) => (
-          <article key={option.id} className="flex flex-col gap-4 border border-border bg-card p-4 sm:flex-row sm:items-center">
-            {option.qrImageUrl && (
-              <Image src={option.qrImageUrl} alt={`QR ${option.label}`} width={80} height={80} unoptimized className="h-20 w-20 bg-white object-contain p-1" />
-            )}
-            <div className="min-w-0 flex-1 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <strong>{option.label}</strong>
-                <span className="border border-subtle px-2 py-0.5 text-[10px] uppercase">
-                  {option.method === "CASH" ? "Tunai" : option.method === "QRIS" ? "QRIS" : "Transfer bank"}
-                </span>
-                <span className={`px-2 py-0.5 text-[10px] uppercase ${option.isActive ? "bg-success/10 text-success" : "bg-muted text-subtle-foreground"}`}>
-                  {option.isActive ? "Aktif" : "Nonaktif"}
-                </span>
+        ) : (
+          optionsQuery.data.map((option) => (
+            <article
+              key={option.id}
+              className="flex flex-col gap-4 rounded-[2px] border border-border bg-card p-4 transition-colors hover:border-primary/50 sm:flex-row sm:items-center sm:p-5"
+            >
+              {option.qrImageUrl && (
+                <Image
+                  src={option.qrImageUrl}
+                  alt={`QR code for ${option.label}`}
+                  width={80}
+                  height={80}
+                  unoptimized
+                  className="h-20 w-20 shrink-0 rounded-[2px] border border-border bg-white object-contain p-1"
+                />
+              )}
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="font-semibold text-foreground">{option.label}</strong>
+                  <span className="rounded-[2px] border border-border bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    {option.method === "CASH" ? "Cash" : option.method === "QRIS" ? "QRIS" : "Bank transfer"}
+                  </span>
+                  <span
+                    className={`rounded-[2px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ${
+                      option.isActive
+                        ? "border border-success/40 bg-success/10 text-success"
+                        : "border border-border bg-muted text-subtle-foreground"
+                    }`}
+                  >
+                    {option.isActive ? "Active" : "Inactive"}
+                  </span>
+                </div>
+                {option.method === "BANK_TRANSFER" && (
+                  <p className="mt-1.5 text-muted-foreground">
+                    {option.bankName} · <span className="font-mono">{option.accountNumber}</span> · Account holder: {option.accountHolder}
+                  </p>
+                )}
+                {option.method === "QRIS" && !option.qrImageUrl && (
+                  <p role="alert" className="mt-1.5 text-destructive">
+                    QRIS image not found. Edit this option and upload the image again.
+                  </p>
+                )}
+                {option.instructions && (
+                  <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+                    {option.instructions}
+                  </p>
+                )}
+                <p className="mt-1.5 text-xs text-muted-foreground">Order: {option.sortOrder}</p>
               </div>
-              {option.method === "BANK_TRANSFER" && (
-                <p className="mt-1 text-muted-foreground">{option.bankName} · {option.accountNumber} · a.n. {option.accountHolder}</p>
-              )}
-              {option.method === "QRIS" && !option.qrImageUrl && (
-                <p role="alert" className="mt-1 text-destructive">Gambar QRIS tidak ditemukan. Edit opsi ini dan unggah ulang gambarnya.</p>
-              )}
-              {option.instructions && <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">{option.instructions}</p>}
-              <p className="mt-1 text-xs text-muted-foreground">Urutan: {option.sortOrder}</p>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={() => editOption(option)} className="border border-subtle px-3 py-2 text-xs font-bold uppercase">
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleMutation.mutate(option)}
-                disabled={toggleMutation.isPending}
-                className="border border-subtle px-3 py-2 text-xs font-bold uppercase disabled:opacity-50"
-              >
-                {option.isActive ? "Nonaktifkan" : "Aktifkan"}
-              </button>
-            </div>
-          </article>
-        ))}
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => editOption(option)}
+                  className="rounded-[2px] border border-border px-3 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-foreground transition-colors hover:border-primary hover:bg-hover"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleMutation.mutate(option)}
+                  disabled={toggleMutation.isPending}
+                  className="rounded-[2px] border border-border px-3 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-foreground transition-colors hover:border-primary hover:bg-hover disabled:opacity-50"
+                >
+                  {option.isActive ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
         {toggleMutation.isError && (
-          <p role="alert" className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{toggleMutation.error.message}</p>
+          <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            {toggleMutation.error.message}
+          </p>
         )}
       </section>
     </PageFrame>

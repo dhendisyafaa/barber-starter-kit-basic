@@ -21,11 +21,11 @@ function futureDateKey(daysAhead: number): string {
 }
 
 async function selectDemoSlot(page: import("@playwright/test").Page) {
-  await expect(page.getByRole("heading", { name: "PILIH CABANG RESMI" })).toBeVisible();
-  await page.getByRole("button", { name: /Demo Branch Menteng/ }).click();
-  await page.getByRole("button", { name: /Demo Barber Alex/ }).click();
-  await page.getByRole("button", { name: /Demo Classic Cut/ }).click();
-  await page.getByLabel("Tanggal booking").fill(futureDateKey(1));
+  await expect(page.getByRole("heading", { name: "CHOOSE A BRANCH" })).toBeVisible();
+  await page.getByRole("button", { name: /Dhens Barbershop Menteng/ }).click();
+  await page.getByRole("button", { name: /Alex Rivera/ }).click();
+  await page.getByRole("button", { name: /Classic Cut/ }).click();
+  await page.getByLabel("Booking date").fill(futureDateKey(1));
   const firstSlot = page
     .getByRole("button", { name: /^\d{2}:\d{2}$/ })
     .first();
@@ -39,10 +39,10 @@ test.describe("guest booking, holds and manual payments", () => {
   test("guest books a slot with cash and reaches confirmation", async ({ page }) => {
     await page.goto("/booking");
     await selectDemoSlot(page);
-    await page.getByLabel(/Nama lengkap/).fill("E2E Guest Cash");
-    await page.getByLabel(/Nomor WhatsApp/).fill("081200000001");
+    await page.getByLabel(/Full name/).fill("E2E Guest Cash");
+    await page.getByLabel(/WhatsApp number/).fill("081200000001");
     const submit = page.getByRole("button", {
-      name: /KUNCI SLOT & LANJUT PEMBAYARAN/,
+      name: /LOCK SLOT & CONTINUE TO PAYMENT/,
     });
     await expect(submit).toBeEnabled();
     await submit.click();
@@ -50,16 +50,16 @@ test.describe("guest booking, holds and manual payments", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(
-      dialog.getByRole("heading", { name: "Slot booking terkunci" }),
+      dialog.getByRole("heading", { name: "Booking slot locked" }),
     ).toBeVisible();
-    await expect(dialog.getByText(/Sisa waktu pembayaran/)).toBeVisible();
+    await expect(dialog.getByText(/Payment time remaining/)).toBeVisible();
 
-    await dialog.getByRole("radio", { name: /Demo Cash at Branch/ }).check();
-    await dialog.getByRole("button", { name: "Konfirmasi booking cash" }).click();
+    await dialog.getByRole("radio", { name: /Cash at Branch/ }).check();
+    await dialog.getByRole("button", { name: "Confirm cash booking" }).click();
     await expect(
-      dialog.getByRole("heading", { name: "Booking terkonfirmasi" }),
+      dialog.getByRole("heading", { name: "Booking confirmed" }),
     ).toBeVisible();
-    await dialog.getByRole("button", { name: "Selesai" }).click();
+    await dialog.getByRole("button", { name: "Done" }).click();
     await expect(dialog).toBeHidden();
   });
 
@@ -68,25 +68,25 @@ test.describe("guest booking, holds and manual payments", () => {
   }) => {
     await page.goto("/booking");
     await selectDemoSlot(page);
-    await page.getByLabel(/Nama lengkap/).fill("E2E Guest Transfer");
-    await page.getByLabel(/Nomor WhatsApp/).fill("081200000002");
+    await page.getByLabel(/Full name/).fill("E2E Guest Transfer");
+    await page.getByLabel(/WhatsApp number/).fill("081200000002");
     await page
-      .getByRole("button", { name: /KUNCI SLOT & LANJUT PEMBAYARAN/ })
+      .getByRole("button", { name: /LOCK SLOT & CONTINUE TO PAYMENT/ })
       .click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("radio", { name: /Demo Bank Transfer/ }).check();
+    await dialog.getByRole("radio", { name: /Bank Transfer/ }).check();
 
     // Client-side validation must reject a spoofed/unsupported file.
-    const fileInput = dialog.getByLabel(/Bukti pembayaran/);
+    const fileInput = dialog.getByLabel(/Payment proof/);
     await fileInput.setInputFiles({
       name: "proof.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("not an image"),
     });
     await expect(dialog.getByRole("alert")).toContainText(
-      /JPEG|PNG|WebP|Ukuran|Ekstensi/,
+      /JPEG|PNG|WebP|size|extension/i,
     );
 
     await fileInput.setInputFiles({
@@ -94,7 +94,7 @@ test.describe("guest booking, holds and manual payments", () => {
       mimeType: "image/png",
       buffer: Buffer.from("not really a png"),
     });
-    await dialog.getByRole("button", { name: /Kirim bukti pembayaran/ }).click();
+    await dialog.getByRole("button", { name: /Send payment proof/ }).click();
     await expect(dialog.getByRole("alert")).toBeVisible();
 
     await fileInput.setInputFiles({
@@ -102,19 +102,19 @@ test.describe("guest booking, holds and manual payments", () => {
       mimeType: "image/png",
       buffer: TINY_PNG,
     });
-    await dialog.getByRole("button", { name: /Kirim bukti pembayaran/ }).click();
+    await dialog.getByRole("button", { name: /Send payment proof/ }).click();
     await expect(
-      dialog.getByRole("heading", { name: "Bukti berhasil dikirim" }),
+      dialog.getByRole("heading", { name: "Proof sent successfully" }),
     ).toBeVisible();
   });
 
   test("Escape closes the payment dialog and returns focus", async ({ page }) => {
     await page.goto("/booking");
     await selectDemoSlot(page);
-    await page.getByLabel(/Nama lengkap/).fill("E2E Guest Escape");
-    await page.getByLabel(/Nomor WhatsApp/).fill("081200000003");
+    await page.getByLabel(/Full name/).fill("E2E Guest Escape");
+    await page.getByLabel(/WhatsApp number/).fill("081200000003");
     await page
-      .getByRole("button", { name: /KUNCI SLOT & LANJUT PEMBAYARAN/ })
+      .getByRole("button", { name: /LOCK SLOT & CONTINUE TO PAYMENT/ })
       .click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -133,10 +133,10 @@ test.describe("guest booking, holds and manual payments", () => {
       .first()
       .innerText();
 
-    await page.getByLabel(/Nama lengkap/).fill("E2E Guest First");
-    await page.getByLabel(/Nomor WhatsApp/).fill("081200000004");
+    await page.getByLabel(/Full name/).fill("E2E Guest First");
+    await page.getByLabel(/WhatsApp number/).fill("081200000004");
     await page
-      .getByRole("button", { name: /KUNCI SLOT & LANJUT PEMBAYARAN/ })
+      .getByRole("button", { name: /LOCK SLOT & CONTINUE TO PAYMENT/ })
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -144,11 +144,11 @@ test.describe("guest booking, holds and manual payments", () => {
     const secondContext = await browser.newContext();
     const secondPage = await secondContext.newPage();
     await secondPage.goto("/booking");
-    await expect(secondPage.getByRole("heading", { name: "PILIH CABANG RESMI" })).toBeVisible();
-    await secondPage.getByRole("button", { name: /Demo Branch Menteng/ }).click();
-    await secondPage.getByRole("button", { name: /Demo Barber Alex/ }).click();
-    await secondPage.getByRole("button", { name: /Demo Classic Cut/ }).click();
-    await secondPage.getByLabel("Tanggal booking").fill(futureDateKey(1));
+    await expect(secondPage.getByRole("heading", { name: "CHOOSE A BRANCH" })).toBeVisible();
+    await secondPage.getByRole("button", { name: /Dhens Barbershop Menteng/ }).click();
+    await secondPage.getByRole("button", { name: /Alex Rivera/ }).click();
+    await secondPage.getByRole("button", { name: /Classic Cut/ }).click();
+    await secondPage.getByLabel("Booking date").fill(futureDateKey(1));
     await secondPage.waitForTimeout(500);
     const stillOffered = secondPage.getByRole("button", { name: chosenTime, exact: true });
     if (await stillOffered.count()) {

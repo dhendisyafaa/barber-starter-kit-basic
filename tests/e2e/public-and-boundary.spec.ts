@@ -10,7 +10,7 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Booking" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Book Now" }).first()).toBeVisible();
 
     // No Premium navigation or links leak into the Basic public shell.
     const bodyText = await page.locator("body").innerText();
@@ -27,7 +27,7 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
   }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
-    const skipLink = page.getByRole("link", { name: "Lewati ke konten utama" });
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main-content$/);
@@ -62,6 +62,24 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
     }
   });
 
+  test("customer and member login surfaces are removed and return 404", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/login",
+      "/register",
+      "/account",
+      "/api/customer/account",
+      "/api/customer/profile",
+      "/api/customer/bookings",
+      "/api/customer/transactions",
+      "/api/auth/logout",
+    ]) {
+      const response = await page.goto(path);
+      expect(response?.status(), `${path} must be removed`).toBe(404);
+    }
+  });
+
   test("public APIs respond and Admin APIs reject unauthenticated access", async ({
     request,
   }) => {
@@ -83,8 +101,6 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
       "/api/admin/payment-options",
       "/api/admin/reports/summary",
       "/api/admin/site-settings",
-      "/api/customer/bookings",
-      "/api/customer/transactions",
     ]) {
       const response = await request.get(path);
       expect([401, 403], `${path} must deny anonymous access`).toContain(
@@ -98,9 +114,11 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
   }) => {
     await page.goto("/booking");
     await expect(
-      page.getByRole("button", { name: /KUNCI SLOT & LANJUT PEMBAYARAN/ }),
+      page.getByRole("button", { name: /LOCK SLOT & CONTINUE TO PAYMENT/ }),
     ).toBeDisabled();
-    await expect(page.getByText(/Pilih cabang, capster, dan minimal satu layanan/)).toBeVisible();
+    await expect(
+      page.getByText(/Choose a branch, a barber, and at least one service/),
+    ).toBeVisible();
   });
 
   test("booking page shows an error alert when the branch API fails", async ({
@@ -110,7 +128,7 @@ test.describe("public browsing, accessibility and Basic-only boundary", () => {
       route.fulfill({
         status: 503,
         contentType: "application/json",
-        body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Layanan sementara gangguan" } }),
+        body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Service temporarily unavailable" } }),
       }),
     );
     await page.goto("/booking");

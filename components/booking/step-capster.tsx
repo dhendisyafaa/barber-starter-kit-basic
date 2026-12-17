@@ -23,21 +23,21 @@ export function StepCapster({
   onSelectCapster,
 }: StepCapsterProps) {
   return (
-    <section id="step-capster" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b border-border pb-3">
+    <section id="step-capster" className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center bg-foreground font-heading text-sm font-bold text-background">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-primary/40 font-heading text-sm font-medium text-accent-ink">
             2
           </span>
-          <h2 className="font-heading text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
-            PILIH CAPSTER
+          <h2 className="font-heading text-2xl font-medium uppercase tracking-tight text-foreground">
+            CHOOSE A BARBER
           </h2>
         </div>
       </div>
 
       {capsters.length === 0 ? (
-        <p className="border border-border bg-card p-4 text-sm text-muted-foreground">
-          Belum ada capster aktif di cabang ini.
+        <p className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground">
+          There are no active barbers at this branch yet.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -49,13 +49,13 @@ export function StepCapster({
                 key={capster.id}
                 onClick={() => onSelectCapster(capster.id)}
                 aria-pressed={isSelected}
-                className={`flex items-center gap-4 border p-4 text-left transition-colors ${
+                className={`flex items-center gap-4 rounded-[2px] border bg-card p-4 text-left transition-colors ${
                   isSelected
-                    ? "border-primary shadow-[4px_4px_0px_0px_var(--primary)]"
+                    ? "border-primary"
                     : "border-border hover:border-primary/60"
                 }`}
               >
-                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden border border-border bg-background">
+                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-border bg-inset">
                   {capster.photoUrl ? (
                     <Image
                       src={capster.photoUrl}
@@ -65,13 +65,21 @@ export function StepCapster({
                       className="object-cover"
                     />
                   ) : (
-                    <Scissors className="h-6 w-6 text-primary" />
+                    <Scissors
+                      className="h-6 w-6 text-accent-ink"
+                      aria-hidden="true"
+                    />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-2 font-heading text-lg font-bold uppercase">
+                  <span className="flex items-center justify-between gap-2 font-heading text-lg font-medium text-foreground">
                     <span className="truncate">{capster.name}</span>
-                    {isSelected && <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />}
+                    {isSelected && (
+                      <CheckCircle2
+                        className="h-5 w-5 shrink-0 text-accent-ink"
+                        aria-hidden="true"
+                      />
+                    )}
                   </span>
                   {capster.specialty && (
                     <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">

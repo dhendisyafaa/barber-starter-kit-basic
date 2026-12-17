@@ -11,7 +11,7 @@ import "./support/ts-alias-loader.mjs";
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 const skip = testDatabaseUrl
   ? false
-  : "TEST_DATABASE_URL tidak diset; integration test dilewati";
+  : "TEST_DATABASE_URL is not set; integration test skipped";
 
 let db;
 let createIntegrationFixture;
@@ -20,7 +20,6 @@ let markBookingAwaitingConfirmation;
 let confirmCashBooking;
 let adminUpdateBookingStatus;
 let AppError;
-let canAccessBookingAsCustomerOrGuest;
 let fixture;
 let timezone;
 
@@ -47,7 +46,6 @@ before(async () => {
   confirmCashBooking = bookingService.confirmCashBooking;
   adminUpdateBookingStatus = bookingService.adminUpdateBookingStatus;
   AppError = (await import("@/lib/api/errors")).AppError;
-  canAccessBookingAsCustomerOrGuest = (await import("@/lib/api/booking-access")).canAccessBookingAsCustomerOrGuest;
   fixture = await createIntegrationFixture(db, timezone);
 });
 
@@ -170,33 +168,4 @@ test("expired PENDING_PAYMENT hold is cancelled lazily and stops blocking the sl
   assert.equal(replacement.status, "PENDING_PAYMENT");
 });
 
-test("customer/guest access helper denies other customers for persisted bookings", { skip }, async () => {
-  const booking = await createBooking(inputAt("15:00"), null);
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: "CUSTOMER",
-      profileCustomerId: "other-customer-id",
-      bookingCustomerId: booking.customerId,
-      guestTokenValid: false,
-    }),
-    false,
-  );
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: "CUSTOMER",
-      profileCustomerId: "other-customer-id",
-      bookingCustomerId: booking.customerId,
-      guestTokenValid: true,
-    }),
-    true,
-  );
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: null,
-      profileCustomerId: null,
-      bookingCustomerId: booking.customerId,
-      guestTokenValid: true,
-    }),
-    true,
-  );
-});
+

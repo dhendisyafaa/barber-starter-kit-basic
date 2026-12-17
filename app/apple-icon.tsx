@@ -22,11 +22,11 @@ export default async function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 40,
-          background: settings.accentColor,
-          color: "#f5f7fb",
-          fontSize: 126,
-          fontWeight: 800,
+          borderRadius: 16,
+          background: "#1c1917",
+          color: "#f4efe6",
+          fontSize: 112,
+          fontWeight: 600,
           lineHeight: 1,
           position: "relative",
         }}
@@ -35,10 +35,19 @@ export default async function AppleIcon() {
         <div
           style={{
             position: "absolute",
-            bottom: 14,
-            left: 28,
-            right: 28,
-            height: 8,
+            inset: 10,
+            borderRadius: 6,
+            border: `2px solid ${settings.primaryColor}`,
+            opacity: 0.55,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: 24,
+            left: 46,
+            right: 46,
+            height: 4,
             background: settings.primaryColor,
           }}
         />

@@ -66,70 +66,80 @@ export function ReceiptPreviewModal({
     normalizeTimeZone(booking.branch?.timezone ?? "") ?? DEFAULT_TIMEZONE;
 
   const payment = booking.transaction?.payments?.[0];
-  const customerName = booking.customer?.name || booking.guestName || "Pelanggan tamu";
+  const customerName = booking.customer?.name || booking.guestName || "Guest customer";
   const customerPhone = booking.customer?.phone || booking.guestPhone || "—";
-  const paymentMethod = payment?.method || "Tidak tersedia";
+  const paymentMethod = payment?.method || "Unavailable";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-card border-2 border-primary shadow-[8px_8px_0px_0px_var(--shadow)] flex flex-col max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="px-6 py-4 bg-background border-b border-border flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Verify payment proof"
+        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-[2px] border border-border bg-card"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="w-3 h-3 bg-primary" />
+            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
             <div className="flex flex-col">
-              <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
-                AUDIT DOKUMEN PEMBAYARAN MANUAL
+              <span className="eyebrow text-muted-foreground">
+                Manual payment document audit
               </span>
-              <span className="font-heading text-lg font-bold text-foreground uppercase">
-                Verifikasi Bukti Transfer #{booking.id.slice(0, 8).toUpperCase()}
+              <span className="mt-1 font-heading text-xl font-medium text-foreground sm:text-2xl">
+                Verify Transfer Proof #{booking.id.slice(0, 8).toUpperCase()}
               </span>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup dialog"
-            className="w-8 h-8 flex items-center justify-center border border-border bg-card text-muted-foreground hover:text-foreground hover:border-destructive transition-colors"
+            aria-label="Close dialog"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Left Column: Booking & Transfer Data */}
-          <div className="md:col-span-5 flex flex-col gap-4">
-            <div className="p-4 bg-background border border-border flex flex-col gap-3">
-              <span className="text-[11px] uppercase text-muted-foreground font-bold tracking-wider border-b border-border pb-2">
-                DETAIL TRANSAKSI
+        <div className="grid grid-cols-1 gap-6 overflow-y-auto p-5 sm:p-6 md:grid-cols-12">
+          <div className="flex flex-col gap-4 md:col-span-5">
+            <div className="flex flex-col gap-3.5 rounded-[2px] border border-border bg-background p-4">
+              <span className="eyebrow border-b border-border pb-2.5 text-muted-foreground">
+                Transaction details
               </span>
 
               <div className="flex items-start gap-2.5">
-                <User className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                <User className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase">Nama Pelanggan</span>
-                  <span className="text-sm font-bold text-foreground">{customerName}</span>
+                  <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    Customer Name
+                  </span>
+                  <span className="mt-0.5 text-sm font-semibold text-foreground">
+                    {customerName}
+                  </span>
                   <span className="text-xs text-muted-foreground">{customerPhone}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <CreditCard className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" aria-hidden="true" />
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase">Nominal Ditransfer</span>
-                  <span className="text-base font-bold text-info font-mono">
+                  <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    Amount Transferred
+                  </span>
+                  <span className="mt-0.5 font-mono text-base font-bold text-accent-ink">
                     {formatMoney(totalAmount, receiptCurrency, locale)}
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-medium">{paymentMethod}</span>
+                  <span className="text-[11px] text-muted-foreground">{paymentMethod}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase">Waktu Pengajuan</span>
-                  <span className="text-xs text-foreground font-mono">
+                  <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    Submitted At
+                  </span>
+                  <span className="mt-0.5 font-mono text-xs text-foreground">
                     {formatInTimeZone(
                       new Date(booking.createdAt),
                       branchTimeZone,
@@ -148,16 +158,13 @@ export function ReceiptPreviewModal({
               </div>
             </div>
 
-            {/* Services in this booking */}
-            <div className="p-4 bg-background border border-border flex flex-col gap-2">
-              <span className="text-[11px] uppercase text-muted-foreground font-bold tracking-wider">
-                LAYANAN DIPILIH
-              </span>
-              <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5 rounded-[2px] border border-border bg-background p-4">
+              <span className="eyebrow text-muted-foreground">Selected services</span>
+              <div className="flex flex-col gap-2">
                 {booking.items.map((it, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-xs">
+                  <div key={idx} className="flex items-center justify-between gap-3 text-xs">
                     <span className="text-foreground">{it.serviceNameSnapshot}</span>
-                    <span className="text-muted-foreground font-mono font-bold">
+                    <span className="shrink-0 font-mono font-semibold text-muted-foreground">
                       {formatMoney(it.unitPriceMinorSnapshot, receiptCurrency, locale)}
                     </span>
                   </div>
@@ -166,39 +173,43 @@ export function ReceiptPreviewModal({
             </div>
           </div>
 
-          {/* Right Column: Receipt Image Preview */}
-          <div className="md:col-span-7 flex flex-col">
-            <span className="text-[11px] uppercase text-muted-foreground font-bold tracking-wider mb-2">
-              PRATINJAU BUKTI PEMBAYARAN ASLI
+          <div className="flex flex-col md:col-span-7">
+            <span className="eyebrow mb-2.5 text-muted-foreground">
+              Original payment proof preview
             </span>
-            <div className="w-full h-80 bg-background border-2 border-dashed border-border p-4 flex flex-col items-center justify-center relative overflow-hidden group">
+            <div className="relative flex h-80 w-full flex-col items-center justify-center overflow-hidden rounded-[2px] border border-border bg-background p-4">
               {proofUrl ? (
                 <Image
                   src={proofUrl}
-                  alt="Bukti pembayaran yang diunggah"
+                  alt="Uploaded payment proof"
                   fill
                   unoptimized
                   className="object-contain p-3"
                 />
               ) : (
                 <div className="flex max-w-sm flex-col items-center gap-2 text-center">
-                  <FileText className="h-8 w-8 text-muted-foreground" />
+                  <FileText className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
                   <span className="text-sm font-semibold text-foreground">
-                    {isLoadingProof ? "Memuat bukti pembayaran..." : "Bukti pembayaran tidak tersedia"}
+                    {isLoadingProof ? "Loading payment proof..." : "Payment proof unavailable"}
                   </span>
-                  {proofError ? <span role="alert" className="text-xs text-destructive">{proofError}</span> : null}
+                  {proofError ? (
+                    <span role="alert" className="text-xs text-destructive">
+                      {proofError}
+                    </span>
+                  ) : null}
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Modal Actions */}
-        <div className="px-6 py-4 bg-background border-t border-border flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground font-medium">
-            Memverifikasi akan memperbarui status booking menjadi <b className="text-foreground">CONFIRMED</b> dan membuka transaksi sebagai <b className="text-foreground">PAID</b>.
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-5 py-4 sm:px-6">
+          <span className="text-xs leading-relaxed text-muted-foreground">
+            Verifying will update the booking status to{" "}
+            <b className="text-foreground">CONFIRMED</b> and settle the transaction as{" "}
+            <b className="text-foreground">PAID</b>.
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={async () => {
@@ -208,10 +219,10 @@ export function ReceiptPreviewModal({
                 if (succeeded) onClose();
               }}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-background hover:bg-destructive text-destructive hover:text-destructive-foreground text-xs font-bold uppercase tracking-wider transition-all border border-destructive flex items-center gap-1.5"
+              className="flex items-center gap-1.5 rounded-[2px] border border-destructive/60 bg-background px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
             >
-              <XCircle className="w-4 h-4" />
-              TOLAK BUKTI
+              <XCircle className="h-4 w-4" aria-hidden="true" />
+              REJECT PROOF
             </button>
             <button
               type="button"
@@ -222,10 +233,10 @@ export function ReceiptPreviewModal({
                 if (succeeded) onClose();
               }}
               disabled={isSubmitting || !proofUrl || isLoadingProof}
-              className="px-5 py-2 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold uppercase tracking-wider transition-all border border-primary flex items-center gap-1.5 hover:shadow-[3px_3px_0px_0px_var(--foreground)]"
+              className="flex items-center gap-1.5 rounded-[2px] border border-primary bg-primary px-5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
-              <CheckCircle className="w-4 h-4" />
-              SETUJUI PEMBAYARAN
+              <CheckCircle className="h-4 w-4" aria-hidden="true" />
+              APPROVE PAYMENT
             </button>
           </div>
         </div>

@@ -46,10 +46,10 @@ export async function POST(request: NextRequest) {
     await requireAdmin(request);
     const { input, file, bytes } = await readPaymentOptionUpload(request);
     if (input.method === 'QRIS' && (!file || !bytes)) {
-      throw validationError('Gambar QRIS wajib diunggah');
+      throw validationError('A QRIS image must be uploaded');
     }
     if (input.method !== 'QRIS' && file) {
-      throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
+      throw validationError('Images can only be used with the QRIS method');
     }
 
     if (file && bytes) {

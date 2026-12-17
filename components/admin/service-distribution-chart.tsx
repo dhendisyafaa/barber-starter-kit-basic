@@ -31,83 +31,84 @@ export function ServiceDistributionChart({
   }, []);
 
   return (
-    <div className="bg-card border border-border p-5 flex flex-col justify-between">
-      {/* Header */}
-      <div className="pb-3 border-b border-border">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 bg-destructive" />
-          <span className="text-[11px] uppercase text-muted-foreground tracking-wider font-bold">
-            PORSI PENJUALAN
-          </span>
-        </div>
-        <span className="font-heading text-lg text-foreground uppercase font-bold">
-          Distribusi Paket Layanan (Minggu Ini)
-        </span>
+    <div className="flex h-full flex-col justify-between rounded-[2px] border border-border bg-card p-5 sm:p-6">
+      <div className="border-b border-border pb-4">
+        <span className="eyebrow text-accent-ink">Sales share</span>
+        <h2 className="mt-2 font-heading text-2xl font-medium leading-tight text-foreground">
+          Service Mix (This Week)
+        </h2>
       </div>
 
-      {/* SVG Donut Chart */}
-      <div className="py-4 flex items-center justify-center">
-        <div className="relative w-44 h-44">
-          <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-            {/* Background Ring */}
+      <div className="flex items-center justify-center py-5">
+        <div className="relative h-44 w-44">
+          <svg
+            className="h-full w-full -rotate-90"
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+          >
             <circle
               cx="50"
               cy="50"
               fill="transparent"
               r="38"
               stroke="var(--border)"
-              strokeWidth="12"
+              strokeWidth="10"
             />
             {segments.map(({ item, length, offset }) => (
-                <circle
-                  key={item.id}
-                  cx="50"
-                  cy="50"
-                  fill="transparent"
-                  r="38"
-                  stroke={item.color}
-                  strokeDasharray={`${length} ${circumference - length}`}
-                  strokeDashoffset={-offset}
-                  strokeWidth="12"
-                />
-              ))}
+              <circle
+                key={item.id}
+                cx="50"
+                cy="50"
+                fill="transparent"
+                r="38"
+                stroke={item.color}
+                strokeDasharray={`${length} ${circumference - length}`}
+                strokeDashoffset={-offset}
+                strokeWidth="10"
+              />
+            ))}
           </svg>
 
-          {/* Center Metric */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-heading text-2xl font-bold text-foreground leading-none">
+            <span className="font-heading text-3xl font-medium leading-none text-foreground">
               {totalOrders}
             </span>
-            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1">
-              TOTAL ORDER
+            <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              Total Orders
             </span>
           </div>
         </div>
       </div>
 
-      {/* Legend Breakdown List */}
-      <div className="space-y-2 border-t border-border pt-3">
+      <div className="space-y-2.5 border-t border-border pt-4">
         {distribution.length === 0 ? (
-          <p className="text-center text-xs text-muted-foreground">Belum ada data layanan.</p>
-        ) : distribution.map((item) => (
-          <div key={item.id} className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 truncate">
-              <span
-                className="w-3 h-3 shrink-0"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="text-foreground font-medium truncate">
-                {item.name}
-              </span>
+          <p className="text-center text-xs text-muted-foreground">
+            No service data yet.
+          </p>
+        ) : (
+          distribution.map((item) => (
+            <div key={item.id} className="flex items-center justify-between gap-3 text-xs">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                  aria-hidden="true"
+                />
+                <span className="truncate font-medium text-foreground">
+                  {item.name}
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="font-mono text-muted-foreground">
+                  {item.percentage}%
+                </span>
+                <span className="font-semibold text-foreground">
+                  {formatMoney(item.priceMinor, currency, locale)}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-muted-foreground font-mono">{item.percentage}%</span>
-              <span className="text-foreground font-bold">
-                {formatMoney(item.priceMinor, currency, locale)}
-              </span>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

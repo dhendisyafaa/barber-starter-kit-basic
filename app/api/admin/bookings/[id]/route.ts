@@ -15,7 +15,7 @@ export async function GET(
   try {
     await requireAdmin(_request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID booking');
+    const id = parseUuid(rawId, 'booking ID');
 
     const booking = await db.orm.public.Booking
       .where({ id })
@@ -51,7 +51,7 @@ export async function PATCH(
   try {
     const admin = await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID booking');
+    const id = parseUuid(rawId, 'booking ID');
     const body = await readJson(request);
     const input = updateBookingStatusSchema.parse(body);
 

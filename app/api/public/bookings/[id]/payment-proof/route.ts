@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/api/auth";
 import {
   forbidden,
   notFound,
@@ -12,7 +11,6 @@ import { assertSameOrigin } from "@/lib/api/request";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/api/rate-limit";
 import { handleError, ok } from "@/lib/api/response";
 import { verifyGuestBookingAccessToken } from "@/lib/api/guest-booking-access";
-import { canAccessBookingAsCustomerOrGuest } from "@/lib/api/booking-access";
 import { markBookingAwaitingConfirmation } from "@/lib/services/booking.service";
 import { getPrivateStorageBucket } from "@/lib/supabase/private-storage";
 import {
@@ -40,40 +38,19 @@ export async function POST(
     const booking = await db.orm.public.Booking.first({ id });
     if (!booking) throw notFound("Booking");
 
-    const user = await getSession();
-    let profileRole: string | null = null;
-    let profileCustomerId: string | null = null;
-    if (user) {
-      const profile = await db.orm.public.Profile.first({
-        authUserId: user.id,
-      });
-      profileRole = profile?.role ?? null;
-      if (profile) {
-        const customer = await db.orm.public.Customer.first({
-          profileId: profile.id,
-        });
-        profileCustomerId = customer?.id ?? null;
-      }
-    }
-
     const guestToken = request.headers.get("x-booking-access-token") ?? "";
-    if (!canAccessBookingAsCustomerOrGuest({
-      profileRole,
-      profileCustomerId,
-      bookingCustomerId: booking.customerId,
-      guestTokenValid: verifyGuestBookingAccessToken(guestToken, booking.id),
-    })) {
+    if (!verifyGuestBookingAccessToken(guestToken, booking.id)) {
       throw forbidden(
-        "Anda tidak memiliki akses untuk mengirim bukti booking ini",
+        "You do not have access to submit proof for this booking",
       );
     }
     if (booking.status !== "PENDING_PAYMENT") {
-      throw unprocessable("Booking ini tidak lagi menunggu pembayaran");
+      throw unprocessable("This booking is no longer awaiting payment");
     }
     if (booking.holdExpiresAt && booking.holdExpiresAt <= new Date()) {
       await notifyBookingEvent({ event: "hold_expired", bookingId: id });
       throw unprocessable(
-        "Waktu pembayaran telah habis. Silakan buat booking baru",
+        "The payment window has expired. Please create a new booking",
       );
     }
 
@@ -83,12 +60,12 @@ export async function POST(
       !contentType.startsWith("multipart/form-data;") ||
       !contentType.includes("boundary=")
     ) {
-      throw validationError("Request harus berupa multipart/form-data");
+      throw validationError("Request must be multipart/form-data");
     }
 
     const contentLength = Number(request.headers.get("content-length"));
     if (!Number.isSafeInteger(contentLength) || contentLength <= 0) {
-      throw validationError("Content-Length upload tidak valid");
+      throw validationError("Invalid upload Content-Length");
     }
     if (contentLength > PAYMENT_PROOF_MAX_REQUEST_BYTES) {
       throw payloadTooLarge();
@@ -103,7 +80,7 @@ export async function POST(
 
     if (!file || !(file instanceof File)) {
       throw validationError(
-        'File bukti transfer wajib diunggah dengan field "proof"',
+        'A payment proof file must be uploaded in the "proof" field',
       );
     }
 
@@ -114,22 +91,22 @@ export async function POST(
     });
     if (!metadata.ok) {
       if (metadata.reason === "unsupported_type") {
-        throw validationError("Gunakan file JPEG, PNG, atau WebP");
+        throw validationError("Use a JPEG, PNG, or WebP file");
       }
       if (metadata.reason === "invalid_extension") {
         throw validationError(
-          "Ekstensi file harus sesuai dengan tipe gambar (jpg/jpeg, png, atau webp)",
+          "The file extension must match the image type (jpg/jpeg, png, or webp)",
         );
       }
       throw unprocessable(
-        `Ukuran file harus lebih dari 0 dan maksimal ${PAYMENT_PROOF_MAX_MB} MB`,
+        `File size must be greater than 0 and at most ${PAYMENT_PROOF_MAX_MB} MB`,
       );
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!validatePaymentProofFileBytes(metadata.mimeType, bytes)) {
       throw validationError(
-        "Isi file tidak sesuai dengan tipe gambar yang diizinkan",
+        "The file contents do not match an allowed image type",
       );
     }
 

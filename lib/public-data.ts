@@ -41,7 +41,7 @@ export async function getHomePageData() {
       bio: barber?.bio,
       photoUrl: barber?.photoUrl,
       branchId: barber?.branchId,
-      branchName: barber?.branch?.name ?? "Cabang tidak tersedia",
+      branchName: barber?.branch?.name ?? "Branch unavailable",
     })),
     barberCount: barbers?.length,
   };
@@ -72,9 +72,9 @@ export async function getPublicBarbers(branchId?: string | null) {
 export function formatOperatingHours(
   schedules: { dayOfWeek: number; open: string; close: string }[],
 ) {
-  const dayLabels = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   return schedules.map((schedule) => ({
     ...schedule,
-    dayLabel: dayLabels[schedule.dayOfWeek] ?? "Hari",
+    dayLabel: dayLabels[schedule.dayOfWeek] ?? "Day",
   }));
 }

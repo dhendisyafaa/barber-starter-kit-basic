@@ -106,10 +106,10 @@ export function getDayBounds(
   timeZone: string,
 ): { start: Date; end: Date } {
   if (!isValidDateKey(dateKey)) {
-    throw new RangeError(`Tanggal tidak valid: ${dateKey}`);
+    throw new RangeError(`Invalid date: ${dateKey}`);
   }
   if (!isValidTimeZone(timeZone)) {
-    throw new RangeError(`Zona waktu tidak valid: ${timeZone}`);
+    throw new RangeError(`Invalid time zone: ${timeZone}`);
   }
   const date = Temporal.PlainDate.from(dateKey);
   const start = date.toZonedDateTime(timeZone);
@@ -135,13 +135,13 @@ export function resolveLocalDateTime(
   timeZone: string,
 ): Date {
   if (!isValidDateKey(dateKey)) {
-    throw new RangeError(`Tanggal tidak valid: ${dateKey}`);
+    throw new RangeError(`Invalid date: ${dateKey}`);
   }
   if (!isValidTimeKey(timeKey)) {
-    throw new RangeError(`Waktu tidak valid: ${timeKey}`);
+    throw new RangeError(`Invalid time: ${timeKey}`);
   }
   if (!isValidTimeZone(timeZone)) {
-    throw new RangeError(`Zona waktu tidak valid: ${timeZone}`);
+    throw new RangeError(`Invalid time zone: ${timeZone}`);
   }
   const plain = Temporal.PlainDateTime.from(`${dateKey}T${timeKey}`);
   try {
@@ -154,7 +154,7 @@ export function resolveLocalDateTime(
   if (!earlier.toPlainDateTime().equals(plain)) {
     // A nonexistent local time was shifted to a different wall-clock time.
     throw new RangeError(
-      `Waktu lokal tidak ada di zona waktu ${timeZone}: ${dateKey} ${timeKey}`,
+      `Local time does not exist in time zone ${timeZone}: ${dateKey} ${timeKey}`,
     );
   }
   return new Date(earlier.epochMilliseconds);

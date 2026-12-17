@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import "./support/ts-alias-loader.mjs";
@@ -8,10 +8,6 @@ const root = process.cwd();
 const { assertSameOrigin } = await import("../lib/api/request.ts");
 const { handleError } = await import("../lib/api/response.ts");
 const { AppError } = await import("../lib/api/errors.ts");
-const {
-  canAccessBookingAsCustomerOrGuest,
-  isCustomerBookingOwner,
-} = await import("../lib/api/booking-access.ts");
 const {
   createGuestBookingAccessToken,
   verifyGuestBookingAccessToken,
@@ -111,50 +107,6 @@ test("guest booking access tokens bind booking id, expiry and signature", () => 
   }
 });
 
-test("customer ownership checks block cross-customer access and require guest token otherwise", () => {
-  assert.equal(isCustomerBookingOwner("CUSTOMER", "customer-a", "customer-a"), true);
-  assert.equal(isCustomerBookingOwner("CUSTOMER", "customer-b", "customer-a"), false);
-  assert.equal(isCustomerBookingOwner("CUSTOMER", null, null), false);
-  assert.equal(isCustomerBookingOwner("ADMIN", "customer-a", "customer-a"), false);
-
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: "CUSTOMER",
-      profileCustomerId: "customer-a",
-      bookingCustomerId: "customer-a",
-      guestTokenValid: false,
-    }),
-    true,
-  );
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: "CUSTOMER",
-      profileCustomerId: "customer-b",
-      bookingCustomerId: "customer-a",
-      guestTokenValid: false,
-    }),
-    false,
-  );
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: null,
-      profileCustomerId: null,
-      bookingCustomerId: null,
-      guestTokenValid: true,
-    }),
-    true,
-  );
-  assert.equal(
-    canAccessBookingAsCustomerOrGuest({
-      profileRole: null,
-      profileCustomerId: null,
-      bookingCustomerId: "customer-a",
-      guestTokenValid: false,
-    }),
-    false,
-  );
-});
-
 test("write schemas reject unknown fields and accept documented cancellation transition", () => {
   const baseBooking = {
     branchId: "11111111-1111-4111-8111-111111111111",
@@ -198,7 +150,7 @@ test("unhandled errors return a generic message and server logs stay sanitized",
   }
 
   const response = handleError(
-    new AppError("RATE_LIMITED", "Terlalu banyak permintaan", 429, undefined, {
+    new AppError("RATE_LIMITED", "Too many requests", 429, undefined, {
       "Retry-After": "3",
     }),
   );
@@ -237,24 +189,42 @@ test("public mutation routes enforce same-origin and guest booking routes enforc
       );
     }
     if (relative.includes("bookings") && relative !== path.join("app", "api", "public", "bookings", "route.ts")) {
-      assert.match(source, /canAccessBookingAsCustomerOrGuest/);
       assert.match(source, /verifyGuestBookingAccessToken/);
+      assert.doesNotMatch(source, /requireAuth\s*\(/);
     }
   }
+
+  const createRoute = readFileSync(
+    path.join(root, "app", "api", "public", "bookings", "route.ts"),
+    "utf8",
+  );
+  assert.match(createRoute, /createBooking\s*\(\s*input\s*,\s*null\s*\)/);
+  assert.match(createRoute, /guestAccessToken/);
 });
 
-test("customer routes require authentication on every handler", () => {
-  for (const file of listRouteFiles("app/api/customer")) {
-    const source = readFileSync(file, "utf8");
-    const relative = path.relative(root, file);
-    for (const block of exportedHandlerBlocks(source)) {
-      assert.match(
-        block.body,
-        /requireAuth\s*\(|assertSameOrigin\s*\(/,
-        `${relative} ${block.method} must require auth or same-origin+session`,
-      );
-    }
+test("customer and member login surfaces are removed", () => {
+  const removedPaths = [
+    "app/login",
+    "app/register",
+    "app/account",
+    "app/auth",
+    "app/api/customer",
+    "app/api/auth",
+    "components/customer",
+    "lib/services/customer-account.service.ts",
+    "lib/schemas/customer.schema.ts",
+    "lib/api/booking-access.ts",
+  ];
+  for (const removedPath of removedPaths) {
+    assert.equal(
+      existsSync(path.join(root, removedPath)),
+      false,
+      `${removedPath} must be removed in the Basic guest-only edition`,
+    );
   }
+
+  const authSource = readFileSync(path.join(root, "lib/api/auth.ts"), "utf8");
+  assert.doesNotMatch(authSource, /export async function requireAuth/);
 });
 
 test("admin pages are gated and client components never import server-only secrets", () => {

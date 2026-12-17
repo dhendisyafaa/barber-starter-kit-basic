@@ -47,7 +47,7 @@ export function handleError(error: unknown): Response {
       {
         error: {
           code: 'VALIDATION_ERROR',
-          message: 'Request tidak valid',
+          message: 'Invalid request',
           details: error.issues.map(({ code, path, message }) => ({ code, path, message })),
         },
       },
@@ -57,7 +57,7 @@ export function handleError(error: unknown): Response {
 
   if (error instanceof SyntaxError) {
     return Response.json(
-      { error: { code: 'VALIDATION_ERROR', message: 'JSON request tidak valid' } },
+      { error: { code: 'VALIDATION_ERROR', message: 'Invalid JSON request' } },
       { status: 400, headers: API_HEADERS },
     );
   }
@@ -67,7 +67,7 @@ export function handleError(error: unknown): Response {
     {
       error: {
         code: 'INTERNAL_ERROR',
-        message: 'Terjadi kesalahan pada server',
+        message: 'An internal server error occurred',
       },
     },
     { status: 500, headers: API_HEADERS },

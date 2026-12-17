@@ -23,16 +23,16 @@ export async function PATCH(
     assertSameOrigin(request);
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID opsi pembayaran');
+    const id = parseUuid(rawId, 'payment option ID');
     const existing = await db.orm.public.PaymentOption.first({ id });
-    if (!existing) throw notFound('Opsi pembayaran');
+    if (!existing) throw notFound('Payment option');
 
     const { input, file, bytes } = await readPaymentOptionUpload(request);
     if (input.method !== 'QRIS' && file) {
-      throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
+      throw validationError('Images can only be used with the QRIS method');
     }
     if (input.method === 'QRIS' && !file && !existing.qrImagePath) {
-      throw validationError('Gambar QRIS wajib diunggah');
+      throw validationError('A QRIS image must be uploaded');
     }
 
     if (file && bytes) {
@@ -55,7 +55,7 @@ export async function PATCH(
         .where({ id })
         .update({ ...input, qrImagePath }),
     );
-    if (!updated) throw notFound('Opsi pembayaran');
+    if (!updated) throw notFound('Payment option');
     committed = true;
 
     // Keep replaced QR files so payment destination snapshots remain auditable.

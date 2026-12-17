@@ -1,105 +1,135 @@
 # Barber Starter Kit Basic
 
-A standalone, developer-focused starter kit for building a branded barbershop website with online booking and essential business operations. Basic is the **Core** product edition; Premium-only modules (membership/loyalty, haircut/style catalog, careers, advanced reporting) are not part of this repository.
+A developer-focused Next.js starter for a barbershop website with guest booking and a single Admin Dashboard. It ships with the Dhens Barbershop starter brand, which you can replace from Admin > Site Settings.
 
-> **Distribution status:** Productization work is implemented; offline checks, local PostgreSQL 15.17 verification (migrations, demo seed/reset, integration tests and public/unauthenticated server smoke) and GitHub Actions CI on Node 24 + PostgreSQL 18 pass. **Supabase Auth/Storage, browser E2E, live deployment and owner decisions (product license, pricing/support policy, final brand) are still pending**. This repository is not yet declared release-approved/buyer-ready, and no product `LICENSE` file exists yet. See [release.md](docs/release.md) and [licensing.md](docs/licensing.md).
+Basic is the Core edition. Premium-only modules (membership/loyalty, haircut catalog, careers, advanced reporting) are not part of this product.
 
-## Feature overview
+## What is included
 
-| Area | What is included |
+| Area | Included |
 | --- | --- |
-| Public website | Home, branches, services, booking, login/register/account pages, SEO metadata, PWA manifest, sitemap/robots. |
-| Branding & settings | Database-configurable business name, tagline, description, colors, logo, contact/social links via Admin > Site Settings; neutral demo defaults. |
-| Branches & schedules | Branches with validated IANA timezone, branch hours, barbers, barber schedules/breaks/time off. |
-| Services & pricing | Service catalog with duration/price snapshots in currency-neutral integer minor units; ISO 4217 currency and BCP 47 locale configurable without code edits. |
-| Availability & booking | Multi-step booking flow, soft holds with lazy expiry, buffer-after-service intervals (`[startsAt, endsAt + bufferMinutesSnapshot)`), and concurrency-safe creation per barber. |
-| Booking lifecycle | Centralized status transition matrix with atomic status + history event writes, idempotent retries, and defined transaction/payment effects. |
-| Manual payments | Configurable provider-neutral manual methods (cash, bank transfer, QRIS with uploaded QR image), amount/currency checks, no external gateway. |
-| Customer & guest access | Google OAuth customer accounts with own booking/transaction history; HMAC-signed guest access token for guest payments/proofs. |
-| One Admin Dashboard | Overview, bookings (+ proof review/status transitions), branches, services, barbers, schedules, reports (summary/barbers/services), payment options, site settings. |
-| Uploads | Private Supabase Storage buckets, 5 MB JPEG/PNG/WebP shared rules, MIME/extension/magic-byte validation, short-lived signed URLs after authorization, cleanup on failure. |
-| Notifications | Provider-neutral service with event/recipient matrix, editable plain-text Indonesian templates, `noop` local/test default and generic webhook adapter; idempotent delivery records. |
-| Demo data | Fictional Core-only idempotent seed (`npm run seed:demo`) with production-refusing guards for `--reset`. |
+| Public website | Home, services, branches, guest booking, SEO metadata, PWA manifest, sitemap and robots |
+| Branding | Configurable business name, tagline, description, colors, logo, contact and social links |
+| Operations | Branches with IANA timezones, opening hours, barbers, schedules, breaks, time off and service catalog |
+| Booking | Multi-step guest booking, soft holds with lazy expiry, buffer intervals and concurrency-safe creation |
+| Booking lifecycle | Centralized status transitions with history events and payment synchronization |
+| Manual payments | Cash, bank transfer and QRIS with uploaded QR image; no external payment gateway |
+| Admin Dashboard | Overview, bookings, branches, services, barbers, schedules, reports, payment options and site settings |
+| Uploads | Private Supabase Storage buckets, 5 MB JPEG/PNG/WebP limit, type and magic-byte validation, signed URLs |
+| Notifications | Provider-neutral service with `noop` and webhook adapters plus delivery records |
+| Starter data | Optional idempotent seed with production-refusing reset guards |
 
-See [docs/feature-inventory.md](docs/feature-inventory.md) for the full route/model inventory and [docs/product-scope.md](docs/product-scope.md) for boundaries.
+Customer and member accounts are intentionally absent. The public booking flow is guest-only, and Admin email/password login protects the Admin Dashboard.
 
-## Tech stack & prerequisites
+## Requirements
 
-- Node.js **24 LTS** (`>=24.11.0`, see `engines.node`; CI uses Node 24).
-- Next.js 16.4.5, React 19.3.0, TypeScript 5.9.3, Tailwind CSS 4.
-- PostgreSQL **18** (Prisma contract requires `postgres18` capabilities).
-- Prisma ORM/CLI `8.0.0-rc.*` set — exact-pinned and documented as an explicit exception in [docs/toolchain.md](docs/toolchain.md).
-- Supabase project (Auth + private Storage) for runtime; exact dependency pins and exceptions are documented in `docs/toolchain.md`.
+- Node.js 24 LTS (`>=24.11.0`)
+- PostgreSQL 18
+- A Supabase project for Admin Auth and private Storage
 
-## Quick start (summary)
+## Quick start
 
 ```bash
 npm ci --ignore-scripts
-# create .env.local with DATABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
-# NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY,
-# NEXT_PUBLIC_APP_URL (see docs/setup.md and docs/configuration.md)
-npm run db:migrate          # apply committed migrations to an ISOLATED dev database
-npm run seed:demo           # optional fictional demo data (never for production)
-ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='<12+ char strong password>' npm run seed:admin
+```
+
+Create your environment file:
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.local
+```
+
+```bash
+# macOS / Linux
+cp .env.example .env.local
+```
+
+Fill in `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_APP_URL`. See `docs/configuration.md` for every variable.
+
+Apply migrations to an isolated development database:
+
+```bash
+npm run db:migrate
+```
+
+Optional starter data:
+
+```bash
+npm run seed:demo
+```
+
+Provision the first Admin with your own strong password:
+
+```powershell
+$env:ADMIN_EMAIL="admin@example.com"
+$env:ADMIN_PASSWORD="use-a-strong-password"
+npm run seed:admin
+```
+
+Start the app:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` (public), `/booking`, and `/admin/login` (Admin). Full instructions, Supabase OAuth setup, and environment reference are in [docs/setup.md](docs/setup.md) and [docs/configuration.md](docs/configuration.md). Never commit credentials or point migration/seed/reset commands at production.
+Open `http://localhost:3000` for the public site, `/booking` for guest booking, and `/admin/login` for the Admin Dashboard.
+
+Never point migration, seed or reset commands at production. Never commit `.env.local` or real credentials.
 
 ## Verification commands
 
 ```bash
 npm run lint
 npm run typecheck
-npm run test:unit            # offline unit/static tests (78 tests at last run)
+npm run test:unit
 npm run build
-npm run test:basic-boundary  # run after build; verifies Core-only routes/contract
-npx prisma migration check
-npm run test:integration     # requires isolated PostgreSQL + TEST_DATABASE_URL (skips otherwise)
-npm run test:e2e             # Playwright; requires browser + isolated full stack (see docs/e2e.md)
+npm run test:basic-boundary   # run after build
+npm run test:integration     # needs an isolated PostgreSQL + TEST_DATABASE_URL
+npm run test:e2e             # needs a browser and an isolated full stack
 ```
 
-Offline checks pass at last run (clean `npm ci --ignore-scripts` with peer dependencies resolved and no `--legacy-peer-deps`: 960 packages added, 967 audited, 0 vulnerabilities; `lint` 0 errors/2 benign warnings; `typecheck`; `test:unit` 78/78; `build`; `test:basic-boundary` 3/3; `migration check`; `npm audit` 0 vulnerabilities). GitHub Actions CI run [49849378047](https://github.com/dhendisyafaa/barber-starter-kit-basic/actions/runs/49849378047) passed on Node 24 + `postgres:18-alpine`: clean install, audit, contract/migration check, lint, typecheck, unit, build, boundary, all 6 migrations applied to PostgreSQL 18, demo seed and integration tests 9/9. Local live checks on PostgreSQL 15.17 also pass (2026-12-16): all 6 committed migrations applied and schema verified, `seed:demo` + idempotent rerun + guarded reset, serial `test:integration` 9/9 (twice), and public/unauthenticated `next start` smoke (pages/public APIs 200, guest booking 201, duplicate slot 422, cash confirmation 200, invalid proof type 400, cross-origin/missing-token 403, unauthenticated admin 401; notifications `noop` SKIPPED and localhost webhook SENT/FAILED isolation). Still **unverified**: Supabase Auth (Google OAuth, Admin email/password login, `seed:admin` provisioning) and private Storage buckets/signed URLs/real uploads (user's Supabase free-tier quota exhausted), browser E2E (no browser binary), and deployed-environment smoke test. No production credentials or external email provider were used.
+Integration tests skip safely when `TEST_DATABASE_URL` is not set. Playwright E2E setup is documented in `docs/e2e.md`.
+
+## Customization
+
+- **Brand and contact details:** Admin > Site Settings. The shipped brand is a starting point, not a requirement.
+- **Colors:** primary and accent colors are stored in Site Settings and applied at runtime.
+- **Currency and locale:** ISO 4217 currency and BCP 47 locale, configured in Site Settings.
+- **Timezone:** set per branch with an IANA timezone.
+- **Payment methods:** configure manual options in Admin > Payment Options.
+
+See `docs/customization.md` and `docs/configuration.md`.
 
 ## Documentation
 
 - [Setup and quick start](docs/setup.md)
 - [Configuration and environment variables](docs/configuration.md)
 - [Database, Supabase, migrations and first admin](docs/database.md)
-- [Customization: branding, timezone, currency, payment options](docs/customization.md)
-- [Toolchain and exact dependency pins](docs/toolchain.md)
-- [API reference (implemented routes only)](docs/api.md)
+- [Customization](docs/customization.md)
+- [API reference](docs/api.md)
 - [Deployment and production checklist](docs/deployment.md)
 - [Troubleshooting, backup and upgrade](docs/troubleshooting.md)
-- [Feature matrix and repository inventory](docs/feature-inventory.md)
+- [Feature inventory](docs/feature-inventory.md)
 - [Product scope](docs/product-scope.md)
-- [Booking interval rule (buffer)](docs/booking-interval-rule.md)
+- [Booking interval rule](docs/booking-interval-rule.md)
 - [Booking concurrency guard](docs/booking-concurrency.md)
 - [Timezone and currency rules](docs/timezone-and-money.md)
-- [Booking lifecycle, holds and expiry](docs/booking-lifecycle.md)
-- [Manual payments and transactions](docs/payments.md)
-- [Upload and private file policy](docs/upload-policy.md)
-- [Security checklist and authorization model](docs/security-checklist.md)
-- [Transactional notifications](docs/notifications.md)
-- [Demo data and reset safety](docs/demo-data.md)
+- [Booking lifecycle](docs/booking-lifecycle.md)
+- [Manual payments](docs/payments.md)
+- [Upload policy](docs/upload-policy.md)
+- [Security checklist](docs/security-checklist.md)
+- [Notifications](docs/notifications.md)
+- [Starter data](docs/demo-data.md)
 - [Testing guide](docs/testing.md)
 - [End-to-end tests](docs/e2e.md)
-- [UX, accessibility and responsive QA](docs/ux-qa.md)
-- [License, dependency and asset audit](docs/licensing.md)
-- [Release and buyer handoff guide](docs/release.md)
-- [AI agent instructions](docs/ai-agent-execution.md)
+- [Toolchain and dependency pins](docs/toolchain.md)
+- [License and third-party audit](docs/licensing.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Changelog](CHANGELOG.md)
-- [Productization backlog](todo.md)
 
-Read [AGENTS.md](AGENTS.md) before changing framework APIs; this repository uses Next.js 16 release-line conventions (installed docs under `node_modules/next/dist/docs/`).
+## License
 
-## Owner decisions still open
+This starter kit is proprietary software licensed under the terms in [LICENSE](LICENSE). Evaluation copies are for local, non-production evaluation only. Commercial use, modification, deployment or distribution requires a purchased commercial license. Third-party dependencies and assets remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- **Product license:** TBD — no `LICENSE` file exists yet; do not distribute commercially until the owner selects and adds one.
-- **Pricing and support policy:** TBD — no pricing claims are made in the repository.
-- **Final brand:** TBD — current branding/assets are neutral demo placeholders to be replaced/approved by the buyer; fonts (Inter/Oswald) are loaded from Google Fonts under SIL OFL 1.1 (see [docs/licensing.md](docs/licensing.md)).
-
-## Explicit non-goals / Premium exclusions
-
-Basic does not include and must not claim: membership/loyalty/points, haircut/style inspiration catalog, careers/vacancies/applications, Premium advanced reporting, external payment gateway processing, runtime license-key gating, or multiple dashboards. Only one Admin Dashboard exists.
+Support and update terms are defined by your purchase agreement.

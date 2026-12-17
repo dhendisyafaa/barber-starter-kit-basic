@@ -4,14 +4,14 @@ import { normalizeCurrency, normalizeLocale } from "@/lib/money";
 const currencySchema = z
   .string()
   .refine((value) => normalizeCurrency(value) !== null, {
-    message: "Mata uang harus berupa kode ISO 4217 yang valid, misalnya IDR atau USD",
+    message: "Currency must be a valid ISO 4217 code, for example IDR or USD",
   })
   .transform((value) => normalizeCurrency(value)!);
 
 const localeSchema = z
   .string()
   .refine((value) => normalizeLocale(value) !== null, {
-    message: "Locale harus berupa kode BCP 47 yang valid, misalnya id-ID atau en-US",
+    message: "Locale must be a valid BCP 47 code, for example en-US or en-GB",
   })
   .transform((value) => normalizeLocale(value)!);
 
@@ -28,7 +28,7 @@ const optionalUrl = z
   .string()
   .trim()
   .max(2048)
-  .refine((value) => value === "" || isHttpUrl(value), "URL harus menggunakan http atau https");
+  .refine((value) => value === "" || isHttpUrl(value), "URL must use http or https");
 
 const optionalContactPhone = z
   .string()
@@ -40,17 +40,17 @@ const optionalContactPhone = z
 
     const digits = value.replace(/\D/g, "");
     return digits.length >= 8 && digits.length <= 15;
-  }, "Nomor telepon harus berisi 8 sampai 15 digit");
+  }, "Phone number must contain 8 to 15 digits");
 
 const optionalEmail = z
   .string()
   .trim()
   .max(254)
-  .refine((value) => value === "" || z.email().safeParse(value).success, "Alamat email tidak valid");
+  .refine((value) => value === "" || z.email().safeParse(value).success, "Invalid email address");
 
 const hexColor = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, "Gunakan format warna hex, misalnya #D72F3F");
+  .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color format, for example #B08D57");
 
 export const siteSettingsSchema = z.object({
   businessName: z.string().trim().min(1).max(80),
@@ -75,7 +75,7 @@ export const siteSettingsSchema = z.object({
 
       const digits = value.replace(/\D/g, "");
       return digits.length >= 8 && digits.length <= 15 && !digits.startsWith("0");
-    }, "Gunakan nomor WhatsApp berformat internasional, misalnya +6281234567890"),
+    }, "Use an international WhatsApp number, for example +1 555 0100"),
 }).strict();
 
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

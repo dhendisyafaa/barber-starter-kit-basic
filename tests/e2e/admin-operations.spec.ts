@@ -8,9 +8,9 @@ const skipAdmin =
 
 async function signInAdmin(page: import("@playwright/test").Page) {
   await page.goto("/admin/login");
-  await page.getByLabel("Email admin").fill(adminEmail!);
-  await page.getByLabel("Kata sandi").fill(adminPassword!);
-  await page.getByRole("button", { name: "Masuk" }).click();
+  await page.getByLabel("Admin email").fill(adminEmail!);
+  await page.getByLabel("Password").fill(adminPassword!);
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin(\?.*)?$/);
 }
 
@@ -33,7 +33,7 @@ test.describe("Admin authentication and operations", () => {
     await page.goto("/admin/bookings");
     await expect(page.getByText("Booking queue")).toBeVisible();
     await page.getByLabel("Filter by status").selectOption("PENDING_PAYMENT");
-    const row = page.locator("article", { hasText: "Demo Guest" }).first();
+    const row = page.locator("article", { hasText: "Rafi Pratama" }).first();
     await expect(row).toBeVisible();
     const statusSelect = row.getByLabel("Set status");
     await expect(statusSelect).toBeVisible();
@@ -44,7 +44,7 @@ test.describe("Admin authentication and operations", () => {
     await page.reload();
     await page.getByLabel("Filter by status").selectOption("CANCELLED");
     await expect(
-      page.locator("article", { hasText: "Demo Guest" }).first(),
+      page.locator("article", { hasText: "Rafi Pratama" }).first(),
     ).toContainText("CANCELLED");
   });
 
@@ -52,7 +52,7 @@ test.describe("Admin authentication and operations", () => {
     await signInAdmin(page);
     await page.goto("/admin/bookings");
     await page.getByLabel("Filter by status").selectOption("CANCELLED");
-    const row = page.locator("article", { hasText: "Demo Guest" }).first();
+    const row = page.locator("article", { hasText: "Rafi Pratama" }).first();
     await expect(row).toContainText(
       "No admin status changes are available.",
     );

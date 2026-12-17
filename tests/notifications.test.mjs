@@ -20,16 +20,16 @@ const {
 
 const templateData = {
   bookingId: "11111111-1111-4111-8111-111111111111",
-  businessName: "Demo Barbershop",
-  branchName: "Demo Branch",
+  businessName: "Dhens Barbershop",
+  branchName: "Menteng",
   branchTimezone: "Asia/Jakarta",
-  barberName: "Demo Barber",
-  customerName: "Demo Customer",
-  startsAt: "16 Des 2026, 10.00",
+  barberName: "Alex Rivera",
+  customerName: "Ari Wibowo",
+  startsAt: "Dec 16, 2026, 10:00",
   serviceNames: "Haircut",
-  totalFormatted: "Rp50.000",
+  totalFormatted: "IDR 50,000",
   currency: "IDR",
-  statusLabel: "Terkonfirmasi",
+  statusLabel: "Confirmed",
   appUrl: "http://localhost:3000",
 };
 
@@ -73,13 +73,14 @@ test("notification event matrix covers every event with recipients and descripti
   assert.deepEqual(NOTIFICATION_EVENT_MATRIX.payment_proof_received.recipients, ["admin"]);
 });
 
-test("templates render deterministic localized plain text for every event", () => {
+test("templates render deterministic English plain text for every event", () => {
   for (const event of NOTIFICATION_EVENTS) {
     const rendered = renderNotificationTemplate(event, templateData);
-    assert.ok(rendered.subject.includes("Demo Barbershop"), event);
-    assert.ok(rendered.text.includes("Demo Branch"), event);
-    assert.ok(rendered.text.includes("Rp50.000"), event);
+    assert.ok(rendered.subject.includes("Dhens Barbershop"), event);
+    assert.ok(rendered.text.includes("Menteng"), event);
+    assert.ok(rendered.text.includes("IDR 50,000"), event);
     assert.ok(rendered.text.includes("Asia/Jakarta"), event);
+    assert.ok(rendered.text.includes(`${templateData.appUrl}/booking`), event);
   }
 });
 

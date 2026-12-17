@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const isActive = request.nextUrl.searchParams.get('isActive');
 
     if (isActive !== null && isActive !== 'true' && isActive !== 'false') {
-      throw validationError('isActive harus true atau false');
+      throw validationError('isActive must be true or false');
     }
     const servicesQuery = isActive !== null
       ? db.orm.public.Service.where({ isActive: isActive === 'true' })

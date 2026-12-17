@@ -5,21 +5,21 @@ const timezoneSchema = z
   .string()
   .refine((value) => normalizeTimeZone(value) !== null, {
     message:
-      'Zona waktu harus berupa nama IANA yang valid, misalnya Asia/Jakarta',
+      'Time zone must be a valid IANA name, for example Asia/Jakarta or America/New_York',
   })
   .transform((value) => normalizeTimeZone(value)!);
 
 export const createBranchSchema = z.object({
-  name: z.string().min(1, 'Nama cabang wajib diisi').max(100),
+  name: z.string().min(1, 'Branch name is required').max(100),
   slug: z
     .string()
     .min(1)
     .max(100)
-    .regex(/^[a-z0-9-]+$/, 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung'),
-  address: z.string().min(1, 'Alamat wajib diisi'),
-  city: z.string().min(1, 'Kota wajib diisi'),
+    .regex(/^[a-z0-9-]+$/, 'Slug may only contain lowercase letters, numbers, and hyphens'),
+  address: z.string().min(1, 'Address is required'),
+  city: z.string().min(1, 'City is required'),
   phone: z.string().max(20).optional(),
-  mapsUrl: z.string().url('URL Google Maps tidak valid').optional().or(z.literal('')),
+  mapsUrl: z.string().url('Invalid Google Maps URL').optional().or(z.literal('')),
   timezone: timezoneSchema.optional(),
 }).strict();
 

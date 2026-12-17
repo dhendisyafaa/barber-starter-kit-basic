@@ -4,12 +4,12 @@ This is the route-by-route security checklist for Basic. Checks marked **Verifie
 
 ## Authentication and authorization model
 
-- **Authentication:** Supabase Auth cookies; `proxy.ts` refreshes sessions for `/account/*`, `/admin/*`, `/api/admin/*`, `/api/customer/*`, and `/api/public/bookings/*`.
-- **Roles:** `Profile.role` is `ADMIN` or `CUSTOMER` (see `ProfileRole`).
+- **Authentication:** Supabase Auth cookies for Admin only; `proxy.ts` matches `/admin/:path*`, `/api/admin/:path*`, and `/api/public/bookings/:path*`. Customer/member login surfaces are removed.
+- **Roles:** `Profile.role` is `ADMIN` or `CUSTOMER` (see `ProfileRole`); Basic uses `ADMIN` for app access, while customer/member login and customer API/UI are removed.
 - **Admin guard:** `requireAdmin(request)` (`lib/api/auth.ts`) verifies the session, loads the profile, requires `role === 'ADMIN'`, and for mutating methods (`POST`, `PUT`, `PATCH`, `DELETE`) requires a same-origin `Origin` header matching the request URL origin.
 - **Admin pages:** `requireAdminPage()` gates `/admin`, `/admin/[resource]`, `/admin/site-settings`; unauthenticated/non-admin users are redirected to `/admin/login`. `/admin/login` is intentionally public. Admin metadata sets `robots: noindex`.
-- **Customer guard:** `requireAuth(request)` requires any authenticated profile and same-origin for mutations; customer endpoints scope queries to the authenticated user's own `Customer` row (`profileId`).
-- **Guest booking access:** HMAC-SHA256 token signed with server-only `SUPABASE_SECRET_KEY`, bound to `bookingId` + `holdExpiresAt`, verified with `timingSafeEqual`, sent as `X-Booking-Access-Token`. Customers may access their own bookings; guests need the valid token.
+- **Customer/member login removed:** `/login`, `/register`, `/account`, `/auth/callback`, `/api/customer/*`, and `/api/auth/logout` are not built and return `404`; `components/customer/`, `lib/api/booking-access.ts`, customer schemas/services, and `requireAuth` are removed. Admin login remains the only app sign-in.
+- **Guest booking access:** HMAC-SHA256 token signed with server-only `SUPABASE_SECRET_KEY`, bound to `bookingId` + `holdExpiresAt`, verified with `timingSafeEqual`, sent as `X-Booking-Access-Token`. Public bookings are guest-only and cash/proof mutations require the valid token.
 - **Public booking mutations:** `assertSameOrigin(request)` required on booking creation, cash payment, and proof upload.
 - **Service-role usage:** `SUPABASE_SECRET_KEY` is read only in server-only modules (`lib/supabase/admin.ts`, `lib/api/guest-booking-access.ts`, `scripts/seed-admin.mjs`) and never in client-bundled code (`NEXT_PUBLIC_*` only exposes Supabase URL/publishable key, app URL, GA ID, verification IDs).
 - **Origin/CSRF:** Same-origin check for all state-changing public and Admin endpoints; cookies are handled by Supabase SSR helpers.
@@ -17,12 +17,12 @@ This is the route-by-route security checklist for Basic. Checks marked **Verifie
 - **Rate limiting:** in-process best-effort limiter (`lib/api/rate-limit.ts`): public booking create 20/min, availability 120/min, proof upload 10/min, cash confirm 10/min. For multi-instance production, also enforce a shared limit at the proxy/CDN/WAF; see the code comment.
 - **Error handling/logging:** `handleError` maps known `AppError`/Zod/syntax errors and returns generic `500 INTERNAL_ERROR` otherwise; `logServerError` logs a sanitized object (name/code/status/message) with credentials/connection-string passwords redacted. API responses include `Cache-Control: private, no-store, max-age=0` and `X-Content-Type-Options: nosniff`.
 - **Security headers (`next.config.ts`):** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
-- **OAuth callback:** `/auth/callback` accepts only a verified Google user (`provider`/`providers` includes `google` and `email_confirmed_at`), otherwise signs out locally and redirects to `/login?error=google`; provisioning errors redirect to `/login?error=setup`. Verified redirect targets are constructed with `new URL(..., request.url)` on the same origin.
+- **Admin sign-in/sign-out:** Admin login uses Supabase email/password at `/admin/login`, gated by `Profile.role = ADMIN`; Admin sign-out calls Supabase `auth.signOut({ scope: "local" })` client-side in `components/admin/admin-sidebar.tsx`. There is no customer OAuth callback or public registration flow.
 - **First admin:** `scripts/seed-admin.mjs` requires `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (>= 12 chars) plus server Supabase credentials, creates/updates the Supabase Auth user with `email_confirm: true`, and creates/promotes the `ADMIN` profile. No default/shared admin password is committed or seeded.
 
 ## Route-by-route checklist
 
-Legend: **Admin** = `requireAdmin`; **Customer** = `requireAuth` + own-customer scoping; **Guest/owner** = customer-owner or valid guest token; **Origin** = same-origin enforced; **Rate** = rate limited; **Static/unit** = covered by `tests/security.test.mjs` and static checks.
+Legend: **Admin** = `requireAdmin`; **Guest** = valid `X-Booking-Access-Token`; **Origin** = same-origin enforced; **Rate** = rate limited; **Static/unit** = covered by `tests/security.test.mjs` and static checks.
 
 ### Public API
 
@@ -34,20 +34,11 @@ Legend: **Admin** = `requireAdmin`; **Customer** = `requireAuth` + own-customer 
 | `/api/public/payment-options` | GET | Public | Active options only; QR signed URL | Static/unit |
 | `/api/public/services` | GET | Public | Active services only | Static/unit |
 | `/api/public/site-settings` | GET | Public | Public branding fields only (not service-role secrets) | Static/unit |
-| `/api/public/bookings` | POST | Public (optional session attaches customer) | Origin, rate limit 20/min, 16 KB JSON, strict schema, availability/concurrency guards, returns guest token only for guest bookings | Static/unit |
-| `/api/public/bookings/[id]/cash-payment` | POST | Guest/owner (customer id match or guest token) | Origin, rate limit 10/min, strict schema, UUID, state/expiry/hold guards | Static/unit |
-| `/api/public/bookings/[id]/payment-proof` | POST | Guest/owner | Origin, rate limit 10/min, state/expiry, multipart/file validation, private bucket | Static/unit |
-| `/api/auth/logout` | POST | Origin | Clears session | Static check |
-| `/auth/callback` | GET | OAuth code exchange, verified Google user | Redirect validation/error paths, no open redirect | Manual + unit-adjacent review |
+| `/api/public/bookings` | POST | Public (guest-only) | Origin, rate limit 20/min, 16 KB JSON, strict schema, availability/concurrency guards, returns `guestAccessToken` always | Static/unit |
+| `/api/public/bookings/[id]/cash-payment` | POST | Guest (valid `X-Booking-Access-Token`) | Origin, rate limit 10/min, strict schema, UUID, state/expiry/hold guards | Static/unit |
+| `/api/public/bookings/[id]/payment-proof` | POST | Guest (valid `X-Booking-Access-Token`) | Origin, rate limit 10/min, state/expiry, multipart/file validation, private bucket | Static/unit |
 
-### Customer API
-
-| Route | Method | Authorization | Other controls | Status |
-| --- | --- | --- | --- | --- |
-| `/api/customer/bookings` | GET | Customer (session, own `customerId`) | Pagination limits | Static/unit |
-| `/api/customer/transactions` | GET | Customer (own `customerId`) | Pagination limits | Static/unit |
-| `/api/customer/profile` | GET/PATCH | Customer (own profile) | Origin via `requireAuth`, strict schema, UUID | Static/unit |
-| `/api/customer/account` | POST | Authenticated Supabase user | Origin, strict schema, provisioning service | Static/unit |
+Removed customer/member routes (`/login`, `/register`, `/account`, `/auth/callback`, `/api/auth/logout`, `/api/customer/*`) return `404`; absence is asserted by `tests/security.test.mjs`, `tests/basic-boundary.test.mjs`, and `tests/e2e/public-and-boundary.spec.ts`.
 
 ### Admin API (all require `requireAdmin(request)`; mutations also check same-origin inside `requireAdmin`)
 
@@ -91,10 +82,10 @@ Legend: **Admin** = `requireAdmin`; **Customer** = `requireAuth` + own-customer 
 
 - `assertSameOrigin` rejects missing/cross-origin requests and accepts same origin.
 - Guest booking token binds booking id, expiry, signature and rejects tampering/expiry.
-- Customer ownership predicates block cross-customer access and require guest token otherwise.
+- Guest booking token binds booking id, expiry, and signature; cash/proof routes verify it and do not call removed customer auth helpers.
 - Strict write schemas reject unknown fields.
 - Unhandled errors return generic 500 messages and sanitized server logs.
-- Every exported Admin API handler calls `requireAdmin`; every public mutation calls `assertSameOrigin`; guest routes enforce ownership; every customer handler requires authentication.
+- Every exported Admin API handler calls `requireAdmin`; every public mutation calls `assertSameOrigin`; guest routes verify the guest token; removed customer/member auth paths are absent from source and no `requireAuth` remains.
 - Admin pages are gated and client components do not import server-only secrets.
 
 ## Remaining live-environment checks (partially blocked)
@@ -106,7 +97,7 @@ Verified live on local PostgreSQL 15.17 (2026-12-16) with `next start` and local
 
 Still requires an isolated Supabase/browser deployment — blocked here because the user's Supabase free-tier quota is exhausted and no browser binary is available:
 
-- Real Supabase auth cookies/session refresh, Google OAuth callback/customer provisioning, Admin email/password login/logout, and `seed:admin` live provisioning (its missing-env guard was verified).
+- Real Supabase admin session cookies/refresh, Admin email/password login/logout, and `seed:admin` live provisioning (its missing-env guard was verified). Customer/member login/OAuth is removed and not part of Basic.
 - Actual Storage bucket private policy, signed URL expiry behavior, and real upload success.
 - RLS state of buyer's Supabase project (app does not manage RLS migrations).
 - Rate limiting behind the buyer's production proxy/CDN.

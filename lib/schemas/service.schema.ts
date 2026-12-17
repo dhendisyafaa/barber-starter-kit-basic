@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 export const createServiceSchema = z.object({
-  name: z.string().min(1, 'Nama layanan wajib diisi').max(100),
+  name: z.string().min(1, 'Service name is required').max(100),
   description: z.string().max(500).optional(),
   priceMinor: z
     .number()
-    .int('Harga harus berupa bilangan bulat satuan minor')
-    .min(0, 'Harga tidak boleh negatif')
-    .max(Number.MAX_SAFE_INTEGER, 'Harga melebihi batas bilangan aman'),
-  durationMinutes: z.number().int().min(1, 'Durasi minimal 1 menit'),
+    .int('Price must be an integer in minor units')
+    .min(0, 'Price cannot be negative')
+    .max(Number.MAX_SAFE_INTEGER, 'Price exceeds the safe integer limit'),
+  durationMinutes: z.number().int().min(1, 'Duration must be at least 1 minute'),
   sortOrder: z.number().int().default(0),
 }).strict();
 

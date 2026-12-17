@@ -1,6 +1,6 @@
 {
-  "name": "Demo Barbershop",
-  "short_name": "Demo Barber",
+  "name": "Dhens Barbershop",
+  "short_name": "Dhens Barber",
   "icons": [
     {
       "src": "/brand-mark.svg",
@@ -8,7 +8,7 @@
       "type": "image/svg+xml"
     }
   ],
-  "theme_color": "#d72f3f",
-  "background_color": "#0c1528",
+  "theme_color": "#b08d57",
+  "background_color": "#12100e",
   "display": "standalone"
 }

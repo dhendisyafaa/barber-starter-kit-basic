@@ -6,7 +6,7 @@ import { getPublicBarbers } from '@/lib/public-data';
 export async function GET(request: NextRequest) {
   try {
     const rawBranchId = request.nextUrl.searchParams.get('branchId');
-    const branchId = rawBranchId ? parseUuid(rawBranchId, 'ID cabang') : null;
+    const branchId = rawBranchId ? parseUuid(rawBranchId, 'branchId') : null;
     return ok(await getPublicBarbers(branchId));
   } catch (error) {
     return handleError(error);

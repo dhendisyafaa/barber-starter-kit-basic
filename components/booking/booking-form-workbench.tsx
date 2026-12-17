@@ -4,12 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
-import {
-  ApiResponseError,
-  customerQueryKeys,
-  fetchApiData,
-  publicQueryKeys,
-} from "@/lib/queries/api";
+import { fetchApiData, publicQueryKeys } from "@/lib/queries/api";
 import { DEFAULT_CURRENCY, DEFAULT_LOCALE, sumMoney } from "@/lib/money";
 import {
   DEFAULT_TIMEZONE,
@@ -57,15 +52,6 @@ type ServiceApiRow = {
 };
 
 type AvailabilityResponse = { date: string; slots: string[] };
-type BookingCustomerProfile = {
-  profile: { id: string; role: string };
-  customer: {
-    id: string;
-    name: string;
-    email: string | null;
-    phone: string | null;
-  };
-};
 type BookingResponse = {
   id: string;
   status: string;
@@ -127,31 +113,6 @@ export function BookingFormWorkbench({
     queryKey: publicQueryKeys.services,
     queryFn: () => fetchApiData<ServiceApiRow[]>("/api/public/services"),
   });
-  const customerProfileQuery = useQuery({
-    queryKey: customerQueryKeys.bookingProfile,
-    queryFn: () =>
-      fetchApiData<BookingCustomerProfile>("/api/customer/profile"),
-    retry: false,
-    staleTime: 0,
-    refetchOnMount: "always",
-  });
-  const customerProfile =
-    !customerProfileQuery.isError &&
-    customerProfileQuery.data?.profile.role === "CUSTOMER"
-      ? customerProfileQuery.data.customer
-      : null;
-  const isGuestBooking =
-    (customerProfileQuery.isError &&
-      customerProfileQuery.error instanceof ApiResponseError &&
-      [401, 403, 404].includes(customerProfileQuery.error.status)) ||
-    (customerProfileQuery.isSuccess &&
-      customerProfileQuery.data.profile.role !== "CUSTOMER");
-  const profileLoadError =
-    customerProfileQuery.isError && !isGuestBooking
-      ? customerProfileQuery.error instanceof Error
-        ? customerProfileQuery.error.message
-        : "Profil akun tidak dapat diperiksa."
-      : "";
   const branches = branchesQuery.data ?? [];
   const services = servicesQuery.data;
   const activeBranch =
@@ -173,7 +134,7 @@ export function BookingFormWorkbench({
   };
   const branchOptions: BranchOption[] = branches.map((branch, index) => ({
     id: branch.id,
-    number: `CABANG #${String(index + 1).padStart(2, "0")}`,
+    number: `BRANCH #${String(index + 1).padStart(2, "0")}`,
     name: branch.name,
     city: branch.city,
     address: branch.address,
@@ -186,9 +147,9 @@ export function BookingFormWorkbench({
           );
           return schedule
             ? `${formatMinute(schedule.openMinute)}–${formatMinute(schedule.closeMinute)}`
-            : "Tutup / jadwal belum tersedia";
+            : "Closed / hours not available yet";
         })()
-      : "Jadwal belum tersedia",
+      : "Hours not available yet",
   }));
   const selectedBranch = branchOptions.find(
     (branch) => branch.id === activeBranch?.id,
@@ -284,11 +245,8 @@ export function BookingFormWorkbench({
     availabilitySlots.includes(selectedTime) &&
     !availabilityQuery.isFetching &&
     !availabilityQuery.isError &&
-    !customerProfileQuery.isPending &&
-    !customerProfileQuery.isFetching &&
-    !profileLoadError &&
-    (!isGuestBooking ||
-      (customerData.name.trim() && customerData.phone.trim())) &&
+    customerData.name.trim() &&
+    customerData.phone.trim() &&
     !createBookingMutation.isPending,
   );
 
@@ -344,12 +302,8 @@ export function BookingFormWorkbench({
         barberId: selectedCapster.id,
         serviceIds: selectedServices.map((service) => service.id),
         startsAt: startsAt.toISOString(),
-        ...(isGuestBooking
-          ? {
-              guestName: customerData.name.trim(),
-              guestPhone: customerData.phone.trim(),
-            }
-          : {}),
+        guestName: customerData.name.trim(),
+        guestPhone: customerData.phone.trim(),
         note: customerData.notes.trim(),
       },
       {
@@ -371,30 +325,43 @@ export function BookingFormWorkbench({
     branchesQuery.error ??
     servicesQuery.error ??
     (activeBranch ? barbersQuery.error : null);
+  const currentStep = !selectedBranch
+    ? 1
+    : !selectedCapster
+      ? 2
+      : selectedServices.length === 0
+        ? 3
+        : !selectedTime
+          ? 4
+          : 5;
 
   return (
     <div className="flex w-full flex-col">
       <section className="w-full border-b border-border bg-card">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-end lg:px-8">
-          <div className="flex max-w-3xl flex-col gap-2">
-            <h1 className="font-heading text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground sm:text-5xl">
-              Booking kursi & jadwal
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-end">
+          <div className="flex max-w-3xl flex-col gap-3">
+            <p className="eyebrow text-accent-ink">Online Booking</p>
+            <h1 className="font-heading text-4xl font-medium leading-[1.02] tracking-tight text-foreground sm:text-5xl">
+              Book your chair &amp; schedule
             </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Slot diperiksa berdasarkan jadwal cabang, jadwal capster, waktu
-              istirahat, cuti, dan booking yang masih aktif.
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Slots are checked against branch hours, barber schedules, break
+              times, time off, and active bookings.
             </p>
           </div>
-          <div className="border border-border bg-background p-4 text-xs">
-            <span className="block text-muted-foreground">Batas pembayaran</span>
-            <span className="font-heading text-lg font-bold">15 MENIT</span>
+          <div className="self-start rounded-[2px] border border-border bg-background px-5 py-4 md:self-end">
+            <span className="block text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              Payment window
+            </span>
+            <span className="mt-1 block font-heading text-2xl font-medium text-foreground">
+              15 MINUTES
+            </span>
           </div>
         </div>
-        <BookingStepper currentStep={4} />
+        <BookingStepper currentStep={currentStep} />
       </section>
-      <div className="h-[6px] w-full border-b border-border stripe-blue" />
 
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
         {(loadError || createBookingMutation.error) && (
           <div
             role="alert"
@@ -410,17 +377,22 @@ export function BookingFormWorkbench({
         )}
         {branchesQuery.isFetching && !branchesQuery.isPending && (
           <p role="status" className="mb-4 text-xs text-muted-foreground">
-            Memperbarui daftar cabang…
+            Refreshing branch list…
           </p>
         )}
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="flex flex-col gap-10 lg:col-span-8">
+          <div className="flex flex-col gap-12 lg:col-span-8">
             {branchesQuery.isPending ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Memuat cabang…
+              <p
+                role="status"
+                className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground"
+              >
+                Loading branches…
               </p>
             ) : branches.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada cabang aktif.</p>
+              <p className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground">
+                There are no active branches yet.
+              </p>
             ) : (
               <StepBranch
                 branches={branchOptions}
@@ -434,8 +406,11 @@ export function BookingFormWorkbench({
             )}
 
             {barbersQuery.isPending && activeBranch ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Memuat capster…
+              <p
+                role="status"
+                className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground"
+              >
+                Loading barbers…
               </p>
             ) : (
               <StepCapster
@@ -449,8 +424,11 @@ export function BookingFormWorkbench({
             )}
 
             {servicesQuery.isPending ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Memuat layanan…
+              <p
+                role="status"
+                className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground"
+              >
+                Loading services…
               </p>
             ) : (
               <StepServices
@@ -498,14 +476,7 @@ export function BookingFormWorkbench({
             />
             <StepCustomer
               formData={customerData}
-              customer={customerProfile}
-              isCheckingProfile={
-                customerProfileQuery.isPending ||
-                customerProfileQuery.isFetching
-              }
-              profileError={profileLoadError}
               onChange={handleCustomerChange}
-              onRetryProfile={() => void customerProfileQuery.refetch()}
             />
           </div>
 
@@ -528,9 +499,9 @@ export function BookingFormWorkbench({
       {createBookingMutation.isPending && (
         <p
           role="status"
-          className="fixed bottom-4 right-4 z-40 border border-border bg-card px-4 py-3 text-sm"
+          className="fixed bottom-4 right-4 z-40 rounded-[2px] border border-border bg-card px-4 py-3 text-sm text-foreground"
         >
-          Mengunci jadwal…
+          Locking your slot…
         </p>
       )}
       {createdBooking?.holdExpiresAt && createdBooking.paymentSummary && (

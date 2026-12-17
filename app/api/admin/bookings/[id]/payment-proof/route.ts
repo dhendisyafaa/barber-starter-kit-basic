@@ -17,7 +17,7 @@ export async function GET(
     await requireAdmin(request);
     const { id } = await params;
     const parsedId = z.string().uuid().safeParse(id);
-    if (!parsedId.success) throw validationError('ID booking tidak valid');
+    if (!parsedId.success) throw validationError('Invalid booking ID');
 
     const transaction = await db.orm.public.Transaction
       .where({ bookingId: parsedId.data })
@@ -30,7 +30,7 @@ export async function GET(
       )
       .first();
     const proofStoragePath = transaction?.payments[0]?.proofStoragePath;
-    if (!proofStoragePath) throw notFound('Bukti pembayaran');
+    if (!proofStoragePath) throw notFound('Payment proof');
 
     const { data, error } = await createSupabaseAdminClient()
       .storage

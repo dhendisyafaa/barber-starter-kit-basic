@@ -24,24 +24,22 @@ export function StepBranch({
   onSelectBranch,
 }: StepBranchProps) {
   return (
-    <section id="step-cabang" className="flex flex-col gap-4">
-      {/* Step Header */}
-      <div className="flex items-center justify-between border-b border-border pb-3">
+    <section id="step-cabang" className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
         <div className="flex items-center gap-3">
-          <span className="w-7 h-7 bg-foreground text-background font-heading flex items-center justify-center font-bold text-sm">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-primary/40 font-heading text-sm font-medium text-accent-ink">
             1
           </span>
-          <h2 className="font-heading text-xl sm:text-2xl font-bold uppercase text-foreground tracking-tight">
-            PILIH CABANG RESMI
+          <h2 className="font-heading text-2xl font-medium uppercase tracking-tight text-foreground">
+            CHOOSE A BRANCH
           </h2>
         </div>
-        <span className="hidden text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:inline-block">
-          {branches.length} cabang aktif
+        <span className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:inline-block">
+          {branches.length} active {branches.length === 1 ? "branch" : "branches"}
         </span>
       </div>
 
-      {/* Branch Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {branches.map((branch) => {
           const isSelected = selectedBranchId === branch.id;
 
@@ -51,39 +49,41 @@ export function StepBranch({
               key={branch.id}
               onClick={() => onSelectBranch(branch.id)}
               aria-pressed={isSelected}
-              className={`relative flex cursor-pointer flex-col justify-between p-5 text-left transition-all duration-150 ${
+              className={`relative flex cursor-pointer flex-col justify-between rounded-[2px] border p-5 text-left transition-colors ${
                 isSelected
-                  ? "border-2 border-primary bg-card shadow-[4px_4px_0px_0px_var(--primary)]"
-                  : "border border-border bg-card hover:border-primary/60"
+                  ? "border-primary bg-card"
+                  : "border-border bg-card hover:border-primary/60"
               }`}
             >
               <div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[11px] font-bold text-destructive tracking-wider uppercase font-mono">
+                <div className="mb-3 flex items-start justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink">
                     {branch.number}
                   </span>
                   {isSelected && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider">
-                      <Check className="w-3 h-3" />
-                      TERPILIH
+                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-primary px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-primary-foreground">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      SELECTED
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-heading text-xl font-bold text-foreground uppercase leading-tight mb-1">
+                <h3 className="mb-1 font-heading text-xl font-medium leading-tight text-foreground">
                   {branch.name}
                 </h3>
-                <p className="text-xs text-muted-foreground mb-4 leading-relaxed line-clamp-2">
+                <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                   {branch.address}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-border text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-primary" />
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" />
                   {branch.hours}
                 </span>
-                <span className="text-foreground font-bold">{branch.city}</span>
+                <span className="font-semibold text-foreground">
+                  {branch.city}
+                </span>
               </div>
             </button>
           );

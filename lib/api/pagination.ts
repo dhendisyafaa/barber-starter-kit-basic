@@ -16,22 +16,22 @@ export function parsePagination(request: NextRequest): PaginationParams {
   const rawLimit = params.get('limit') ?? String(DEFAULT_LIMIT);
 
   if (!/^[1-9]\d*$/.test(rawPage) || !/^[1-9]\d*$/.test(rawLimit)) {
-    throw validationError('page dan limit harus berupa bilangan bulat positif');
+    throw validationError('page and limit must be positive integers');
   }
 
   const page = Number(rawPage);
   const requestedLimit = Number(rawLimit);
   if (!Number.isSafeInteger(page) || !Number.isSafeInteger(requestedLimit)) {
-    throw validationError('page atau limit terlalu besar');
+    throw validationError('page or limit is too large');
   }
   if (requestedLimit > MAX_LIMIT) {
-    throw validationError(`limit maksimal ${MAX_LIMIT}`);
+    throw validationError(`Maximum limit is ${MAX_LIMIT}`);
   }
 
   const limit = requestedLimit;
   const skip = (page - 1) * limit;
   if (!Number.isSafeInteger(skip)) {
-    throw validationError('page terlalu besar');
+    throw validationError('page is too large');
   }
 
   return { page, limit, skip };

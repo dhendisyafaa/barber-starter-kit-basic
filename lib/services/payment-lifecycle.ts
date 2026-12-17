@@ -133,15 +133,15 @@ export function assertPaymentMatchesTransaction(
   transaction: TransactionMoneySnapshot,
 ): void {
   if (!Number.isSafeInteger(payment.amountMinor) || payment.amountMinor < 0) {
-    throw new RangeError('Nominal pembayaran tidak valid');
+    throw new RangeError('Invalid payment amount');
   }
   if (!Number.isSafeInteger(transaction.totalAmountMinor) || transaction.totalAmountMinor < 0) {
-    throw new RangeError('Nominal transaksi tidak valid');
+    throw new RangeError('Invalid transaction amount');
   }
   if (payment.amountMinor !== transaction.totalAmountMinor) {
-    throw new RangeError('Nominal pembayaran tidak sesuai dengan total transaksi');
+    throw new RangeError('Payment amount does not match the transaction total');
   }
   if (payment.currency !== transaction.currency) {
-    throw new RangeError('Mata uang pembayaran tidak sesuai dengan transaksi');
+    throw new RangeError('Payment currency does not match the transaction currency');
   }
 }

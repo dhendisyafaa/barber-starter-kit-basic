@@ -11,7 +11,7 @@ export async function PublicPageFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
       <Navbar logoUrl={settings.logoUrl} businessName={settings.businessName} />
-      <main id="main-content" className="w-full flex-1 pt-20">{children}</main>
+      <main id="main-content" className="w-full flex-1 pt-[72px]">{children}</main>
       <Footer settings={settings} />
     </div>
   );

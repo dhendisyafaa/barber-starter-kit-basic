@@ -1,0 +1,52 @@
+Copyright (c) 2026 Dhens Barbershop. All rights reserved.
+
+PROPRIETARY COMMERCIAL LICENSE
+
+This repository, including its source code, documentation, design files and
+other contents (the "Software"), is proprietary software owned by the
+copyright holder. It is not open source.
+
+1. EVALUATION USE
+
+A copy of the Software may be provided to a prospective buyer solely to
+evaluate whether to purchase it. An evaluation copy may be installed and run
+in a local, non-production environment. It may not be used for commercial or
+production purposes, deployed for clients, or shared with third parties.
+Evaluation rights end when the evaluation period stated by the seller ends or
+when the buyer purchases a commercial license.
+
+2. COMMERCIAL USE
+
+Commercial use, modification, deployment or distribution requires a paid
+commercial license from the copyright holder. A purchased license grants the
+buyer a non-exclusive, non-transferable right to use the Software for the
+buyer's own projects, subject to the terms in the purchase agreement. The buyer
+may modify the Software for its own use, but may not resell, sublicense,
+publish or redistribute the Software or any derivative as a starter kit,
+template or competing product without written permission.
+
+3. NO REDISTRIBUTION
+
+Except as expressly allowed in a written license, you may not copy, publish,
+share, sublicense, sell or otherwise make the Software available to any third
+party.
+
+4. THIRD-PARTY COMPONENTS
+
+Third-party dependencies and assets remain under their own licenses. See
+THIRD_PARTY_NOTICES.md. Those licenses may grant you additional rights;
+nothing in this license limits them.
+
+5. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. CONTACT
+
+For commercial licensing, support or permissions, contact the seller through
+the channel used for your purchase or evaluation.

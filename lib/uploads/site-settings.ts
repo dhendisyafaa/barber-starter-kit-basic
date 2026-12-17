@@ -30,7 +30,7 @@ function getTextField(formData: FormData, name: string) {
   const value = formData.get(name);
   if (value === null) return "";
   if (typeof value !== "string") {
-    throw validationError(`Field ${name} tidak valid`);
+    throw validationError(`Invalid field: ${name}`);
   }
   return value;
 }
@@ -38,12 +38,12 @@ function getTextField(formData: FormData, name: string) {
 export async function readSiteSettingsUpload(request: Request) {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!contentType.startsWith("multipart/form-data;") || !contentType.includes("boundary=")) {
-    throw validationError("Request harus berupa multipart/form-data");
+    throw validationError("Request must be multipart/form-data");
   }
 
   const contentLength = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(contentLength) || contentLength <= 0) {
-    throw validationError("Content-Length upload tidak valid");
+    throw validationError("Invalid upload Content-Length");
   }
   if (contentLength > MAX_REQUEST_BYTES) throw payloadTooLarge();
 
@@ -51,29 +51,29 @@ export async function readSiteSettingsUpload(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    throw validationError("Form pengaturan situs tidak valid");
+    throw validationError("Invalid site settings form");
   }
 
   const logoEntry = formData.get("logo");
   if (logoEntry !== null && !(logoEntry instanceof File)) {
-    throw validationError("File logo tidak valid");
+    throw validationError("Invalid logo file");
   }
   const file =
     logoEntry instanceof File && logoEntry.name !== "" ? logoEntry : null;
   if (file && (file.size <= 0 || file.size > SITE_LOGO_MAX_BYTES)) {
-    throw unprocessable("Ukuran logo harus lebih dari 0 dan maksimal 5 MB");
+    throw unprocessable("Logo size must be greater than 0 and at most 5 MB");
   }
   if (file && !(SITE_LOGO_TYPES as readonly string[]).includes(file.type)) {
-    throw validationError("Logo harus berformat JPEG, PNG, atau WebP");
+    throw validationError("Logo must be a JPEG, PNG, or WebP file");
   }
 
   const clearLogoValue = getTextField(formData, "clearLogo");
   if (clearLogoValue && clearLogoValue !== "true" && clearLogoValue !== "false") {
-    throw validationError("Pilihan hapus logo tidak valid");
+    throw validationError("Invalid clear logo option");
   }
   const clearLogo = clearLogoValue === "true";
   if (file && clearLogo) {
-    throw validationError("Pilih unggah logo baru atau reset logo, bukan keduanya");
+    throw validationError("Choose either a new logo upload or a logo reset, not both");
   }
 
   const input = siteSettingsSchema.parse({
@@ -93,7 +93,7 @@ export async function readSiteSettingsUpload(request: Request) {
   });
   const bytes = file ? new Uint8Array(await file.arrayBuffer()) : null;
   if (file && bytes && !FILE_SIGNATURES[file.type]?.(bytes)) {
-    throw validationError("Isi file tidak sesuai dengan tipe logo yang diizinkan");
+    throw validationError("The file contents do not match an allowed logo type");
   }
 
   return { input, file, bytes, clearLogo };

@@ -38,6 +38,22 @@ test("Premium pages and APIs are absent from the production route manifest", () 
   }
 });
 
+test("customer and member login routes are absent from the production route manifest", () => {
+  for (const route of [
+    "/login/page",
+    "/register/page",
+    "/account/page",
+    "/auth/callback/route",
+    "/api/customer/account/route",
+    "/api/customer/profile/route",
+    "/api/customer/bookings/route",
+    "/api/customer/transactions/route",
+    "/api/auth/logout/route",
+  ]) {
+    assert.equal(builtRoutes.has(route), false, `${route} must not be built`);
+  }
+});
+
 test("Premium models are absent from the emitted Prisma contract", () => {
   const contract = readFileSync(
     new URL("../src/prisma/contract.json", import.meta.url),

@@ -14,8 +14,17 @@ import { publicQueryKeys } from "@/lib/queries/api";
 import type { SiteSettingsData } from "@/lib/site-settings-types";
 
 function getErrorMessage(error: unknown) {
-  return error instanceof Error ? error.message : "Permintaan gagal.";
+  return error instanceof Error ? error.message : "Request failed.";
 }
+
+const labelClass =
+  "block space-y-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground";
+const controlClass =
+  "w-full rounded-[2px] border border-border bg-background px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal text-foreground outline-none transition-colors placeholder:text-subtle focus:border-primary focus:bg-card";
+const sectionClass =
+  "rounded-[2px] border border-border bg-card p-5 sm:p-6";
+const sectionTitleClass =
+  "font-heading text-xl font-medium text-foreground sm:col-span-2";
 
 export function AdminSiteSettingsWorkbench() {
   const queryClient = useQueryClient();
@@ -60,7 +69,7 @@ export function AdminSiteSettingsWorkbench() {
         body: formData,
       }),
     onSuccess: async (settings) => {
-      setNotice("Pengaturan situs berhasil disimpan.");
+      setNotice("Site settings saved successfully.");
       setSelectedFile(null);
       setClearLogo(false);
       queryClient.setQueryData(adminQueryKeys.siteSettings, settings);
@@ -89,35 +98,38 @@ export function AdminSiteSettingsWorkbench() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AdminSidebar activeTab="site-settings" />
-      <main id="main-content" className="ml-0 min-w-0 space-y-6 px-4 pb-8 pt-16 sm:px-6 lg:ml-72 lg:py-8">
-        <header>
-          <h1 className="text-3xl font-bold uppercase">Pengaturan Situs</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Atur tautan media sosial, WhatsApp admin, dan logo yang tampil di
-            situs.
+      <main id="main-content" className="ml-0 min-w-0 space-y-6 px-4 pb-8 pt-16 sm:px-6 lg:ml-72 lg:px-8 lg:py-8">
+        <header className="border-b border-border pb-5">
+          <p className="eyebrow text-accent-ink">Identity &amp; Contact</p>
+          <h1 className="mt-2 font-heading text-3xl font-medium leading-tight text-foreground sm:text-4xl">
+            Site Settings
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Configure social media links, admin WhatsApp, and the logo shown on
+            the site.
           </p>
         </header>
 
         {settingsQuery.error && (
           <p
             role="alert"
-            className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+            className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
           >
-            Gagal memuat pengaturan: {getErrorMessage(settingsQuery.error)}
+            Failed to load settings: {getErrorMessage(settingsQuery.error)}
           </p>
         )}
         {saveMutation.error && (
           <p
             role="alert"
-            className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+            className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
           >
-            Gagal menyimpan: {getErrorMessage(saveMutation.error)}
+            Failed to save: {getErrorMessage(saveMutation.error)}
           </p>
         )}
         {notice && (
           <p
             role="status"
-            className="border border-success/40 bg-success/10 p-3 text-sm text-success"
+            className="rounded-[2px] border border-success/40 bg-success/10 p-3 text-sm text-success"
           >
             {notice}
           </p>
@@ -126,9 +138,9 @@ export function AdminSiteSettingsWorkbench() {
         {settingsQuery.isPending ? (
           <p
             role="status"
-            className="border border-border bg-card p-5 text-sm text-muted-foreground"
+            className="rounded-[2px] border border-border bg-card p-5 text-sm text-muted-foreground"
           >
-            Memuat pengaturan situs…
+            Loading site settings…
           </p>
         ) : settings ? (
           <form
@@ -136,21 +148,21 @@ export function AdminSiteSettingsWorkbench() {
             onSubmit={handleSubmit}
             className="space-y-6"
           >
-            <section className="border border-border bg-card p-5">
-              <h2 className="font-bold uppercase">Identitas bisnis</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="space-y-1 text-xs font-semibold text-muted-foreground">
-                  Nama bisnis
+            <section className={sectionClass}>
+              <h2 className={sectionTitleClass}>Business identity</h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                  Business name
                   <input
                     required
                     name="businessName"
                     type="text"
                     maxLength={80}
                     defaultValue={settings.businessName}
-                    className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                    className={controlClass}
                   />
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+                <label className={labelClass}>
                   Tagline
                   <input
                     required
@@ -158,39 +170,39 @@ export function AdminSiteSettingsWorkbench() {
                     type="text"
                     maxLength={120}
                     defaultValue={settings.tagline}
-                    className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                    className={controlClass}
                   />
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-muted-foreground sm:col-span-2">
-                  Deskripsi situs
+                <label className={`${labelClass} sm:col-span-2`}>
+                  Site description
                   <textarea
                     required
                     name="description"
                     maxLength={500}
                     rows={3}
                     defaultValue={settings.description}
-                    className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                    className={`${controlClass} resize-y`}
                   />
                 </label>
               </div>
             </section>
 
-            <section className="border border-border bg-card p-5">
-              <h2 className="font-bold uppercase">Logo situs</h2>
-              <div className="mt-4 flex flex-wrap items-center gap-5">
-                <div className="relative h-24 w-40 overflow-hidden border border-border bg-background">
+            <section className={sectionClass}>
+              <h2 className={sectionTitleClass}>Site logo</h2>
+              <div className="mt-5 flex flex-wrap items-center gap-5">
+                <div className="relative h-24 w-40 overflow-hidden rounded-[2px] border border-border bg-background">
                   <Image
                     src={logoSrc}
-                    alt={`Pratinjau logo ${settings.businessName}`}
+                    alt={`${settings.businessName} logo preview`}
                     fill
                     unoptimized
                     className="object-contain p-2"
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 border border-border px-3 py-2 text-xs font-semibold uppercase hover:border-primary">
-                    <ImagePlus className="h-4 w-4" />
-                    Pilih logo
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-border bg-background px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-primary">
+                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                    Choose logo
                     <input
                       ref={fileInputRef}
                       name="logo"
@@ -211,20 +223,20 @@ export function AdminSiteSettingsWorkbench() {
                       </span>
                       <button
                         type="button"
-                        aria-label="Batalkan pilihan logo"
+                        aria-label="Clear logo selection"
                         onClick={() => {
                           setSelectedFile(null);
                           if (fileInputRef.current)
                             fileInputRef.current.value = "";
                         }}
-                        className="text-destructive hover:underline"
+                        className="text-destructive underline underline-offset-4 hover:text-foreground"
                       >
-                        Hapus pilihan
+                        Clear selection
                       </button>
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    JPEG, PNG, atau WebP. Maksimal 5 MB.
+                    JPEG, PNG, or WebP. Maximum 5 MB.
                   </p>
                   <label className="flex items-center gap-2 text-xs text-muted-foreground">
                     <input
@@ -235,45 +247,44 @@ export function AdminSiteSettingsWorkbench() {
                         setClearLogo(event.currentTarget.checked);
                         setNotice("");
                       }}
+                      className="h-4 w-4 accent-[var(--primary)]"
                     />
-                    Reset ke logo bawaan
+                    Reset to default logo
                   </label>
                 </div>
               </div>
             </section>
 
-            <section className="grid gap-4 border border-border bg-card p-5 sm:grid-cols-2">
-              <h2 className="sm:col-span-2 font-bold uppercase">Warna brand</h2>
-              <label className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
-                Warna utama
+            <section className={`${sectionClass} grid gap-4 sm:grid-cols-2`}>
+              <h2 className={sectionTitleClass}>Brand colors</h2>
+              <label className="flex items-center justify-between gap-3 rounded-[2px] border border-border bg-background px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Primary color
                 <input
                   name="primaryColor"
                   type="color"
                   required
                   defaultValue={settings.primaryColor}
-                  aria-label="Warna utama"
-                  className="h-10 w-16 cursor-pointer border border-border bg-background p-1"
+                  aria-label="Primary color"
+                  className="h-10 w-16 cursor-pointer rounded-[2px] border border-border bg-background p-1"
                 />
               </label>
-              <label className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
-                Warna aksen
+              <label className="flex items-center justify-between gap-3 rounded-[2px] border border-border bg-background px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Accent color
                 <input
                   name="accentColor"
                   type="color"
                   required
                   defaultValue={settings.accentColor}
-                  aria-label="Warna aksen"
-                  className="h-10 w-16 cursor-pointer border border-border bg-background p-1"
+                  aria-label="Accent color"
+                  className="h-10 w-16 cursor-pointer rounded-[2px] border border-border bg-background p-1"
                 />
               </label>
             </section>
 
-            <section className="grid gap-4 border border-border bg-card p-5 sm:grid-cols-2">
-              <h2 className="sm:col-span-2 font-bold uppercase">
-                Mata uang &amp; locale
-              </h2>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
-                Kode mata uang (ISO 4217)
+            <section className={`${sectionClass} grid gap-4 sm:grid-cols-2`}>
+              <h2 className={sectionTitleClass}>Currency &amp; locale</h2>
+              <label className={labelClass}>
+                Currency code (ISO 4217)
                 <input
                   required
                   name="currency"
@@ -281,10 +292,10 @@ export function AdminSiteSettingsWorkbench() {
                   maxLength={3}
                   defaultValue={settings.currency}
                   placeholder="IDR"
-                  className="w-full border border-border bg-background px-3 py-2 text-sm uppercase text-foreground"
+                  className={`${controlClass} uppercase`}
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+              <label className={labelClass}>
                 Locale (BCP 47)
                 <input
                   required
@@ -292,32 +303,33 @@ export function AdminSiteSettingsWorkbench() {
                   type="text"
                   maxLength={35}
                   defaultValue={settings.locale}
-                  placeholder="id-ID"
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  placeholder="en-US"
+                  className={controlClass}
                 />
               </label>
-              <p className="text-xs text-muted-foreground sm:col-span-2">
-                Nominal layanan, transaksi, dan pembayaran disimpan dalam satuan
-                unit terkecil mata uang ini (misalnya IDR 50.000 = 50000 untuk
-                mata uang tanpa desimal, USD 12,34 = 1234 untuk mata uang dua
-                desimal). Angka ditampilkan sesuai locale yang dipilih.
+              <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
+                Service, transaction, and payment amounts are stored in the
+                smallest unit of this currency (for example, IDR 50,000 = 50000
+                for a currency without decimals, USD 12.34 = 1234 for a
+                two-decimal currency). Numbers are displayed according to the
+                selected locale.
               </p>
             </section>
 
-            <section className="grid gap-4 border border-border bg-card p-5 sm:grid-cols-2">
-              <h2 className="sm:col-span-2 font-bold uppercase">Kontak bisnis</h2>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
-                Telepon
+            <section className={`${sectionClass} grid gap-4 sm:grid-cols-2`}>
+              <h2 className={sectionTitleClass}>Business contact</h2>
+              <label className={labelClass}>
+                Phone
                 <input
                   name="contactPhone"
                   type="tel"
                   maxLength={32}
                   defaultValue={settings.contactPhone}
                   placeholder="+1 555 0100"
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className={controlClass}
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+              <label className={labelClass}>
                 Email
                 <input
                   name="contactEmail"
@@ -325,16 +337,14 @@ export function AdminSiteSettingsWorkbench() {
                   maxLength={254}
                   defaultValue={settings.contactEmail ?? ""}
                   placeholder="hello@example.com"
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className={controlClass}
                 />
               </label>
             </section>
 
-            <section className="grid gap-4 border border-border bg-card p-5 sm:grid-cols-2">
-              <h2 className="sm:col-span-2 font-bold uppercase">
-                Media sosial
-              </h2>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+            <section className={`${sectionClass} grid gap-4 sm:grid-cols-2`}>
+              <h2 className={sectionTitleClass}>Social media</h2>
+              <label className={labelClass}>
                 Instagram
                 <input
                   name="instagramUrl"
@@ -342,10 +352,10 @@ export function AdminSiteSettingsWorkbench() {
                   maxLength={2048}
                   defaultValue={settings.instagramUrl ?? ""}
                   placeholder="https://instagram.com/..."
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className={controlClass}
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+              <label className={labelClass}>
                 TikTok
                 <input
                   name="tiktokUrl"
@@ -353,10 +363,10 @@ export function AdminSiteSettingsWorkbench() {
                   maxLength={2048}
                   defaultValue={settings.tiktokUrl ?? ""}
                   placeholder="https://tiktok.com/@..."
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className={controlClass}
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-muted-foreground sm:col-span-2">
+              <label className={`${labelClass} sm:col-span-2`}>
                 Facebook
                 <input
                   name="facebookUrl"
@@ -364,42 +374,46 @@ export function AdminSiteSettingsWorkbench() {
                   maxLength={2048}
                   defaultValue={settings.facebookUrl ?? ""}
                   placeholder="https://facebook.com/..."
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className={controlClass}
                 />
               </label>
             </section>
 
-            <section className="space-y-3 border border-border bg-card p-5">
-              <h2 className="font-bold uppercase">WhatsApp bisnis</h2>
-              <label className="block space-y-1 text-xs font-semibold text-muted-foreground">
-                Nomor WhatsApp
+            <section className={`${sectionClass} space-y-3`}>
+              <h2 className="font-heading text-xl font-medium text-foreground">
+                Business WhatsApp
+              </h2>
+              <label className={labelClass}>
+                WhatsApp number
                 <input
                   name="whatsappPhone"
                   type="tel"
                   maxLength={32}
                   defaultValue={settings.whatsappPhone}
-                  placeholder="+6281234567890"
-                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground sm:max-w-md"
+                  placeholder="+1 555 0100"
+                  className={`${controlClass} sm:max-w-md`}
                 />
               </label>
-              <p className="text-xs text-muted-foreground">
-                Gunakan kode negara, tanpa angka 0 di depan nomor lokal. Contoh:
-                +6281234567890.
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Use the country code without a leading 0 on the local number.
+                Example: +1 555 0100.
               </p>
             </section>
 
-            <button
-              type="submit"
-              disabled={saveMutation.isPending || settingsQuery.isFetching}
-              className="inline-flex items-center gap-2 bg-primary px-5 py-3 text-xs font-bold uppercase text-primary-foreground disabled:opacity-50"
-            >
-              {clearLogo ? (
-                <Trash2 className="h-4 w-4" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              {saveMutation.isPending ? "Menyimpan…" : "Simpan pengaturan"}
-            </button>
+            <div className="flex justify-end border-t border-border pt-5">
+              <button
+                type="submit"
+                disabled={saveMutation.isPending || settingsQuery.isFetching}
+                className="inline-flex items-center gap-2 rounded-[2px] bg-primary px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+              >
+                {clearLogo ? (
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                )}
+                {saveMutation.isPending ? "Saving…" : "Save settings"}
+              </button>
+            </div>
           </form>
         ) : null}
       </main>

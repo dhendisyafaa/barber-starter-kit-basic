@@ -27,19 +27,19 @@ export function StepServices({
   locale = DEFAULT_LOCALE,
 }: StepServicesProps) {
   return (
-    <section id="step-layanan" className="flex flex-col gap-4">
+    <section id="step-layanan" className="flex flex-col gap-5">
       <div className="flex items-center gap-3 border-b border-border pb-3">
-        <span className="flex h-7 w-7 items-center justify-center bg-foreground font-heading text-sm font-bold text-background">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-primary/40 font-heading text-sm font-medium text-accent-ink">
           3
         </span>
-        <h2 className="font-heading text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
-          LAYANAN & PAKET
+        <h2 className="font-heading text-2xl font-medium uppercase tracking-tight text-foreground">
+          SERVICES &amp; PACKAGES
         </h2>
       </div>
 
       {services.length === 0 ? (
-        <p className="border border-border bg-card p-4 text-sm text-muted-foreground">
-          Belum ada layanan yang tersedia.
+        <p className="rounded-[2px] border border-border bg-card p-4 text-sm text-muted-foreground">
+          No services are available yet.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -51,35 +51,38 @@ export function StepServices({
                 key={service.id}
                 onClick={() => onToggleService(service.id)}
                 aria-pressed={isSelected}
-                className={`flex flex-col justify-between border bg-card p-4 text-left transition-colors ${
+                className={`flex flex-col justify-between rounded-[2px] border bg-card p-4 text-left transition-colors ${
                   isSelected
-                    ? "border-primary shadow-[4px_4px_0px_0px_var(--primary)]"
+                    ? "border-primary"
                     : "border-border hover:border-primary/60"
                 }`}
               >
                 <span>
-                  <span className="block font-heading text-lg font-bold uppercase text-foreground">
+                  <span className="block font-heading text-xl font-medium leading-tight text-foreground">
                     {service.title}
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                    {service.description || "Layanan tersedia untuk dibooking."}
+                  <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
+                    {service.description || "Available to book."}
                   </span>
                 </span>
-                <span className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" />
-                    {service.duration} menit
+                <span className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {service.duration} minutes
                   </span>
-                  <span className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
+                  <span className="flex items-center gap-2.5 font-heading text-lg font-medium text-foreground">
                     {formatMoney(service.price, currency, locale)}
                     <span
-                      className={`flex h-5 w-5 items-center justify-center border ${
+                      className={`flex h-5 w-5 items-center justify-center rounded-[2px] border ${
                         isSelected
                           ? "border-primary bg-primary text-primary-foreground"
-                          : "border-subtle"
+                          : "border-border"
                       }`}
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check
+                        className={`h-3.5 w-3.5 ${isSelected ? "opacity-100" : "opacity-0"}`}
+                        aria-hidden="true"
+                      />
                     </span>
                   </span>
                 </span>

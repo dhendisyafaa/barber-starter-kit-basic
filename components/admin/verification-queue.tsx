@@ -45,17 +45,17 @@ export function VerificationQueue({
   }, []);
 
   const formatElapsed = (startedAt?: string | null) => {
-    if (!startedAt) return "WAKTU TIDAK TERSEDIA";
+    if (!startedAt) return "TIME UNAVAILABLE";
     const seconds = Math.max(0, Math.floor((currentTime - new Date(startedAt).getTime()) / 1000));
     const minutes = Math.floor(seconds / 60);
-    return `${minutes} MENIT MENUNGGU`;
+    return `${minutes} MIN WAITING`;
   };
 
   const handleApprove = async (id: string) => {
     setActionError("");
     setProcessingId(id);
     try {
-      if (!await onApprove(id)) setActionError("Pembayaran gagal diverifikasi. Periksa pesan di dashboard lalu coba lagi.");
+      if (!await onApprove(id)) setActionError("Failed to verify payment. Check the message on the dashboard and try again.");
     } finally {
       setProcessingId(null);
     }
@@ -65,44 +65,44 @@ export function VerificationQueue({
     setActionError("");
     setProcessingId(id);
     try {
-      if (!await onReject(id)) setActionError("Bukti pembayaran gagal ditolak. Periksa pesan di dashboard lalu coba lagi.");
+      if (!await onReject(id)) setActionError("Failed to reject payment proof. Check the message on the dashboard and try again.");
     } finally {
       setProcessingId(null);
     }
   };
 
   return (
-    <div className="min-w-0 bg-card border border-border p-3 sm:p-5 flex flex-col justify-between">
+    <div className="flex min-w-0 flex-col justify-between rounded-[2px] border border-border bg-card p-4 sm:p-5">
       <div>
-        {actionError ? <p role="alert" className="mb-3 text-sm text-destructive">{actionError}</p> : null}
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-2">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 bg-destructive animate-pulse" />
-              <span className="text-[11px] uppercase text-muted-foreground tracking-wider font-bold">
-                KONSOL PEMBAYARAN MANUAL
-              </span>
-            </div>
-            <span className="break-words font-heading text-base text-foreground uppercase font-bold sm:text-lg">
-              Antrean Verifikasi Bukti Transfer
-            </span>
+        {actionError ? (
+          <p
+            role="alert"
+            className="mb-3 rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            {actionError}
+          </p>
+        ) : null}
+        <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-1.5">
+            <span className="eyebrow text-accent-ink">Manual payment console</span>
+            <h2 className="break-words font-heading text-xl font-medium leading-tight text-foreground sm:text-2xl">
+              Payment Proof Verification Queue
+            </h2>
           </div>
-          <span className="px-2 py-1 bg-background border border-border text-destructive text-xs font-bold uppercase tracking-wider self-start sm:self-auto">
-            {bookings.length} Menunggu Tindakan
+          <span className="self-start rounded-[2px] border border-destructive/40 bg-background px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-destructive sm:self-auto sm:text-[11px]">
+            {bookings.length} Awaiting Action
           </span>
         </div>
 
-        {/* Verification Cards Queue */}
         <div className="mt-4 flex flex-col gap-3">
           {bookings.length === 0 ? (
-            <div className="p-8 text-center border border-border bg-background flex flex-col items-center justify-center">
-              <CheckCircle className="w-8 h-8 text-info mb-2" />
-              <span className="text-sm font-semibold text-foreground uppercase">
-                Semua Antrean Telah Bersih
+            <div className="flex flex-col items-center justify-center rounded-[2px] border border-border bg-background p-8 text-center">
+              <CheckCircle className="mb-2 h-7 w-7 text-accent-ink" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">
+                The Queue Is Clear
               </span>
-              <span className="text-xs text-muted-foreground mt-1">
-                Tidak ada bukti transfer manual yang sedang menunggu verifikasi admin.
+              <span className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                No manual transfer proofs are waiting for admin verification.
               </span>
             </div>
           ) : (
@@ -128,90 +128,97 @@ export function VerificationQueue({
               return (
                 <div
                   key={booking.id}
-                  className={`p-4 bg-background border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:border-primary ${
-                    isUrgent ? "border-2 border-destructive/80 shadow-[0_0_12px_rgba(255,42,42,0.15)]" : "border-border"
+                  className={`flex flex-col justify-between gap-4 rounded-[2px] border bg-background p-4 transition-colors hover:border-primary/60 md:flex-row md:items-center ${
+                    isUrgent ? "border-destructive/70" : "border-border"
                   }`}
                 >
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="w-10 h-10 bg-card border border-border flex items-center justify-center shrink-0">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border ${
+                        isUrgent
+                          ? "border-destructive/50 bg-destructive/10"
+                          : "border-border bg-card"
+                      }`}
+                    >
                       {isBca ? (
-                        <Landmark className="w-5 h-5 text-primary" />
+                        <Landmark className="h-5 w-5 text-accent-ink" aria-hidden="true" />
                       ) : isQris ? (
-                        <QrCode className="w-5 h-5 text-info" />
+                        <QrCode className="h-5 w-5 text-accent-ink" aria-hidden="true" />
                       ) : (
-                        <Clock className="w-5 h-5 text-destructive" />
+                        <Clock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                       )}
                     </div>
 
                     <div className="flex min-w-0 flex-col">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-foreground">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-foreground">
                           #BKG-{booking.id.slice(0, 6).toUpperCase()}
                         </span>
-                        <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-bold uppercase">
-                          {booking.branch?.name || "Cabang tidak tersedia"}
+                        <span className="rounded-[2px] border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-foreground">
+                          {booking.branch?.name || "Branch unavailable"}
                         </span>
-                        <span className="text-muted-foreground text-xs">
-                          Capster: {booking.barber?.name || "Tidak ditentukan"}
+                        <span className="text-xs text-muted-foreground">
+                          Barber: {booking.barber?.name || "Not assigned"}
                         </span>
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                        <span className="font-heading text-base font-bold text-foreground">
-                          {booking.customer?.name || booking.guestName || "Pelanggan tamu"}
+                      <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                        <span className="font-heading text-lg font-medium text-foreground">
+                          {booking.customer?.name || booking.guestName || "Guest customer"}
                         </span>
-                        <span className="text-xs text-info font-bold font-mono">
+                        <span className="font-mono text-xs font-bold text-accent-ink">
                           {formatMoney(totalAmount, itemCurrency, locale)}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                         <button
                           type="button"
                           onClick={() => onOpenReceipt(booking)}
-                          className="text-info hover:underline flex items-center gap-1 font-semibold"
+                          className="flex items-center gap-1.5 font-semibold text-accent-ink underline decoration-primary/60 underline-offset-4 transition-colors hover:text-foreground"
                         >
-                          <Paperclip className="w-3.5 h-3.5" />
+                          <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                           {latestPayment?.proofStoragePath
                             ? latestPayment.proofStoragePath.split("/").pop()
-                            : "Bukti belum tersedia"}
+                            : "Proof not available yet"}
                         </button>
-                        <span className="text-subtle">|</span>
+                        <span className="hidden text-subtle sm:inline" aria-hidden="true">
+                          |
+                        </span>
                         <span
-                          className={`flex items-center gap-1 font-mono font-bold ${
-                            isUrgent ? "text-destructive animate-pulse" : "text-muted-foreground"
+                          className={`flex items-center gap-1 font-mono text-[11px] font-bold ${
+                            isUrgent ? "text-destructive" : "text-muted-foreground"
                           }`}
                         >
-                          <Timer className="w-3.5 h-3.5" />
+                          <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                           {formatElapsed(waitingFrom)}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end md:self-center">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleApprove(booking.id)}
-                      className="px-3.5 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-bold uppercase tracking-wider transition-all border border-primary flex items-center gap-1.5"
+                      className="flex items-center gap-1.5 rounded-[2px] border border-primary bg-primary px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
                     >
                       {isBusy ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                       ) : (
-                        <CheckCircle className="w-3.5 h-3.5" />
+                        <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
-                      SETUJUI
+                      APPROVE
                     </button>
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleReject(booking.id)}
-                      className="px-3.5 py-2 bg-background hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50 text-destructive text-xs font-bold uppercase tracking-wider transition-all border border-destructive flex items-center gap-1.5"
+                      className="flex items-center gap-1.5 rounded-[2px] border border-destructive/60 bg-background px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
-                      TOLAK
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      REJECT
                     </button>
                   </div>
                 </div>

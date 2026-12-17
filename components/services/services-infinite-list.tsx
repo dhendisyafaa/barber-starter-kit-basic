@@ -71,39 +71,47 @@ export function ServicesInfiniteList({
   }, [fetchNextPage, hasNextPage, isError, isFetchingNextPage]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <header className="mb-10 border-b border-border pb-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
-          Daftar Layanan
-        </p>
-        <h1 className="mt-3 font-heading text-4xl font-extrabold uppercase tracking-tight text-foreground sm:text-5xl">
-          Semua <span className="text-primary">Layanan</span>
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Jelajahi layanan aktif, lengkap dengan harga dan estimasi durasinya.
+    <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+      <header className="mb-10 flex flex-col justify-between gap-6 border-b border-border pb-8 lg:flex-row lg:items-end">
+        <div>
+          <p className="eyebrow text-accent-ink">Service Menu</p>
+          <h1 className="mt-3 font-heading text-4xl font-medium leading-[1.02] text-foreground sm:text-5xl">
+            All services
+          </h1>
+        </div>
+        <p className="max-w-md text-sm leading-6 text-muted-foreground sm:text-base lg:text-right">
+          Explore active services with pricing and estimated duration.
         </p>
       </header>
 
       {isPending ? (
-        <p role="status" className="border border-border bg-card p-6 text-sm text-muted-foreground">
-          Memuat layanan…
+        <p
+          role="status"
+          className="border border-border bg-card p-6 text-sm text-muted-foreground"
+        >
+          Loading services…
         </p>
       ) : isError && !data ? (
-        <div role="alert" className="border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
-          <p>
-            Layanan gagal dimuat: {error.message}
-          </p>
-          <button type="button" onClick={() => void refetch()} className="mt-3 underline">
-            Coba lagi
+        <div
+          role="alert"
+          className="border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive"
+        >
+          <p>Failed to load services: {error.message}</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-3 font-semibold underline underline-offset-4"
+          >
+            Try again
           </button>
         </div>
       ) : services.length === 0 ? (
         <p className="border border-border bg-card p-6 text-sm text-muted-foreground">
-          Belum ada layanan yang tersedia. Silakan cek kembali nanti.
+          No services are available yet. Please check back later.
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 border-l border-t border-border md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <ServiceCard
                 key={service.id}
@@ -115,14 +123,17 @@ export function ServicesInfiniteList({
           </div>
 
           {isError && (
-            <p role="alert" className="mt-6 text-center text-sm text-destructive">
-              Gagal memuat layanan berikutnya.{" "}
+            <p
+              role="alert"
+              className="mt-6 text-center text-sm text-destructive"
+            >
+              Failed to load more services.{" "}
               <button
                 type="button"
                 onClick={() => void fetchNextPage()}
-                className="underline"
+                className="underline underline-offset-4"
               >
-                Coba lagi
+                Try again
               </button>
             </p>
           )}
@@ -134,9 +145,11 @@ export function ServicesInfiniteList({
                 type="button"
                 onClick={() => void fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="border border-primary px-5 py-3 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-wait disabled:opacity-60"
+                className="rounded-[2px] border border-primary px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-wait disabled:opacity-60"
               >
-                {isFetchingNextPage ? "Memuat layanan…" : "Muat layanan lainnya"}
+                {isFetchingNextPage
+                  ? "Loading services…"
+                  : "Load more services"}
               </button>
             </div>
           )}

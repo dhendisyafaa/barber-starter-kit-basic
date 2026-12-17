@@ -1,18 +1,19 @@
 const fallbackSiteUrl = "https://example.com";
 
 export const siteConfig = {
-  name: "Demo Barbershop",
-  shortName: "Demo Barber",
-  tagline: "Book your next cut online.",
-  description: "A demo barbershop website with services, branches, and online booking.",
+  name: "Dhens Barbershop",
+  shortName: "Dhens Barber",
+  tagline: "Cut with intention.",
+  description:
+    "Classic cuts, clean fades, and hot-towel shaves in a calm, considered space. Book your chair online in a few minutes.",
   url: (process.env.NEXT_PUBLIC_APP_URL || fallbackSiteUrl).replace(/\/$/, ""),
-  locale: "id_ID",
-  language: "id",
+  locale: "en_US",
+  language: "en",
   logo: "/brand-mark.svg",
   ogImage: "/opengraph-image",
   keywords: ["barbershop", "online booking", "haircut", "barber services"],
-  primaryColor: "#d72f3f",
-  accentColor: "#26344d",
+  primaryColor: "#b08d57",
+  accentColor: "#2a241d",
   social: {
     instagram: null,
     tiktok: null,

@@ -36,7 +36,7 @@ function activeField(formData: FormData) {
   if (value === null || value === '') return undefined;
   if (value === 'true') return true;
   if (value === 'false') return false;
-  throw validationError('Status aktif tidak valid');
+  throw validationError('Invalid active status');
 }
 
 type BarberUpload<TInput> = {
@@ -59,12 +59,12 @@ export async function readBarberUpload(
 ): Promise<BarberUpload<CreateBarberInput | UpdateBarberInput>> {
   const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
   if (!contentType.startsWith('multipart/form-data;') || !contentType.includes('boundary=')) {
-    throw validationError('Request harus berupa multipart/form-data');
+    throw validationError('Request must be multipart/form-data');
   }
 
   const contentLength = Number(request.headers.get('content-length'));
   if (!Number.isSafeInteger(contentLength) || contentLength <= 0) {
-    throw validationError('Content-Length upload tidak valid');
+    throw validationError('Invalid upload Content-Length');
   }
   if (contentLength > MAX_REQUEST_BYTES) throw payloadTooLarge();
 
@@ -72,22 +72,22 @@ export async function readBarberUpload(
   try {
     formData = await request.formData();
   } catch {
-    throw validationError('Form upload tidak valid');
+    throw validationError('Invalid upload form');
   }
 
   const fileEntry = formData.get('photo');
   if (fileEntry !== null && !(fileEntry instanceof File)) {
-    throw validationError('File foto tidak valid');
+    throw validationError('Invalid photo file');
   }
   const file = fileEntry instanceof File ? fileEntry : null;
   if (requirePhoto && (!file || file.size === 0)) {
-    throw unprocessable('Foto capster wajib diunggah');
+    throw unprocessable('A barber photo is required');
   }
   if (file && (file.size <= 0 || file.size > BARBER_PHOTO_MAX_BYTES)) {
-    throw unprocessable('Ukuran foto harus lebih dari 0 dan maksimal 5 MB');
+    throw unprocessable('Photo size must be greater than 0 and at most 5 MB');
   }
   if (file && !(BARBER_PHOTO_TYPES as readonly string[]).includes(file.type)) {
-    throw validationError('Foto harus berformat JPEG, PNG, atau WebP');
+    throw validationError('Photo must be a JPEG, PNG, or WebP file');
   }
 
   const fields = {
@@ -105,7 +105,7 @@ export async function readBarberUpload(
 
   const bytes = file ? new Uint8Array(await file.arrayBuffer()) : null;
   if (file && bytes && !FILE_SIGNATURES[file.type]?.(bytes)) {
-    throw validationError('Isi file tidak sesuai dengan tipe gambar yang diizinkan');
+    throw validationError('The file contents do not match an allowed image type');
   }
 
   return { input, file, bytes };

@@ -9,11 +9,11 @@ export async function readJson(request: Request, maxBytes = DEFAULT_JSON_LIMIT):
 
   const contentLength = request.headers.get('content-length');
   if (contentLength) {
-    if (!/^\d+$/.test(contentLength)) throw validationError('Content-Length tidak valid');
+    if (!/^\d+$/.test(contentLength)) throw validationError('Invalid Content-Length');
     if (Number(contentLength) > maxBytes) throw payloadTooLarge();
   }
 
-  if (!request.body) throw validationError('Request body wajib diisi');
+  if (!request.body) throw validationError('Request body is required');
 
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -44,7 +44,7 @@ export async function readJson(request: Request, maxBytes = DEFAULT_JSON_LIMIT):
   try {
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown;
   } catch {
-    throw validationError('JSON request tidak valid');
+    throw validationError('Invalid JSON request');
   }
 }
 
@@ -55,16 +55,16 @@ export function assertSameOrigin(request: Request) {
   try {
     requestOrigin = new URL(request.url).origin;
   } catch {
-    throw validationError('Origin request tidak valid');
+    throw validationError('Invalid request origin');
   }
 
   if (!origin || origin !== requestOrigin) {
-    throw forbidden('Request lintas-origin tidak diizinkan');
+    throw forbidden('Cross-origin requests are not allowed');
   }
 }
 
 export function parseUuid(value: string, fieldName = 'ID') {
   const parsed = z.string().uuid().safeParse(value);
-  if (!parsed.success) throw validationError(`${fieldName} tidak valid`);
+  if (!parsed.success) throw validationError(`Invalid ${fieldName}`);
   return parsed.data;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { BranchOption } from "./step-branch";
 import { CapsterOption } from "./step-capster";
@@ -36,86 +36,77 @@ export function BookingSummarySlip({
 }: BookingSummarySlipProps) {
   const totalPrice = sumMoney(selectedServices.map((service) => service.price));
   const bookingHelpUrl = whatsappUrl
-    ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent("'Halo min, saya [nama kamu] izin bertanya'")}`
+    ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent("Hello, I have a question about booking.")}`
     : undefined;
 
   return (
-    <aside className="lg:col-span-4 sticky top-24 flex flex-col gap-4">
-      {/* Mechanical Ticket Box */}
-      <div className="bg-card border-2 border-primary p-6 flex flex-col gap-4 relative shadow-[4px_4px_0px_0px_var(--primary)]">
-        {/* Ticket Header */}
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="font-heading text-lg font-bold uppercase text-foreground tracking-wide">
-              RINGKASAN BOOKING
-            </span>
-          </div>
+    <aside className="sticky top-24 flex flex-col gap-4 lg:col-span-4">
+      <div className="relative flex flex-col gap-5 rounded-[2px] border border-border bg-card p-6">
+        <div className="border-b border-border pb-4">
+          <p className="eyebrow text-accent-ink">Booking Summary</p>
+          <h2 className="mt-2 font-heading text-2xl font-medium leading-tight text-foreground">
+            Reservation details
+          </h2>
         </div>
 
-        {/* Breakdown Items */}
         <div className="flex flex-col gap-3 text-xs">
-          {/* Branch */}
-          <div className="flex justify-between items-start">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Cabang:
+          <div className="flex items-start justify-between gap-4">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Branch:
             </span>
-            <span className="text-foreground text-right font-bold uppercase">
+            <span className="text-right font-semibold text-foreground">
               {branch ? `${branch.name} (${branch.city})` : "-"}
             </span>
           </div>
 
-          {/* Capster */}
-          <div className="flex justify-between items-start border-t border-border/60 pt-2.5">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Capster:
+          <div className="flex items-start justify-between gap-4 border-t border-border/70 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Barber:
             </span>
-            <span className="text-foreground text-right font-bold uppercase">
+            <span className="text-right font-semibold text-foreground">
               {capster ? capster.nickname : "-"}
             </span>
           </div>
 
-          {/* Schedule */}
-          <div className="flex justify-between items-start border-t border-border/60 pt-2.5">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Tanggal booking:
+          <div className="flex items-start justify-between gap-4 border-t border-border/70 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Booking date:
             </span>
             <div className="text-right">
-              <span className="text-foreground font-bold uppercase block">
+              <span className="block font-semibold text-foreground">
                 {dateLabel}
               </span>
             </div>
           </div>
 
-          {/* Booking time */}
-          <div className="flex justify-between items-start border-t border-border/60 pt-2.5">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Jam booking:
+          <div className="flex items-start justify-between gap-4 border-t border-border/70 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Booking time:
             </span>
             <div className="text-right">
-              <span className="text-foreground font-bold uppercase block">
+              <span className="block font-semibold tabular-nums text-foreground">
                 {timeSlot}
               </span>
             </div>
           </div>
 
-          {/* Services List */}
-          <div className="border-t border-border/60 pt-2.5 flex flex-col gap-1.5">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Item Layanan ({selectedServices.length}):
+          <div className="flex flex-col gap-2 border-t border-border/70 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Services ({selectedServices.length}):
             </span>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               {selectedServices.length === 0 ? (
-                <span className="text-destructive italic">
-                  Belum ada layanan dipilih
+                <span className="italic text-muted-foreground">
+                  No services selected yet
                 </span>
               ) : (
                 selectedServices.map((srv) => (
                   <div
                     key={srv.id}
-                    className="flex justify-between items-center text-foreground"
+                    className="flex items-center justify-between gap-2 text-foreground"
                   >
-                    <span className="truncate pr-2">• {srv.title}</span>
-                    <span className="font-heading font-bold shrink-0">
+                    <span className="truncate">{srv.title}</span>
+                    <span className="shrink-0 font-semibold">
                       {formatMoney(srv.price, currency, locale)}
                     </span>
                   </div>
@@ -124,62 +115,57 @@ export function BookingSummarySlip({
             </div>
           </div>
 
-          {/* Duration */}
-          <div className="flex justify-between items-center border-t border-border/60 pt-2.5">
-            <span className="text-muted-foreground uppercase font-semibold">
-              Estimasi Durasi:
+          <div className="flex items-center justify-between gap-4 border-t border-border/70 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Estimated Duration:
             </span>
-            <span className="text-foreground font-bold uppercase">
-              {totalDurationMinutes} menit ({selectedServices.length} layanan)
+            <span className="text-right font-semibold text-foreground">
+              {totalDurationMinutes} minutes ({selectedServices.length} {selectedServices.length === 1 ? "service" : "services"})
             </span>
           </div>
 
-          {/* Grand Total */}
-          <div className="bg-background border border-border p-3.5 flex justify-between items-center mt-1">
-            <span className="text-xs uppercase font-bold tracking-wider text-foreground">
-              TOTAL BIAYA:
+          <div className="mt-1 flex items-center justify-between gap-4 border border-border bg-background p-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">
+              Total:
             </span>
-            <span className="font-heading text-2xl font-bold text-foreground">
+            <span className="font-heading text-2xl font-medium text-foreground">
               {formatMoney(totalPrice, currency, locale)}
             </span>
           </div>
         </div>
 
-        {/* Primary CTA Submit Button */}
         <button
           type="button"
           onClick={onSubmit}
           disabled={!isValidToSubmit}
-          className="w-full bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider py-4 border border-primary transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_0px_var(--foreground)] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-none flex items-center justify-center gap-2 cursor-pointer"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-primary bg-primary px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span>KUNCI SLOT & LANJUT PEMBAYARAN</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>LOCK SLOT &amp; CONTINUE TO PAYMENT</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        {/* Zero Double Booking Guarantee */}
-        <div className="flex items-center justify-center gap-2 text-muted-foreground text-[11px] uppercase tracking-wider">
-          <span>
-            Setelah tombol di klik, lu punya waktu 15 menit buat selesain
-            transfer dan upload bukti sebelum slot otomatis dilepas kembali.
-          </span>
-        </div>
+        <p className="text-center text-[11px] leading-relaxed tracking-wide text-muted-foreground">
+          After clicking the button, you have 15 minutes to complete the transfer
+          and upload proof before the slot is released automatically.
+        </p>
       </div>
 
-      <div className="p-4 bg-card border border-border flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4 rounded-[2px] border border-border bg-card p-4">
         <div className="flex flex-col">
-          <span className="text-xs uppercase font-bold text-foreground">
-            Butuh Bantuan Booking?
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-foreground">
+            Need Booking Help?
           </span>
           <span className="text-[11px] text-muted-foreground">
-            Hubungi WhatsApp admin
+            Contact admin via WhatsApp
           </span>
         </div>
         {bookingHelpUrl && (
           <Link
             href={bookingHelpUrl}
-            className="border border-border bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:border-primary"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-border bg-background px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-primary hover:text-accent-ink"
           >
-            Hubungi admin
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            Contact admin
           </Link>
         )}
       </div>

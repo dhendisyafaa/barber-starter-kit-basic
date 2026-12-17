@@ -6,7 +6,7 @@ Basic uses the Node.js built-in test runner (`node --test`) for unit and integra
 
 | Command | What it runs | Requirements |
 | --- | --- | --- |
-| `npm run test:unit` | All pure/static unit tests (78 tests at last run) | None beyond `npm ci`; runs offline |
+| `npm run test:unit` | All pure/static unit tests (77 tests at last run) | None beyond `npm ci`; runs offline |
 | `npm run test:integration` | PostgreSQL integration tests (`tests/booking-concurrency.integration.test.mjs`, `tests/booking-lifecycle.integration.test.mjs`) | Isolated PostgreSQL (contract target PostgreSQL 18, verified in CI; also verified locally on PostgreSQL 15.17) with committed migrations applied + `TEST_DATABASE_URL` set. Runs serially (`--test-concurrency=1`) because both files mutate the shared default `BookingPolicy`. Otherwise tests skip with a message |
 | `npm test` | `test:unit` then `test:integration` | Same as above |
 | `npm run test:ux` | `tests/ux-accessibility.test.mjs` | None |
@@ -28,7 +28,7 @@ Unit test files included in `test:unit`:
 - `tests/payment-lifecycle.test.mjs` — payment/transaction transitions, amount/currency cross-check.
 - `tests/payment-proof.test.mjs` — shared payment-proof size/type/extension and magic-byte validation.
 - `tests/rate-limit.test.mjs` — in-process rate limiter window/key behavior.
-- `tests/security.test.mjs` — route guards, same-origin, guest token, ownership, sanitized logging, strict schemas, client/server secret boundary.
+- `tests/security.test.mjs` — route guards, same-origin, guest-only booking token/route checks, removed customer/member auth paths, sanitized logging, strict schemas, client/server secret boundary.
 - `tests/notifications.test.mjs` — event matrix, template rendering, idempotency, failure isolation, noop/webhook config.
 - `tests/demo-seed.test.mjs` — production reset guard, fictional/Core-only seed, no credentials.
 - `tests/ux-accessibility.test.mjs` — skip link/main landmarks, keyboard booking controls, modal Escape/focus/status, focus-visible/reduced motion, no Premium nav, E2E boundaries.
@@ -61,9 +61,9 @@ npx prisma db migrate --db "$DATABASE_URL" --no-advance-ref
 
 Coverage in integration tests:
 
-- `tests/booking-lifecycle.integration.test.mjs` — proof -> awaiting -> confirmed/rejected atomic status + history, no duplicate payment on retry, cash path, expiry, transaction/payment effects, and `canAccessBookingAsCustomerOrGuest` ownership negatives.
+- `tests/booking-lifecycle.integration.test.mjs` — proof -> awaiting -> confirmed/rejected atomic status + history, no duplicate payment on retry, cash path, expiry, and transaction/payment effects.
 - `tests/booking-concurrency.integration.test.mjs` — 6 concurrent overlapping requests produce at most one active booking; buffer-overlapping concurrent requests cannot both succeed; non-overlapping requests can both succeed; expired `PENDING_PAYMENT` hold does not block (the expired-hold test uses an 08:00 slot disjoint from the other test slots so it cannot collide with whichever concurrent request wins). See [booking-concurrency.md](./booking-concurrency.md).
-- Both skip cleanly when `TEST_DATABASE_URL` is unset. Verified locally on PostgreSQL 15.17 (2026-12-16): 9/9 pass twice consecutively with fixtures cleaned and `BookingPolicy` restored to 10/15.
+- Both skip cleanly when `TEST_DATABASE_URL` is unset. Verified locally on PostgreSQL 15.17 (2026-12-17, guest-only suite): 8/8 pass with fixtures cleaned and `BookingPolicy` restored. The earlier 2026-12-16 baseline passed 9/9 twice before the obsolete customer-ownership test was removed with customer auth.
 
 ## CI workflow
 
@@ -71,7 +71,7 @@ Coverage in integration tests:
 
 ## Verified in this workspace vs blocked
 
-- Verified offline: `npm run test:unit` (78/78), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build`, `npm run test:basic-boundary` (3/3), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
-- Verified live on local PostgreSQL 15.17 (2026-12-16): 6 committed migrations applied and schema checked (19 public Core tables + 4 `prisma` tables), demo seed/idempotent rerun/guarded reset, and serial `npm run test:integration` 9/9 twice with clean fixture teardown. Public/unauthenticated `next start` smoke also verified public pages/APIs 200, guest booking 201, duplicate slot 422, cash confirmation 200, invalid proof type 400, cross-origin/missing-token 403, unauthenticated Admin APIs 401, and notification `noop` SKIPPED plus localhost webhook SENT/FAILED isolation.
+- Verified offline (2026-12-17, after redesign/auth removal/English conversion): `npm run test:unit` (77/77), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build` (41 route entries; removed auth routes absent), `npm run test:basic-boundary` (4/4). Earlier verified: `npx prisma migration check` and `npm audit` (0 vulnerabilities).
+- Verified live on local PostgreSQL 15.17 (2026-12-17, guest-only suite): serial `npm run test:integration` 8/8 with clean fixture teardown. Production `next start` smoke verified `/`, `/services`, `/branches`, `/booking`, `/admin/login`, manifest/SEO assets, and public APIs return 200 with English copy; `/admin` redirects 307 to `/admin/login`; unauthenticated Admin API returns 401; removed customer/member routes (`/login`, `/register`, `/account`, `/auth/callback`, `/api/auth/logout`, `/api/customer/*`) return 404. Earlier 2026-12-16 baseline verification covered 6 committed migrations (19 public Core tables + 4 `prisma` tables), demo seed/idempotent rerun/guarded reset, guest booking 201/cash 200/duplicate 422, negative origin/token checks, notification `noop` SKIPPED and localhost webhook SENT/FAILED isolation.
 - Verified in GitHub Actions CI run 49849378047 (Node 24 + PostgreSQL 18): clean `npm ci --ignore-scripts` without `--legacy-peer-deps`, production audit, contract/migration check and clean diff, lint, typecheck, unit 78/78, production build, boundary 3/3, applying all 6 committed migrations to `postgres:18-alpine`, demo seed, and integration tests 9/9.
-- Blocked/unverified here: Supabase Auth/Google OAuth/Admin login/`seed:admin` provisioning and private Storage/signed URLs (user's Supabase free-tier quota exhausted), Playwright E2E (no browser binary), and deployed-environment smoke test. PostgreSQL 18 migrations/seed/integration and GitHub Actions CI are verified in run 49849378047.
+- Blocked/unverified here: Supabase Admin Auth/`seed:admin` provisioning and private Storage/signed URLs (user's Supabase free-tier quota exhausted), Playwright E2E (no browser binary), and deployed-environment smoke test. PostgreSQL 18 migrations/seed/integration and GitHub Actions CI are verified in run 49849378047.

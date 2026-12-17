@@ -98,8 +98,8 @@ export function AdminDashboardWorkbench({
       body: JSON.stringify({
         status,
         note: status === "CONFIRMED"
-          ? "Pembayaran diverifikasi oleh admin"
-          : "Bukti pembayaran ditolak oleh admin",
+          ? "Payment verified by admin"
+          : "Payment proof rejected by admin",
       }),
     }),
     onMutate: async ({ bookingId }) => {
@@ -118,7 +118,7 @@ export function AdminDashboardWorkbench({
     },
     onError: (error, _variables, context) => {
       if (context) queryClient.setQueryData(context.key, context.previous);
-      setMutationError(error instanceof Error ? error.message : "Status booking gagal diperbarui.");
+      setMutationError(error instanceof Error ? error.message : "Failed to update booking status.");
     },
     onSuccess: () => setMutationError(""),
     onSettled: async () => {
@@ -157,11 +157,16 @@ export function AdminDashboardWorkbench({
           onBranchChange={setSelectedBranch}
           locale={activeLocale}
         />
-        <main id="main-content" className="w-full min-w-0 px-4 pb-16 pt-20 sm:px-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <main id="main-content" className="w-full min-w-0 px-4 pb-16 pt-24 sm:px-6 lg:px-8">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
             <div>
-              <h1 className="text-xl font-bold uppercase tracking-wide">Dashboard Operasional</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Ringkasan dari data booking dan transaksi aktual.</p>
+              <p className="eyebrow text-accent-ink">Operational Summary</p>
+              <h1 className="mt-2 font-heading text-3xl font-medium leading-tight text-foreground sm:text-4xl">
+                Operations Dashboard
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Summary from actual booking and transaction data.
+              </p>
             </div>
             <button
               type="button"
@@ -171,32 +176,39 @@ export function AdminDashboardWorkbench({
                 queryClient.invalidateQueries({ queryKey: adminQueryKeys.reports.all }),
               ])}
               disabled={isLoading || isRefreshing}
-              className="inline-flex items-center gap-2 border border-border px-3 py-2 text-sm hover:border-primary disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[2px] border border-border bg-card px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground transition-colors hover:border-primary disabled:opacity-60"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-              Muat ulang
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              Reload
             </button>
           </div>
 
           {queryError || mutationError ? (
-            <div role="alert" className="mb-5 flex items-center gap-2 border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{mutationError || (queryError instanceof Error ? queryError.message : "Data dashboard gagal dimuat.")}</span>
+            <div role="alert" className="mb-5 flex items-center gap-2 rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{mutationError || (queryError instanceof Error ? queryError.message : "Failed to load dashboard data.")}</span>
             </div>
           ) : null}
           {isRefreshing && !isLoading && (
-            <p role="status" className="mb-3 text-xs text-muted-foreground">Memperbarui data… Menampilkan data cache sementara.</p>
+            <p role="status" className="mb-3 text-xs text-muted-foreground">Refreshing data… Showing cached data for now.</p>
           )}
           {queryError && metrics && !isRefreshing && (
-            <p role="status" className="mb-3 text-xs text-warning">Pembaruan gagal; menampilkan data terakhir yang berhasil dimuat.</p>
+            <p role="status" className="mb-3 text-xs text-warning">Refresh failed; showing the last successfully loaded data.</p>
           )}
 
           {isLoading && !metrics ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">Memuat dashboard...</p>
+            <p role="status" className="rounded-[2px] border border-border bg-card py-16 text-center text-sm text-muted-foreground">
+              Loading dashboard...
+            </p>
           ) : null}
 
           {!isLoading && !metrics && !queryError ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">Belum ada data dashboard.</p>
+            <p className="rounded-[2px] border border-border bg-card py-16 text-center text-sm text-muted-foreground">
+              No dashboard data yet.
+            </p>
           ) : null}
 
           {metrics ? (
@@ -206,13 +218,6 @@ export function AdminDashboardWorkbench({
                 metrics={metrics}
                 currency={activeCurrency}
                 locale={activeLocale}
-              />
-              <div
-                className="h-1 w-full bg-repeat-x bg-[length:16px_4px]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, var(--destructive) 0, var(--destructive) 8px, var(--primary) 8px, var(--primary) 16px)",
-                }}
               />
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-8">

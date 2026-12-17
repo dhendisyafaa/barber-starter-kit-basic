@@ -14,7 +14,7 @@ See [feature-inventory.md](./feature-inventory.md) for the audited page, API, na
 - Service catalog with price and duration.
 - Public availability and multi-step booking flow.
 - Booking creation, soft holds, status lifecycle and booking history.
-- Customer account and guest booking access according to the supported authentication flow.
+- Guest booking access with name and phone; customer/member login and self-service accounts are not included.
 - One Admin Dashboard for all administrative operations.
 - Configurable manual payment methods supported by the application.
 - Payment proof upload/review where enabled by the configured manual method.
@@ -22,6 +22,7 @@ See [feature-inventory.md](./feature-inventory.md) for the audited page, API, na
 
 ## Explicitly excluded from Basic
 These modules belong to Premium and must not be shipped in Basic:
+- Customer/member login, registration, self-service accounts, and profile screens. Admin authentication remains required to protect the Admin Dashboard.
 - Membership and loyalty points.
 - Haircut/style inspiration catalog.
 - Careers, vacancies, job applications and applicant documents.
@@ -31,7 +32,7 @@ Premium pages, APIs, UI, services, and schema are excluded from this repository.
 
 ## Technical/product expectations
 - A buyer can customize brand identity (name, tagline, description, colors, logo, contacts and social links) through Site Settings without editing source files.
-- The default presentation uses neutral demo branding and contains no client-specific logos or marketing copy.
+- The default presentation uses neutral demo branding, universal English copy, and contains no client-specific logos or marketing copy.
 - A buyer can customize branches, currency and branch timezone without editing source files.
 - Booking slot generation and conflict detection use the same time interval rules.
 - Concurrent requests cannot create overlapping active bookings for the same staff member.

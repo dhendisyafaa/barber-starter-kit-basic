@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     await requireAdmin(request);
     const params = request.nextUrl.searchParams;
     const rawBranchId = params.get("branchId");
-    const branchId = rawBranchId ? parseUuid(rawBranchId, "ID cabang") : null;
+    const branchId = rawBranchId ? parseUuid(rawBranchId, "branchId") : null;
     const { page, limit, skip } = parsePagination(request);
 
     const barbersQuery = branchId
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       throw new Error("Required barber photo was not parsed");
 
     const branch = await db.orm.public.Branch.first({ id: input.branchId });
-    if (!branch || !branch.isActive) throw notFound("Cabang");
+    if (!branch || !branch.isActive) throw notFound("Branch");
 
     storage = await getBarberPhotoStorage();
     const extension =

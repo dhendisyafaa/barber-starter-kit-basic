@@ -22,11 +22,11 @@ export default async function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 112,
-          background: settings.accentColor,
-          color: "#f5f7fb",
-          fontSize: 360,
-          fontWeight: 800,
+          borderRadius: 24,
+          background: "#1c1917",
+          color: "#f4efe6",
+          fontSize: 320,
+          fontWeight: 600,
           lineHeight: 1,
           position: "relative",
         }}
@@ -35,10 +35,19 @@ export default async function Icon() {
         <div
           style={{
             position: "absolute",
-            bottom: 42,
-            left: 80,
-            right: 80,
-            height: 22,
+            inset: 26,
+            borderRadius: 8,
+            border: `2px solid ${settings.primaryColor}`,
+            opacity: 0.55,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: 62,
+            left: 128,
+            right: 128,
+            height: 8,
             background: settings.primaryColor,
           }}
         />

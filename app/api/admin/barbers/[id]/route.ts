@@ -19,18 +19,18 @@ export async function PATCH(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID capster');
+    const id = parseUuid(rawId, 'barber ID');
     const existing = await db.orm.public.Barber.first({ id });
-    if (!existing) throw notFound('Capster');
+    if (!existing) throw notFound('Barber');
 
     const { input, file, bytes } = await readBarberUpload(request, { requirePhoto: false });
     if (Object.keys(input).length === 0 && !file) {
-      throw validationError('Tidak ada perubahan untuk disimpan');
+      throw validationError('There are no changes to save');
     }
 
     if (input.branchId) {
       const branch = await db.orm.public.Branch.first({ id: input.branchId });
-      if (!branch || !branch.isActive) throw notFound('Cabang');
+      if (!branch || !branch.isActive) throw notFound('Branch');
     }
 
     if (file && bytes) {
@@ -55,7 +55,7 @@ export async function PATCH(
           ...(newPath ? { photoPath: newPath } : {}),
         }),
     );
-    if (!updated) throw notFound('Capster');
+    if (!updated) throw notFound('Barber');
 
     if (storage && oldPath) {
       const { error: cleanupError } = await storage.remove([oldPath]);
@@ -78,10 +78,10 @@ export async function DELETE(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID capster');
+    const id = parseUuid(rawId, 'barber ID');
 
     const existing = await db.orm.public.Barber.first({ id });
-    if (!existing) throw notFound('Capster');
+    if (!existing) throw notFound('Barber');
 
     await db.orm.public.Barber.where({ id }).update({ isActive: false });
     return noContent();

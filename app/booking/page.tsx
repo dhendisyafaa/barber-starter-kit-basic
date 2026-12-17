@@ -8,16 +8,16 @@ import { siteConfig } from "@/lib/site-config";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
-  title: "Booking Jadwal Online",
+  title: "Book an Appointment Online",
   description:
-    "Reservasi kursi dan capster andalan secara online dengan sistem soft-lock 15 menit. Anti double-booking, cepat, dan transparan.",
+    "Reserve your chair and preferred barber online with a 15-minute soft lock. No double bookings, fast and transparent.",
   alternates: {
     canonical: "/booking",
   },
   openGraph: {
-    title: "Booking Jadwal Online",
+    title: "Book an Appointment Online",
     description:
-      "Reservasi kursi dan capster andalan secara online dengan sistem soft-lock 15 menit.",
+      "Reserve your chair and preferred barber online with a 15-minute soft lock.",
     url: "/booking",
     images: [siteConfig.ogImage],
   },
@@ -28,16 +28,14 @@ export default async function BookingPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
-      {/* Header Navigation */}
+    <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
       <Navbar logoUrl={settings.logoUrl} businessName={settings.businessName} />
 
-      {/* Main Content with Suspense Boundary for useSearchParams */}
-      <main id="main-content" className="flex-1 w-full pt-20">
+      <main id="main-content" className="w-full flex-1 pt-[72px]">
         <Suspense
           fallback={
-            <div className="w-full py-32 flex items-center justify-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Memuat Sistem Reservasi ...
+            <div className="flex w-full items-center justify-center py-32 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Loading booking system...
             </div>
           }
         >

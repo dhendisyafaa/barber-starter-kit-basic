@@ -23,16 +23,16 @@ export class AppError extends Error {
   }
 }
 
-export function unauthorized(message = 'Autentikasi diperlukan') {
+export function unauthorized(message = 'Authentication required') {
   return new AppError('UNAUTHORIZED', message, 401);
 }
 
-export function forbidden(message = 'Akses ditolak') {
+export function forbidden(message = 'Access denied') {
   return new AppError('FORBIDDEN', message, 403);
 }
 
 export function notFound(resource = 'Resource') {
-  return new AppError('NOT_FOUND', `${resource} tidak ditemukan`, 404);
+  return new AppError('NOT_FOUND', `${resource} not found`, 404);
 }
 
 export function conflict(message: string) {
@@ -48,13 +48,13 @@ export function validationError(message: string, details?: unknown[]) {
 }
 
 export function payloadTooLarge() {
-  return new AppError('PAYLOAD_TOO_LARGE', 'Ukuran request melebihi batas maksimum', 413);
+  return new AppError('PAYLOAD_TOO_LARGE', 'Request size exceeds the maximum limit', 413);
 }
 
 export function rateLimited(retryAfterSeconds: number) {
   return new AppError(
     'RATE_LIMITED',
-    'Terlalu banyak permintaan. Silakan coba lagi nanti',
+    'Too many requests. Please try again later',
     429,
     undefined,
     { 'Retry-After': String(Math.max(1, retryAfterSeconds)) },
@@ -62,5 +62,5 @@ export function rateLimited(retryAfterSeconds: number) {
 }
 
 export function unsupportedMediaType() {
-  return new AppError('UNSUPPORTED_MEDIA_TYPE', 'Content-Type request tidak didukung', 415);
+  return new AppError('UNSUPPORTED_MEDIA_TYPE', 'Request Content-Type is not supported', 415);
 }

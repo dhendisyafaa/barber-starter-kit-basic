@@ -18,7 +18,7 @@ import type {
 } from './templates';
 
 const SITE_SETTINGS_FALLBACK = {
-  businessName: 'Demo Barbershop',
+  businessName: 'Dhens Barbershop',
   contactEmail: null as string | null,
   currency: DEFAULT_CURRENCY,
 };
@@ -65,12 +65,12 @@ export function createPrismaDeliveryStore(): NotificationDeliveryStore {
 
 function statusLabel(status: string): string {
   const labels: Record<string, string> = {
-    PENDING_PAYMENT: 'Menunggu pembayaran',
-    AWAITING_CONFIRMATION: 'Menunggu verifikasi pembayaran',
-    CONFIRMED: 'Terkonfirmasi',
-    REJECTED: 'Ditolak',
-    COMPLETED: 'Selesai',
-    CANCELLED: 'Dibatalkan',
+    PENDING_PAYMENT: 'Awaiting payment',
+    AWAITING_CONFIRMATION: 'Awaiting payment verification',
+    CONFIRMED: 'Confirmed',
+    REJECTED: 'Rejected',
+    COMPLETED: 'Completed',
+    CANCELLED: 'Cancelled',
   };
   return labels[status] ?? status;
 }
@@ -102,7 +102,7 @@ function buildTemplateData(
     (total, item) => total + item.unitPriceMinorSnapshot,
     0,
   );
-  const locale = 'id-ID';
+  const locale = 'en-US';
   const startsAt = formatInTimeZone(booking.startsAt, timeZone, locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -113,7 +113,7 @@ function buildTemplateData(
     branchName: booking.branch.name,
     branchTimezone: timeZone,
     barberName: booking.barber.name,
-    customerName: booking.customer?.name ?? booking.guestName ?? 'Pelanggan',
+    customerName: booking.customer?.name ?? booking.guestName ?? 'Customer',
     startsAt,
     serviceNames: booking.items.map((item) => item.serviceNameSnapshot).join(', '),
     totalFormatted: formatMoney(totalMinor, currency, locale),

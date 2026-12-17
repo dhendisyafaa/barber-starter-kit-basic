@@ -38,7 +38,7 @@ type BookingQueryClient = {
   };
 };
 
-const BOOKING_CONFLICT_MESSAGE = 'Jadwal capster tidak tersedia pada waktu tersebut';
+const BOOKING_CONFLICT_MESSAGE = 'This barber is not available at that time';
 
 function normalizeStoredCurrency(currency: string | null | undefined): string {
   return normalizeCurrency(currency ?? '') ?? DEFAULT_CURRENCY;
@@ -115,14 +115,14 @@ export async function createBooking(
 
   // 2. Validate branch
   const branch = await db.orm.public.Branch.first({ id: input.branchId });
-  if (!branch || !branch.isActive) throw notFound('Cabang');
+  if (!branch || !branch.isActive) throw notFound('Branch');
   const timeZone = normalizeTimeZone(branch.timezone) ?? DEFAULT_TIMEZONE;
 
   // 3. Validate barber belongs to branch and is active
   const barber = await db.orm.public.Barber.first({ id: input.barberId });
-  if (!barber || !barber.isActive) throw notFound('Capster');
+  if (!barber || !barber.isActive) throw notFound('Barber');
   if (barber.branchId !== input.branchId)
-    throw unprocessable('Capster tidak berada di cabang yang dipilih');
+    throw unprocessable('The barber is not assigned to the selected branch');
 
   // 4. Load services
   const services = await db.orm.public.Service
@@ -131,14 +131,14 @@ export async function createBooking(
     .all();
 
   if (services.length !== input.serviceIds.length) {
-    throw unprocessable('Satu atau lebih layanan tidak ditemukan atau tidak aktif');
+    throw unprocessable('One or more services were not found or are inactive');
   }
 
   // 5. Calculate time range
   const totalDuration = services.reduce((acc, service) => acc + service.durationMinutes, 0);
   const startsAt = new Date(input.startsAt);
   if (Number.isNaN(startsAt.getTime())) {
-    throw unprocessable('Jadwal capster tidak tersedia pada waktu tersebut');
+    throw unprocessable('This barber is not available at that time');
   }
   const endsAt = new Date(startsAt.getTime() + totalDuration * 60 * 1000);
   const holdExpiry = new Date(Date.now() + softLockMinutes * 60 * 1000);
@@ -151,10 +151,10 @@ export async function createBooking(
   try {
     canonicalStart = resolveLocalDateTime(localStart.date, localStart.time, timeZone);
   } catch {
-    throw unprocessable('Jadwal capster tidak tersedia pada waktu tersebut');
+    throw unprocessable('This barber is not available at that time');
   }
   if (canonicalStart.getTime() !== startsAt.getTime()) {
-    throw unprocessable('Jadwal capster tidak tersedia pada waktu tersebut');
+    throw unprocessable('This barber is not available at that time');
   }
 
   const availableSlots = await getAvailableTimeSlots({
@@ -165,12 +165,12 @@ export async function createBooking(
     bufferMinutes,
   });
   if (!availableSlots.includes(localStart.time)) {
-    throw unprocessable('Jadwal capster tidak tersedia pada waktu tersebut');
+    throw unprocessable('This barber is not available at that time');
   }
 
   // 6. Guest validation
   if (!customerId && (!input.guestName || !input.guestPhone)) {
-    throw unprocessable('Nama dan nomor telepon wajib diisi untuk booking tamu');
+    throw unprocessable('Name and phone number are required for guest bookings');
   }
 
   // 7. Check for an existing overlapping booking (including buffer).
@@ -196,7 +196,7 @@ export async function createBooking(
         .forNoKeyUpdate()
         .select('id')
         .first();
-      if (!lockedBarber) throw notFound('Capster');
+      if (!lockedBarber) throw notFound('Barber');
 
       // Re-check conflict inside the locked transaction using the exact same
       // interval semantics as slot generation and the pre-check.
@@ -280,7 +280,7 @@ async function expirePendingHold(bookingId: string, now: Date): Promise<void> {
         bookingId,
         fromStatus: 'PENDING_PAYMENT',
         toStatus: 'CANCELLED',
-        note: 'Soft-lock kedaluwarsa secara otomatis',
+        note: 'Soft lock expired automatically',
       });
     }
   });
@@ -328,14 +328,14 @@ export async function markBookingAwaitingConfirmation(
     !canTransitionBooking(booking.status, 'AWAITING_CONFIRMATION', actor)
   ) {
     throw unprocessable(
-      `Bukti pembayaran hanya dapat diunggah saat status booking adalah PENDING_PAYMENT. Status saat ini: ${booking.status}`,
+      `Payment proof can only be uploaded while the booking status is PENDING_PAYMENT. Current status: ${booking.status}`,
     );
   }
 
   const now = new Date();
   if (booking.holdExpiresAt && booking.holdExpiresAt <= now) {
     await expirePendingHold(bookingId, now);
-    throw unprocessable('Waktu pembayaran telah habis. Booking dibatalkan secara otomatis');
+    throw unprocessable('The payment window has expired. The booking was cancelled automatically');
   }
 
   const updated = await db.transaction(async (tx) => {
@@ -348,16 +348,16 @@ export async function markBookingAwaitingConfirmation(
       !manualPaymentProvider.supportsMethod(paymentOption.method) ||
       !manualPaymentProvider.requiresProof(paymentOption.method)
     ) {
-      throw unprocessable('Metode pembayaran tidak tersedia. Muat ulang pilihan pembayaran.');
+      throw unprocessable('This payment method is not available. Reload the payment options.');
     }
     if (
       paymentOption.method === 'BANK_TRANSFER' &&
       (!paymentOption.bankName || !paymentOption.accountNumber || !paymentOption.accountHolder)
     ) {
-      throw unprocessable('Detail rekening untuk metode pembayaran ini belum lengkap');
+      throw unprocessable('Bank account details for this payment method are incomplete');
     }
     if (paymentOption.method === 'QRIS' && !paymentOption.qrImagePath) {
-      throw unprocessable('QRIS belum memiliki gambar pembayaran yang valid');
+      throw unprocessable('QRIS does not have a valid payment image');
     }
 
     const now = new Date();
@@ -368,14 +368,14 @@ export async function markBookingAwaitingConfirmation(
       )
       .updateAndCount({ status: 'AWAITING_CONFIRMATION' });
     if (claimed !== 1) {
-      throw conflict('Booking sudah diproses atau waktu pembayaran telah habis');
+      throw conflict('This booking has already been processed or the payment window has expired');
     }
 
     await tx.orm.public.BookingStatusEvent.create({
       bookingId,
       fromStatus: 'PENDING_PAYMENT',
       toStatus: 'AWAITING_CONFIRMATION',
-      note: 'Bukti pembayaran diunggah',
+      note: 'Payment proof uploaded',
     });
 
     // Find or create transaction for this booking
@@ -408,7 +408,7 @@ export async function markBookingAwaitingConfirmation(
     }
 
     const destinationSnapshot = manualPaymentProvider.destinationKind(paymentOption.method) === 'bank_account'
-      ? `${paymentOption.bankName} - ${paymentOption.accountNumber} a.n. ${paymentOption.accountHolder}`
+      ? `${paymentOption.bankName} - ${paymentOption.accountNumber} (account holder: ${paymentOption.accountHolder})`
       : `QRIS - ${paymentOption.qrImagePath}`;
     const paymentDraft = {
       amountMinor: transaction.totalAmountMinor,
@@ -452,14 +452,14 @@ export async function confirmCashBooking(
     !canTransitionBooking(booking.status, 'CONFIRMED', actor)
   ) {
     throw unprocessable(
-      `Pembayaran cash hanya dapat dipilih saat status booking adalah PENDING_PAYMENT. Status saat ini: ${booking.status}`,
+      `Cash payment can only be selected while the booking status is PENDING_PAYMENT. Current status: ${booking.status}`,
     );
   }
 
   const now = new Date();
   if (booking.holdExpiresAt && booking.holdExpiresAt <= now) {
     await expirePendingHold(bookingId, now);
-    throw unprocessable('Waktu pembayaran telah habis. Booking dibatalkan secara otomatis');
+    throw unprocessable('The payment window has expired. The booking was cancelled automatically');
   }
 
   return db.transaction(async (tx) => {
@@ -473,7 +473,7 @@ export async function confirmCashBooking(
       !manualPaymentProvider.supportsMethod('CASH') ||
       manualPaymentProvider.requiresProof('CASH')
     ) {
-      throw unprocessable('Metode pembayaran cash tidak tersedia. Muat ulang pilihan pembayaran.');
+      throw unprocessable('Cash payment is not available. Reload the payment options.');
     }
 
     const claimNow = new Date();
@@ -484,14 +484,14 @@ export async function confirmCashBooking(
       )
       .updateAndCount({ status: 'CONFIRMED', holdExpiresAt: null });
     if (claimed !== 1) {
-      throw conflict('Booking sudah diproses atau waktu pembayaran telah habis');
+      throw conflict('This booking has already been processed or the payment window has expired');
     }
 
     await tx.orm.public.BookingStatusEvent.create({
       bookingId,
       fromStatus: 'PENDING_PAYMENT',
       toStatus: 'CONFIRMED',
-      note: 'Booking cash dikonfirmasi otomatis; pembayaran dilakukan di cabang',
+      note: 'Cash booking confirmed automatically; payment is made at the branch',
     });
 
     let transaction = await tx.orm.public.Transaction.first({ bookingId });
@@ -530,14 +530,14 @@ export async function confirmCashBooking(
       paymentOptionId: paymentOption.id,
       method: 'CASH',
       methodLabelSnapshot: paymentOption.label,
-      destinationSnapshot: 'Tunai di cabang saat layanan selesai',
+      destinationSnapshot: 'Cash at the branch when the service is completed',
       status: 'PENDING',
       amountMinor: paymentDraft.amountMinor,
       currency: paymentDraft.currency,
       statusEvents: (events) => events.create({
         fromStatus: null,
         toStatus: 'PENDING',
-        note: 'Menunggu pembayaran tunai di cabang',
+        note: 'Awaiting cash payment at the branch',
       }),
     });
 
@@ -561,7 +561,7 @@ export async function adminUpdateBookingStatus(
 
   if (!canTransitionBooking(booking.status, newStatus, 'ADMIN')) {
     throw unprocessable(
-      `Tidak dapat mengubah status dari ${booking.status} ke ${newStatus}`,
+      `Cannot change status from ${booking.status} to ${newStatus}`,
     );
   }
 
@@ -572,7 +572,7 @@ export async function adminUpdateBookingStatus(
         status: newStatus,
         ...(newStatus === 'CONFIRMED' ? { holdExpiresAt: null } : {}),
       });
-    if (changed !== 1) throw conflict('Status booking sudah berubah. Muat ulang data.');
+    if (changed !== 1) throw conflict('The booking status has changed. Reload the data.');
 
     await tx.orm.public.BookingStatusEvent.create({
       bookingId,
@@ -595,7 +595,7 @@ export async function adminUpdateBookingStatus(
           payment.proofStoragePath,
       ))
     ) {
-      throw unprocessable('Booking tidak memiliki bukti pembayaran yang dapat diverifikasi');
+      throw unprocessable('This booking has no payment proof to verify');
     }
 
     if (!transaction) return;
@@ -638,10 +638,10 @@ export async function adminUpdateBookingStatus(
           actorProfileId,
           note: note ?? (
             paymentTarget === 'VERIFIED'
-              ? 'Pembayaran diverifikasi oleh admin'
+              ? 'Payment verified by admin'
               : newStatus === 'CANCELLED'
-                ? 'Pembayaran dibatalkan karena booking dibatalkan'
-                : 'Bukti pembayaran ditolak oleh admin'
+                ? 'Payment cancelled because the booking was cancelled'
+                : 'Payment proof rejected by admin'
           ),
         }),
       });

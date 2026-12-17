@@ -94,8 +94,7 @@ export function buildSiteStructuredData({
       "@type": "ContactPoint",
       telephone: phone,
       contactType: "reservations",
-      areaServed: "ID",
-      availableLanguage: ["id"],
+      availableLanguage: [siteConfig.language],
     })),
     ...(settings?.contactEmail
       ? [
@@ -103,8 +102,7 @@ export function buildSiteStructuredData({
             "@type": "ContactPoint",
             email: settings.contactEmail,
             contactType: "customer support",
-            areaServed: "ID",
-            availableLanguage: ["id"],
+            availableLanguage: [siteConfig.language],
           },
         ]
       : []),
@@ -126,7 +124,7 @@ export function buildSiteStructuredData({
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             "@id": `${siteConfig.url}/#services`,
-            name: `Layanan ${settings?.businessName ?? siteConfig.name}`,
+            name: `${settings?.businessName ?? siteConfig.name} Services`,
             itemListElement: services.map((service, index) => ({
               "@type": "Offer",
               position: index + 1,
@@ -144,7 +142,7 @@ export function buildSiteStructuredData({
                 provider: { "@id": organizationId },
                 ...(service.durationMinutes > 0
                   ? {
-                      termsOfService: `Durasi layanan ${service.durationMinutes} menit`,
+                      termsOfService: `Service duration ${service.durationMinutes} minutes`,
                     }
                   : {}),
               },
@@ -176,7 +174,6 @@ export function buildSiteStructuredData({
       "@type": "PostalAddress",
       streetAddress: branch.address,
       addressLocality: branch.city,
-      addressCountry: "ID",
     },
     areaServed: branch.city,
     priceRange: currency,

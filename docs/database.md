@@ -11,16 +11,15 @@
 1. Create a Supabase project (or use an isolated test project); copy the project URL, publishable key, and secret key into env vars (see [configuration.md](./configuration.md)).
 2. Copy the PostgreSQL connection string into `DATABASE_URL` (direct connection recommended for migrations; if using a pooler for runtime, keep a direct/admin connection string for migrations).
 3. Configure Auth:
-   - Enable **Google** provider for customer login (customers must be Google-authenticated with verified email; provisioning creates `Profile` role `CUSTOMER` + `Customer` row on first OAuth callback).
-   - Add redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
    - Admin login uses email/password via Supabase Auth (`/admin/login`), gated by `Profile.role = ADMIN`. Create the first admin with `npm run seed:admin` (never via a committed password).
+   - Customer/member login and registration are not part of Basic: there is no Google provider setup, `/auth/callback`, `/login`, `/register`, `/account`, or `/api/customer/*`. Customers book as guests.
 4. Storage buckets (`payment-proofs`, `barber-photos`, `payment-options`, `site-logos`) are created/updated as private buckets by server code when needed, with configured size limits (`5MB`) and allowed MIME types. The secret key must have storage admin permissions.
 
 ### RLS guidance
 
 - If you only expose data through this app's API routes, RLS is defense-in-depth and not required for app correctness. Keep the secret key server-only.
 - If you enable Supabase client-side table reads/writes or expose anon access, enable RLS on every table and add explicit policies; do not assume default RLS protects anything. The repo's schema migration does not create RLS policies. Review `Profile`, `Customer`, `Booking`, `Transaction`, and `Payment` especially.
-- The `proxy.ts` middleware refreshes Supabase sessions for `/account/*`, `/admin/*`, `/api/admin/*`, `/api/customer/*`, `/api/public/bookings/*`.
+- The `proxy.ts` middleware matches only `/admin/:path*`, `/api/admin/:path*`, and `/api/public/bookings/:path*`.
 
 ## Schema and migrations
 
@@ -76,7 +75,7 @@ Live provisioning was **not executed** here because the user's Supabase free-tie
 
 ## Demo seed
 
-`npm run seed:demo` seeds fictional Core-only demo data; `--reset` has hardened production guards (see [demo-data.md](./demo-data.md)). Verified live on local PostgreSQL 15.17 (2026-12-16): first run seeded 2 branches, 4 barbers, 6 services, 2 payment options, 3 customers and 3 bookings; second run was idempotent; `NODE_ENV=production` was refused; `--reset` without `DEMO_SEED_CONFIRM=RESET_DEMO_DATA` was refused; confirmed `--reset` succeeded and restored clean demo state. GitHub Actions CI also seeded demo data on PostgreSQL 18 successfully. Bulk cleanup uses Prisma ORM 8 `.deleteAll()` because `.delete()` removes only one row.
+`npm run seed:demo` seeds fictional Core-only demo data (English/universal copy with `en-US` locale); `--reset` has hardened production guards (see [demo-data.md](./demo-data.md)). Verified live on local PostgreSQL 15.17 (2026-12-16): first run seeded 2 branches, 4 barbers, 6 services, 2 payment options, 3 fictional customer records (no Auth users), and 3 bookings; second run was idempotent; `NODE_ENV=production` was refused; `--reset` without `DEMO_SEED_CONFIRM=RESET_DEMO_DATA` was refused; confirmed `--reset` succeeded and restored clean demo state. GitHub Actions CI also seeded demo data on PostgreSQL 18 successfully. Bulk cleanup uses Prisma ORM 8 `.deleteAll()` because `.delete()` removes only one row.
 
 ## Backup, upgrade and rollback notes
 
@@ -91,4 +90,4 @@ Live provisioning was **not executed** here because the user's Supabase free-tie
 - Verified offline: migration check, contract emission, migration unit tests (`tests/migration-idr.test.mjs`), build/boundary tests, lint/typecheck/unit. Integration tests skip when `TEST_DATABASE_URL` is unset.
 - Verified live on local PostgreSQL 15.17 (2026-12-16): applying all 6 committed migrations and checking the resulting schema, demo seed/idempotency/guarded reset, serial integration tests 9/9 (twice), and public/unauthenticated Next server smoke (pages/APIs, guest booking, cash confirmation, invalid proof type, origin/token/auth negative checks, `noop` + localhost webhook notification paths).
 - Verified in GitHub Actions CI run 49849378047 (Node 24 + PostgreSQL 18): applying all 6 committed migrations to a fresh PostgreSQL 18 database, demo seed and integration tests 9/9.
-- Not verified here: Supabase Auth (Google OAuth callback/customer provisioning, Admin email/password login), live `seed:admin` provisioning, Supabase private Storage buckets/signed-URL expiry/real uploads, and a restore drill. Complete these on an isolated environment before production deployment ([deployment.md](./deployment.md)).
+- Not verified here: Supabase Admin Auth (email/password login/logout), live `seed:admin` provisioning, Supabase private Storage buckets/signed-URL expiry/real uploads, and a restore drill. Complete these on an isolated environment before production deployment ([deployment.md](./deployment.md)).

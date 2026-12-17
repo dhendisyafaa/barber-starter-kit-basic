@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Scissors } from "lucide-react";
+import { ArrowUpRight, Scissors } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
 
@@ -16,7 +16,6 @@ export type HomeBarber = {
 };
 
 export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
-  // Inisialisasi Embla: loop aktif, gunakan plugin AutoScroll (kecepatan bisa diatur via parameter 'speed')
   const [emblaRef] = useEmblaCarousel({ loop: true, dragFree: true }, [
     AutoScroll({ playOnInit: true, speed: 1.5, stopOnInteraction: false }),
   ]);
@@ -24,36 +23,37 @@ export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
   return (
     <section
       id="barbers"
-      className="w-full border-t border-border bg-background py-24"
+      className="w-full border-t border-border bg-background py-20 sm:py-28"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 pb-8 text-center">
-          <h2 className="font-heading text-3xl font-extrabold uppercase tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            Barber Kami
-          </h2>
-          <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Pilih barber yang paling cocok untuk gaya rambutmu.
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-5 border-b border-border pb-8 lg:flex-row lg:items-end">
+          <div>
+            <p className="eyebrow text-accent-ink">Barbers</p>
+            <h2 className="mt-3 font-heading text-4xl font-medium leading-[1.02] text-foreground sm:text-5xl">
+              Our barbers
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-muted-foreground sm:text-base lg:text-right">
+            Choose the barber who best fits your style.
           </p>
         </div>
 
         {barbers.length === 0 ? (
           <p className="border border-border bg-card p-6 text-sm text-muted-foreground">
-            Belum ada barber yang tersedia. Silakan cek kembali nanti.
+            No barbers are available yet. Please check back later.
           </p>
         ) : (
-          /* Area Embla Viewport (Wajib overflow-hidden) */
           <div
-            className="overflow-hidden cursor-grab active:cursor-grabbing"
+            className="cursor-grab overflow-hidden active:cursor-grabbing"
             ref={emblaRef}
           >
-            <div className="flex touch-pan-y ml-[-20px]">
+            <div className="-ml-5 flex touch-pan-y">
               {barbers.map((barber) => (
-                /* Slide Item: Ukuran responsif diatur di sini, margin kiri untuk jarak antar card */
                 <div
                   key={barber.id}
-                  className="min-w-0 flex-[0_0_80%] sm:flex-[0_0_45%] md:flex-[0_0_33.33%] lg:flex-[0_0_20%] pl-[20px]"
+                  className="min-w-0 flex-[0_0_80%] pl-5 sm:flex-[0_0_45%] md:flex-[0_0_33.33%] lg:flex-[0_0_25%]"
                 >
-                  <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-colors hover:border-primary">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[2px] border border-border bg-card transition-colors hover:border-primary">
                     <div className="relative aspect-[4/5] bg-inset">
                       {barber.photoUrl ? (
                         <Image
@@ -65,27 +65,30 @@ export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
                         />
                       ) : (
                         <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-sm text-muted-foreground">
-                          <Scissors className="h-8 w-8 text-primary" />
-                          Foto barber belum tersedia.
+                          <Scissors
+                            className="h-7 w-7 text-accent-ink"
+                            aria-hidden="true"
+                          />
+                          Barber photo not available yet.
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-destructive">
+                    <div className="flex flex-1 flex-col border-t border-border p-5">
+                      <span className="eyebrow text-accent-ink">
                         {barber.branchName}
                       </span>
-                      <h3 className="mt-2 font-heading text-xl font-bold uppercase text-foreground">
+                      <h3 className="mt-2 font-heading text-2xl font-medium leading-tight text-foreground">
                         {barber.name}
                       </h3>
-                      <p className="mt-2 mb-4 min-h-12 text-sm leading-relaxed text-muted-foreground">
-                        {barber.bio ||
-                          "Barber aktif di cabang tersebut."}
+                      <p className="mb-5 mt-2 min-h-12 text-sm leading-relaxed text-muted-foreground">
+                        {barber.bio || "Active barber at this branch."}
                       </p>
                       <Link
                         href={`/booking?branch=${encodeURIComponent(barber.branchId)}`}
-                        className="mt-auto inline-flex self-start border border-primary bg-primary px-4 py-3 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-foreground hover:text-background"
+                        className="mt-auto inline-flex items-center gap-1.5 self-start rounded-[2px] border border-border px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                       >
-                        Booking
+                        Book
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     </div>
                   </article>

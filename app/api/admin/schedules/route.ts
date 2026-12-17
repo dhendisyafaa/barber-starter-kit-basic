@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     const rawEntityId = params.get('entityId');
     const entityId = rawEntityId ? parseUuid(rawEntityId, 'entityId') : null;
     if (type && type !== 'branch' && type !== 'barber') {
-      throw validationError('type harus branch atau barber');
+      throw validationError('type must be branch or barber');
     }
 
     if (type === 'branch') {
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     await requireAdmin(request);
     const body = await readJson(request);
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      throw validationError('Body request harus berupa objek JSON');
+      throw validationError('Request body must be a JSON object');
     }
     const { scheduleType, ...rest } = body as { scheduleType?: string; [key: string]: unknown };
 
@@ -72,13 +72,13 @@ export async function POST(request: NextRequest) {
       const input = createBranchScheduleSchema.parse(rest);
 
       const branch = await db.orm.public.Branch.first({ id: input.branchId });
-      if (!branch) throw notFound('Cabang');
+      if (!branch) throw notFound('Branch');
 
       const existing = await db.orm.public.BranchSchedule.first({
         branchId: input.branchId,
         dayOfWeek: input.dayOfWeek,
       });
-      if (existing) throw conflict('Jadwal untuk cabang dan hari tersebut sudah ada');
+      if (existing) throw conflict('A schedule for that branch and day already exists');
 
       const schedule = await db.orm.public.BranchSchedule.create(input);
       return created(schedule);
@@ -88,19 +88,19 @@ export async function POST(request: NextRequest) {
       const input = createBarberScheduleSchema.parse(rest);
 
       const barber = await db.orm.public.Barber.first({ id: input.barberId });
-      if (!barber) throw notFound('Capster');
+      if (!barber) throw notFound('Barber');
 
       const existing = await db.orm.public.BarberSchedule.first({
         barberId: input.barberId,
         dayOfWeek: input.dayOfWeek,
       });
-      if (existing) throw conflict('Jadwal untuk capster dan hari tersebut sudah ada');
+      if (existing) throw conflict('A schedule for that barber and day already exists');
 
       const schedule = await db.orm.public.BarberSchedule.create(input);
       return created(schedule);
     }
 
-    throw validationError('scheduleType harus "branch" atau "barber"');
+    throw validationError('scheduleType must be "branch" or "barber"');
   } catch (error) {
     return handleError(error);
   }

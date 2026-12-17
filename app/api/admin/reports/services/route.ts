@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     let branchId: string | undefined;
     if (rawBranchId && rawBranchId !== 'all') {
       const parsed = z.string().uuid().safeParse(rawBranchId);
-      if (!parsed.success) throw validationError('branchId tidak valid');
+      if (!parsed.success) throw validationError('Invalid branchId');
       branchId = parsed.data;
     }
 

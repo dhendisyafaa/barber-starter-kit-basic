@@ -10,16 +10,16 @@ export async function GET(request: NextRequest) {
   try {
     enforceRateLimit(request, 'availability', RATE_LIMITS.publicAvailability);
     const params = request.nextUrl.searchParams;
-    const branchId = parseUuid(params.get('branchId') ?? '', 'ID cabang');
-    const barberId = parseUuid(params.get('barberId') ?? '', 'ID capster');
+    const branchId = parseUuid(params.get('branchId') ?? '', 'branchId');
+    const barberId = parseUuid(params.get('barberId') ?? '', 'barberId');
     const date = params.get('date') ?? '';
     const durationMinutes = Number(params.get('durationMinutes'));
 
     if (!isValidDateKey(date)) {
-      throw validationError('Tanggal harus berformat YYYY-MM-DD');
+      throw validationError('Date must use the YYYY-MM-DD format');
     }
     if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 600) {
-      throw validationError('Durasi booking tidak valid');
+      throw validationError('Invalid booking duration');
     }
 
     const slots = await getAvailableTimeSlots({ branchId, barberId, date, durationMinutes });

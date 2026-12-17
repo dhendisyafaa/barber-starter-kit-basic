@@ -18,11 +18,11 @@ Defined in `lib/notifications/templates.ts` (`NOTIFICATION_EVENT_MATRIX`, `NOTIF
 | `payment_rejected` | customer | Admin transition to `REJECTED` (paired with booking rejection) | Yes |
 | `hold_expired` | customer | Lazy expiry detected on cash-confirm/proof-upload request | Yes |
 
-Guest bookings without a `Customer` account (or customers without an email) produce no customer email; the dispatcher returns `no_recipient` without claiming/sending. Admin notifications are sent only when an admin email is configured (`NOTIFICATION_ADMIN_EMAIL` or Site Settings `contactEmail`).
+Public bookings are guest-only and have no `Customer` account/email record, so customer-recipient events resolve to no recipient; the dispatcher returns `no_recipient` without claiming/sending. Admin notifications are sent only when an admin email is configured (`NOTIFICATION_ADMIN_EMAIL` or Site Settings `contactEmail`).
 
-## Templates and localization
+## Templates and wording
 
-- Plain-text Indonesian templates are in `lib/notifications/templates.ts` (`SUBJECTS`, `renderNotificationTemplate`). Buyers can edit subject/body copy there; placeholders include business name, status label, branch, barber, booking time formatted in the **branch IANA timezone**, services, total formatted in the configured **currency/locale**, and a booking link.
+- Plain-text universal English templates are in `lib/notifications/templates.ts` (`SUBJECTS`, `renderNotificationTemplate`). Buyers can edit subject/body copy there; placeholders include business name, status label, branch, barber, booking time formatted in the **branch IANA timezone**, services, total formatted in the configured **currency/locale**, and a booking link.
 - Template data is built server-side from the committed booking/transaction/site settings snapshot in `lib/notifications/service.ts`; message rendering is deterministic and pure (unit-testable without DB).
 
 ## Configuration (server-only)

@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckerboardDivider } from "./checkerboard-divider";
 import type { SiteSettingsData } from "@/lib/site-settings-types";
 
 export function Footer({
@@ -17,42 +16,38 @@ export function Footer({
     | "contactEmail"
     | "instagramUrl"
     | "tiktokUrl"
-    | "facebookUrl"
     | "whatsappUrl"
   >;
 }) {
   return (
-    <footer className="w-full bg-card border-t border-border relative">
-      {/* Top Crimson Racing Stripe Divider */}
-      <CheckerboardDivider variant="crimson" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+    <footer className="relative w-full border-t border-border bg-card">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+        <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Col 1: Brand Info & Socials */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-8 h-8 overflow-hidden border border-border bg-background shrink-0">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[2px] border border-border bg-background">
                 <Image
                   src={settings.logoUrl}
                   alt={settings.businessName}
                   fill
                   unoptimized
-                  className="object-cover"
+                  className="object-contain p-1"
                 />
               </div>
-              <span className="font-heading text-lg font-bold uppercase tracking-wider text-foreground">
+              <span className="font-heading text-xl font-medium text-foreground">
                 {settings.businessName}
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {settings.description}
             </p>
 
             {settings.contactPhone && (
               <a
                 href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 {settings.contactPhone}
               </a>
@@ -60,14 +55,14 @@ export function Footer({
             {settings.contactEmail && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 {settings.contactEmail}
               </a>
             )}
 
             {/* Social Media Icons */}
-            <div className="flex items-center gap-4 mt-2">
+            <div className="mt-2 flex items-center gap-4">
               {settings.instagramUrl && (
                 <a
                   href={settings.instagramUrl}
@@ -76,7 +71,7 @@ export function Footer({
                   aria-label="Instagram"
                 >
                   <svg
-                    className="w-5 h-5 text-muted-foreground hover:text-destructive transition-colors"
+                    className="w-5 h-5 text-muted-foreground transition-colors hover:text-accent-ink"
                     role="img"
                     viewBox="0 0 24 24"
                     xmlns="http://www.w3.org/2000/svg"
@@ -95,7 +90,7 @@ export function Footer({
                   aria-label="TikTok"
                 >
                   <svg
-                    className="w-5 h-5 text-muted-foreground hover:text-destructive transition-colors"
+                    className="w-5 h-5 text-muted-foreground transition-colors hover:text-accent-ink"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                   >
@@ -111,7 +106,7 @@ export function Footer({
                   aria-label="WhatsApp"
                 >
                   <svg
-                    className="w-5 h-5 text-muted-foreground hover:text-destructive transition-colors"
+                    className="w-5 h-5 text-muted-foreground transition-colors hover:text-accent-ink"
                     role="img"
                     viewBox="0 0 24 24"
                     xmlns="http://www.w3.org/2000/svg"
@@ -122,104 +117,86 @@ export function Footer({
                   </svg>
                 </a>
               )}
-              {settings.facebookUrl && (
-                <a
-                  href={settings.facebookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  className="flex h-5 w-5 items-center justify-center text-sm font-bold text-muted-foreground transition-colors hover:text-destructive"
-                >
-                  <span aria-hidden="true">f</span>
-                </a>
-              )}
             </div>
           </div>
 
-          {/* Col 2: Cabang */}
+          {/* Col 2: Branches */}
           <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:pl-8">
-            <span className="font-heading text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              CABANG
-            </span>
+            <span className="eyebrow text-foreground">Branches</span>
 
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Alamat dan jam operasional terbaru mengikuti data cabang aktif.
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Addresses and opening hours follow the latest active branch data.
             </p>
             <Link
               href="/branches"
-              className="text-xs font-bold uppercase tracking-wider text-foreground hover:text-primary"
+              className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent-ink transition-colors hover:text-foreground"
             >
-              Lihat semua cabang →
+              View all branches →
             </Link>
           </div>
 
-          {/* Col 3: Jam Operasional */}
+          {/* Col 3: Opening Hours */}
           <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:pl-8">
-            <span className="font-heading text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              JAM BUKA CABANG
-            </span>
+            <span className="eyebrow text-foreground">Branch Hours</span>
 
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Jadwal tiap cabang dapat berbeda. Lihat detailnya sebelum
-              berkunjung.
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Hours may vary by branch. Check the details before visiting.
             </p>
             <Link
               href="/branches"
-              className="text-xs font-bold uppercase tracking-wider text-foreground hover:text-primary"
+              className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent-ink transition-colors hover:text-foreground"
             >
-              Cek jadwal cabang →
+              Check branch hours →
             </Link>
           </div>
 
           {/* Col 4: Quick Links */}
           <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:pl-8">
-            <span className="font-heading text-sm font-bold uppercase tracking-wider text-foreground">
-              AKSES CEPAT
-            </span>
+            <span className="eyebrow text-foreground">Quick Links</span>
 
-            <div className="flex flex-col gap-2.5 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex flex-col gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em]">
               <Link
                 href="/services"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                Daftar Layanan & Harga
+                Services &amp; Pricing
               </Link>
               <a
                 href="#booking-info"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                Cara Booking Online
+                How Online Booking Works
               </a>
               <Link
                 href="/#barbers"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                Capster
+                Barbers
               </Link>
               <Link
                 href="/branches"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                Lokasi Cabang
+                Branch Locations
               </Link>
               <Link
                 href="/booking"
-                className="text-destructive hover:underline font-bold mt-2 inline-flex items-center gap-1"
+                className="mt-2 inline-flex items-center gap-1.5 text-accent-ink transition-colors hover:text-foreground"
               >
-                <span>Pesan Kursi Sekarang</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Book a Chair Now</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted-foreground md:flex-row">
           <p>
             &copy; {new Date().getFullYear()} {settings.businessName}. All rights
             reserved.
           </p>
-          <div className="flex items-center gap-6 font-semibold uppercase text-[11px]">
+          <div className="flex items-center gap-6 text-[11px] font-semibold uppercase tracking-[0.14em]">
             <span>{settings.tagline}</span>
           </div>
         </div>

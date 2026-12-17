@@ -8,7 +8,7 @@ This guide takes a new developer from a clean checkout to a running Basic instal
 - **PostgreSQL 18** (the Prisma config requires `postgres18` capabilities; CI uses `postgres:18-alpine`).
 - **Supabase project** (free tier is sufficient for evaluation) with a PostgreSQL connection string, project URL, publishable key, and server secret key.
 - npm (lockfile-based install). Git.
-- Optional: Google OAuth client configured in Supabase Auth if you want customer Google sign-in.
+- No Google OAuth client is needed: Basic has no customer/member login or registration. Only Admin email/password Sign In is used, provisioned with `npm run seed:admin`.
 
 ## 1. Clean install
 
@@ -20,7 +20,7 @@ Use `npm ci` (lockfile) or `npm install` only when intentionally changing depend
 
 ## 2. Configure environment
 
-Create `.env.local` (gitignored) or set environment variables in your host. Minimum local set:
+Copy `.env.example` to `.env.local` (gitignored) or set environment variables in your host. Minimum local set:
 
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/barber_dev
@@ -43,10 +43,9 @@ See [configuration.md](./configuration.md) for the complete variable reference (
 
 ## 3. Prepare Supabase Auth and Storage
 
-1. In Supabase Dashboard → Authentication → Providers, enable **Google** and add your authorized redirect URL: `http://localhost:3000/auth/callback` (and the production equivalent `https://your-domain/auth/callback`).
-2. Copy the project URL, publishable key, and secret key into environment variables above. `SUPABASE_SECRET_KEY` is used only server-side for admin seeding and private Storage buckets.
-3. Storage buckets are created/verified on demand by server code (private `payment-proofs`, `barber-photos`, `payment-options`, `site-logos` with size/MIME policies). You do not need to pre-create them; the service-role key must be able to manage buckets.
-4. Customer sign-in uses Supabase Google OAuth. Admin sign-in uses Supabase email/password; the first admin is provisioned with `npm run seed:admin`.
+1. Copy the project URL, publishable key, and secret key into environment variables above. `SUPABASE_SECRET_KEY` is used only server-side for admin seeding and private Storage buckets.
+2. Storage buckets are created/verified on demand by server code (private `payment-proofs`, `barber-photos`, `payment-options`, `site-logos` with size/MIME policies). You do not need to pre-create them; the service-role key must be able to manage buckets.
+3. Admin sign-in uses Supabase email/password at `/admin/login`; the first admin is provisioned with `npm run seed:admin`. There is no customer/member login, registration, account page, or OAuth callback in Basic (`/login`, `/register`, `/account`, `/auth/callback`, and `/api/customer/*` return `404`).
 
 ## 4. Apply database migrations
 
@@ -100,7 +99,7 @@ This creates/updates the Supabase Auth user (email confirmed) and creates/promot
 npm run dev
 ```
 
-Open `http://localhost:3000` for the public site, `http://localhost:3000/booking` for booking, `/login` for customer Google sign-in, and `/admin/login` for admin sign-in. In development `NOTIFICATION_EMAIL_PROVIDER=noop` is the default, so no real emails are sent.
+Open `http://localhost:3000` for the public site, `http://localhost:3000/booking` for guest booking, and `/admin/login` for Admin sign-in. In development `NOTIFICATION_EMAIL_PROVIDER=noop` is the default, so no real emails are sent.
 
 ## 8. Verify before shipping changes
 
@@ -117,7 +116,7 @@ With an isolated PostgreSQL and `TEST_DATABASE_URL` set, also run `npm run test:
 
 ## What is verified in this repository/workspace
 
-- Offline checks: clean `npm ci --ignore-scripts` with peer dependencies resolved and `--legacy-peer-deps` disabled (960 packages added, 967 audited, 0 vulnerabilities), `npm run test:unit` (78/78), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build`, `npm run test:basic-boundary` (3/3), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
-- Local PostgreSQL 15.17 (2026-12-16): applied all 6 committed migrations, ran demo seed/idempotent rerun/guarded reset, `npm run test:integration` 9/9 (serial, twice), and public/unauthenticated server smoke on `npm run start` (pages/APIs, guest booking/cash, invalid-proof validation, auth/origin negatives, notification `noop` and localhost webhook).
+- Offline checks (2026-12-17, after redesign/customer-auth removal/English conversion): `npm run test:unit` (77/77), `npm run typecheck`, `npm run lint` (0 errors/2 benign warnings), `npm run build` (41 route entries; removed auth routes absent), `npm run test:basic-boundary` (4/4). Earlier verified: clean `npm ci --ignore-scripts` with peer dependencies resolved and `--legacy-peer-deps` disabled (960 packages added, 967 audited, 0 vulnerabilities), `npx prisma migration check`, `npm audit` (0 vulnerabilities).
+- Local PostgreSQL 15.17 (2026-12-17, guest-only/English): serial `npm run test:integration` 8/8 and production `next start` smoke (`/`, `/services`, `/branches`, `/booking`, `/admin/login`, manifest/SEO/assets and public APIs return 200 with English copy; `/admin` redirects 307 to `/admin/login`; unauthenticated Admin API 401; removed `/login`, `/register`, `/account`, `/auth/callback`, `/api/auth/logout`, and `/api/customer/*` return 404). Earlier 2026-12-16 baseline applied all 6 committed migrations, ran demo seed/idempotent rerun/guarded reset, integration 9/9 (serial, twice), and guest booking/cash/validation/origin/token/notification smoke.
 - GitHub Actions CI run 49849378047 (Node 24 + PostgreSQL 18): passed clean install without `--legacy-peer-deps`, audit, contract/migration check, lint, typecheck, unit 78/78, production build, boundary 3/3, applying all 6 migrations to `postgres:18-alpine`, demo seed and integration 9/9.
-- **Not verified here:** Supabase Auth (Google OAuth, Admin email/password login), `seed:admin` live provisioning, Supabase private Storage/signed URLs/real uploads, Playwright E2E and the live deployed environment. Follow the steps above on an isolated environment and complete the [deployment.md](./deployment.md) checklist before going live.
+- **Not verified here:** Supabase Admin Auth (email/password login/logout), `seed:admin` live provisioning, Supabase private Storage/signed URLs/real uploads, Playwright E2E and the live deployed environment. Follow the steps above on an isolated environment and complete the [deployment.md](./deployment.md) checklist before going live.

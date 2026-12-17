@@ -11,16 +11,16 @@ import { siteConfig } from "@/lib/site-config";
 const SERVICES_PAGE_SIZE = 9;
 
 export const metadata: Metadata = {
-  title: "Layanan & Harga Potong Rambut Pria",
+  title: "Services & Pricing",
   description:
-    "Jelajahi layanan barbershop, harga, dan estimasi durasi sebelum membuat booking.",
+    "Explore barbershop services, prices, and estimated durations before booking.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "Layanan & Harga Barbershop",
+    title: "Barbershop Services & Pricing",
     description:
-      "Haircut, fade, pompadour, grooming, dan perawatan pria dengan harga transparan.",
+      "Haircuts, fades, grooming, and personal care with transparent pricing.",
     url: "/services",
     images: [siteConfig.ogImage],
   },

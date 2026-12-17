@@ -35,20 +35,23 @@ export function StepDateTime({
   const today = getLocalDateKey(new Date(), timeZone);
 
   return (
-    <section id="step-jadwal" className="flex flex-col gap-4">
+    <section id="step-jadwal" className="flex flex-col gap-5">
       <div className="flex items-center gap-3 border-b border-border pb-3">
-        <span className="flex h-7 w-7 items-center justify-center bg-foreground font-heading text-sm font-bold text-background">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-primary/40 font-heading text-sm font-medium text-accent-ink">
           4
         </span>
-        <h2 className="font-heading text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
-          PILIH TANGGAL & JAM
+        <h2 className="font-heading text-2xl font-medium uppercase tracking-tight text-foreground">
+          CHOOSE A DATE &amp; TIME
         </h2>
       </div>
 
-      <label className="max-w-sm text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        Tanggal booking
+      <label className="block max-w-sm text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        Booking date
         <span className="relative mt-2 block">
-          <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+          <CalendarDays
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent-ink"
+            aria-hidden="true"
+          />
           <input
             type="date"
             required
@@ -58,67 +61,67 @@ export function StepDateTime({
               onSelectDate(event.target.value);
               onSelectTime("");
             }}
-            className="w-full border border-border bg-card py-3 pl-10 pr-3 text-sm text-foreground outline-none focus:border-primary"
+            className="w-full rounded-[2px] border border-border bg-card py-2.5 pl-10 pr-3 text-sm text-foreground outline-none transition-colors focus:border-primary"
           />
         </span>
       </label>
 
-      <div className="border border-border bg-card p-4">
-        <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
-          <Clock className="h-4 w-4 text-primary" />
-          Slot booking
+      <div className="rounded-[2px] border border-border bg-card p-5">
+        <h3 className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">
+          <Clock className="h-4 w-4 text-accent-ink" aria-hidden="true" />
+          Available slots
         </h3>
         {isLoading ? (
           <p
             role="status"
-            className="border border-subtle bg-background p-4 text-sm text-foreground"
+            className="rounded-[2px] border border-border bg-background p-4 text-sm text-muted-foreground"
           >
-            Memeriksa slot untuk {selectedServiceCount} layanan dengan total
-            durasi {totalDurationMinutes} menit…
+            Checking slots for {selectedServiceCount} {selectedServiceCount === 1 ? "service" : "services"} with a total
+            duration of {totalDurationMinutes} minutes…
           </p>
         ) : availabilityError ? (
           <div
             role="alert"
-            className="border-2 border-destructive bg-destructive/10 p-4 text-sm text-destructive"
+            className="rounded-[2px] border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
           >
-            <p className="flex items-center gap-2 font-bold uppercase">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              Jadwal gagal diperiksa
+            <p className="flex items-center gap-2 font-bold uppercase tracking-wide">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Failed to check availability
             </p>
             <p className="mt-2">{availabilityError}</p>
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 border border-destructive bg-destructive/15 px-3 py-2 font-bold text-foreground hover:bg-destructive/20"
+              className="mt-3 rounded-[2px] border border-destructive bg-transparent px-3 py-2 text-xs font-bold text-destructive transition-colors hover:bg-destructive/10"
             >
-              Coba lagi
+              Try again
             </button>
           </div>
         ) : !canCheckAvailability ? (
           <p
             role="status"
-            className="border border-subtle bg-background p-4 text-sm text-foreground"
+            className="rounded-[2px] border border-border bg-background p-4 text-sm text-muted-foreground"
           >
-            Pilih cabang, capster, dan minimal satu layanan untuk memeriksa
-            slot booking.
+            Choose a branch, a barber, and at least one service to check
+            available booking slots.
           </p>
         ) : availableTimes.length === 0 ? (
           <div
             role="status"
-            className="border-2 border-destructive bg-destructive/10 p-4 text-sm text-destructive"
+            className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
           >
-            <p className="flex items-center gap-2 font-bold uppercase">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              Tidak ada slot tersedia
+            <p className="flex items-center gap-2 font-bold uppercase tracking-wide">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              No slots available
             </p>
             <p className="mt-2">
-              Tidak ada jadwal yang cocok untuk tanggal ini dengan durasi total{" "}
-              {totalDurationMinutes} menit ({selectedServiceCount} layanan).
-              Jadwal dapat penuh, capster tidak bertugas, atau durasi layanan
-              tidak muat dalam jam operasional.
+              There are no matching times for this date with a total duration of{" "}
+              {totalDurationMinutes} minutes ({selectedServiceCount} {selectedServiceCount === 1 ? "service" : "services"}).
+              The schedule may be full, the barber may not be working, or the
+              services may not fit within opening hours.
             </p>
             <p className="mt-2 font-semibold">
-              Pilih tanggal atau capster lain, atau kurangi layanan.
+              Choose another date or barber, or select fewer services.
             </p>
           </div>
         ) : (
@@ -129,10 +132,10 @@ export function StepDateTime({
                 key={time}
                 onClick={() => onSelectTime(time)}
                 aria-pressed={selectedTime === time}
-                className={`border px-4 py-2.5 text-sm font-bold ${
+                className={`rounded-[2px] border px-4 py-2.5 text-sm font-semibold tabular-nums transition-colors ${
                   selectedTime === time
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-subtle bg-background text-foreground hover:border-primary"
+                    : "border-border bg-background text-foreground hover:border-primary"
                 }`}
               >
                 {time}

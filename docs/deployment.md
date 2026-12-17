@@ -2,15 +2,14 @@
 
 This checklist covers taking Basic from a local checkout to a production deployment. The app is a standard Next.js 16 App Router application that can run on Vercel or any Node 24 LTS host (`npm run build` then `npm run start`) alongside a PostgreSQL 18 database and a Supabase project for Auth/Storage. It is **not tied to Vercel**.
 
-> Verification status in this workspace (2026-12-16): offline checks passed (`lint`, `typecheck`, `test:unit` 78/78, `build`, `test:basic-boundary` 3/3, `prisma migration check`, `audit` 0 vulnerabilities). Local PostgreSQL 15.17 live checks also passed: 6 migrations applied/schema verified, demo seed/idempotent rerun/guarded reset, serial integration tests 9/9 twice, and `next start` public/unauthenticated smoke (guest booking/cash, validation, auth/origin negatives, notification `noop` and localhost webhook). GitHub Actions CI run 49849378047 passed on Node 24 + PostgreSQL 18 (clean install without `--legacy-peer-deps`, audit, contract/migration check, lint, typecheck, unit 78/78, build, boundary 3/3, applying all 6 migrations to `postgres:18-alpine`, demo seed and integration 9/9). **Not verified here:** Supabase Auth/Google OAuth/Admin login/`seed:admin` provisioning, Supabase private Storage/signed URLs/real uploads, browser E2E and the live deployed environment — complete every item below on a staging/isolated deployment and record the results before going live.
+> Verification status in this workspace (2026-12-17): offline checks passed (`lint` 0 errors/2 warnings, `typecheck`, `test:unit` 77/77, `build` 41 route entries, `test:basic-boundary` 4/4; earlier `prisma migration check` and `audit` 0 vulnerabilities). Local PostgreSQL 15.17 live checks: current guest-only/English serial integration 8/8 and production `next start` smoke (English public pages/Admin login/public APIs 200, `/admin` 307 to `/admin/login`, unauthenticated Admin API 401, removed customer/member routes 404); earlier baseline verified 6 migrations/schema, demo seed/idempotent rerun/guarded reset, integration 9/9 twice and guest booking/payment/notification paths. **Not verified here:** Supabase Admin Auth/`seed:admin` provisioning, Supabase private Storage/signed URLs/real uploads, browser E2E and the live deployed environment — complete every item below on a staging/isolated deployment and record the results before going live.
 
 ## 1. External services you must own
 
 | Service | Why | Required configuration |
 | --- | --- | --- |
 | PostgreSQL 18 | Primary application database (contract requires `postgres18` + `postgresDriver`) | `DATABASE_URL` (server only). Direct connection recommended for migrations; poolers acceptable for runtime if prepared statements are compatible. |
-| Supabase project | Auth (Google OAuth for customers, email/password for Admin) and private Storage buckets | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (server only). |
-| Google Cloud OAuth client | Customer sign-in / registration (Google-only customer auth) | Configured in Supabase Auth → Providers → Google; authorized redirect URL `https://<domain>/auth/callback`. |
+| Supabase project | Auth (email/password for Admin only) and private Storage buckets | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (server only). |
 | Email notification destination (optional) | Transactional notifications | `NOTIFICATION_EMAIL_PROVIDER` (`noop` default) or `webhook` + `NOTIFICATION_EMAIL_WEBHOOK_URL`/`_TOKEN`; see [configuration.md](./configuration.md) and [notifications.md](./notifications.md). No vendor is hardcoded. |
 | Hosting / process manager | Serves Next.js | Node 24 LTS; TLS termination; set all runtime env vars. |
 
@@ -19,8 +18,7 @@ No payment gateway service is required — Basic ships manual payment methods on
 ## 2. Provision the production environment
 
 - [ ] Create production PostgreSQL 18 database and take an initial backup/snapshot.
-- [ ] Create a Supabase project. In Authentication → URL Configuration, set Site URL to `https://<domain>` and add redirect `https://<domain>/auth/callback` (plus localhost redirect only for local dev).
-- [ ] Enable Google provider in Supabase Auth with your Google OAuth credentials.
+- [ ] Create a Supabase project; Admin sign-in uses email/password via Supabase Auth. No customer/member OAuth provider or `/auth/callback` redirect is required because `/login`, `/register`, and `/account` are removed.
 - [ ] Confirm `SUPABASE_SECRET_KEY` is only set on the server (never `NEXT_PUBLIC_*`, never committed); rotate any credentials used during setup.
 - [ ] Set `NEXT_PUBLIC_APP_URL=https://<domain>`.
 - [ ] Set `NOTIFICATION_EMAIL_PROVIDER=noop` until you intentionally configure delivery, or configure the webhook endpoint with HTTPS and a secret token.
@@ -51,7 +49,7 @@ Use a CI artifact/release process; never run ad-hoc commands from a laptop again
 - [ ] **Optional demo data:** do NOT seed fictional demo data into production. `npm run seed:demo` is intended for isolated demo/staging environments and refuses production-looking DBs/envs, but treat it as non-production only. See [demo-data.md](./demo-data.md).
 - [ ] **First Admin:** configure `ADMIN_EMAIL` and a strong unique `ADMIN_PASSWORD` (≥ 12 chars) in a secure shell/CI secret environment with production `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, then run `npm run seed:admin`. This creates/updates the Supabase Auth user (email confirmed) and promotes its `Profile` to `ADMIN`.
 - [ ] Sign in at `https://<domain>/admin/login`, then rotate the admin password in Supabase Auth and remove `ADMIN_PASSWORD` from the shell/session history. `seed:admin` does not create a default password.
-- [ ] Confirm non-admin users are redirected from `/admin` to `/admin/login` and Admin APIs return `401`/`403` when unauthenticated or customer-role.
+- [ ] Confirm non-admin users are redirected from `/admin` to `/admin/login` and Admin APIs return `401`/`403` when unauthenticated or non-admin.
 
 ## 5. Configure business data in Admin
 
@@ -73,7 +71,7 @@ Use a CI artifact/release process; never run ad-hoc commands from a laptop again
 - [ ] Configure PostgreSQL backups (PITR/managed snapshots) and test a restore on a separate database.
 - [ ] Export/backup Storage buckets on a schedule (database backups do not include Supabase Storage objects).
 - [ ] Monitor server logs for sanitized error entries (no secrets logged); set up uptime checks on `/` and `/api/public/services`.
-- [ ] Confirm no Premium routes/navigation/assets exist in the deployed build (`/careers`, `/haircut-models`, `/api/public/membership`, etc. return 404).
+- [ ] Confirm no Premium routes/navigation/assets exist in the deployed build (`/careers`, `/haircut-models`, `/api/public/membership`, etc. return 404) and removed customer/member auth routes (`/login`, `/register`, `/account`, `/auth/callback`, `/api/customer/*`, `/api/auth/logout`) return 404.
 
 ## 7. Pre-launch verification
 
@@ -95,10 +93,10 @@ E2E_FULL_STACK=true npm run test:e2e
 ```
 
 - [ ] Smoke test manually: browse `/`, `/branches`, `/services`; check mobile layout and keyboard/skip link.
-- [ ] Create a guest booking -> select cash -> confirm status; create another -> upload proof -> Admin verifies/rejects; verify customer `/account` view.
+- [ ] Create a guest booking -> select cash -> confirm status; create another -> upload proof -> Admin verifies/rejects. Verify all public/booking copy is English and no customer/member login UI appears.
 - [ ] Verify booking buffer/expiry/conflict behavior and notes in [booking-lifecycle.md](./booking-lifecycle.md).
 - [ ] Verify email/notification behavior is either intentionally `noop` or delivered through your configured adapter (no default provider sends mail).
-- [ ] Check Admin login/logout, customer Google login, and that non-admin cannot open Admin pages or APIs.
+- [ ] Check Admin login/logout and that non-admin users cannot open Admin pages or APIs.
 - [ ] Verify currency/timezone display for a non-`Asia/Jakarta` branch if used.
 - [ ] Verify backup/restore and rollback steps.
 
@@ -112,4 +110,4 @@ E2E_FULL_STACK=true npm run test:e2e
 
 ## 9. Owner/release blockers
 
-Before commercial distribution, resolve [licensing.md](./licensing.md) (product license TBD), [release.md](./release.md) (pricing/license/support policy and final brand), and confirm `LICENSE`/notices are included. PostgreSQL 18 migrations/seed/integration and GitHub Actions CI are verified in run 49849378047; Supabase Auth/Storage, browser E2E, the live deployed environment checks above and owner decisions remain unresolved.
+Before commercial distribution, review [licensing.md](./licensing.md) and the proprietary [LICENSE](../LICENSE) with legal counsel, resolve [release.md](./release.md) (pricing/support policy and final brand), and confirm `LICENSE`/notices are included. PostgreSQL 18 migrations/seed/integration and GitHub Actions CI are verified in run 49849378047; Supabase Auth/Storage, browser E2E, the live deployed environment checks above and owner decisions remain unresolved.

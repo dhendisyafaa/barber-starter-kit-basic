@@ -16,7 +16,7 @@ import test, { after, before } from "node:test";
 import "./support/ts-alias-loader.mjs";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
-const skip = testDatabaseUrl ? false : "TEST_DATABASE_URL tidak diset; integration test dilewati";
+const skip = testDatabaseUrl ? false : "TEST_DATABASE_URL is not set; integration test skipped";
 
 let db;
 let createBooking;

@@ -148,7 +148,7 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       field("timezone", "Timezone (IANA)", "text", false, "Asia/Jakarta"),
       field("isActive", "Active", "checkbox"),
     ],
-    archiveLabel: "Arsipkan cabang",
+    archiveLabel: "Archive branch",
   },
   services: {
     title: "Services",
@@ -193,10 +193,10 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
   barbers: {
     title: "Barbers",
     description:
-      "Kelola profil capster, cabang, dan foto yang diunggah langsung.",
+      "Manage barber profiles, branches, and directly uploaded photos.",
     endpoint: "/api/admin/barbers",
     columns: [
-      { key: "photoUrl", label: "Foto" },
+      { key: "photoUrl", label: "Photo" },
       { key: "name", label: "Name" },
       { key: "branch.name", label: "Branch" },
       { key: "bio", label: "Bio" },
@@ -206,13 +206,13 @@ const configs: Record<ConfiguredResource, ResourceConfig> = {
       branchField(),
       field("name", "Name", "text", true),
       field("bio", "Bio", "textarea"),
-      field("photo", "Foto", "file", true),
+      field("photo", "Photo", "file", true),
     ],
     updateFields: [
       branchField(),
       field("name", "Name"),
       field("bio", "Bio", "textarea"),
-      field("photo", "Foto baru (opsional)", "file"),
+      field("photo", "New photo (optional)", "file"),
       field("isActive", "Active", "checkbox"),
     ],
     archiveLabel: "Archive barber",
@@ -296,20 +296,22 @@ function PageShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
+    <div className="min-h-screen bg-background font-sans text-foreground antialiased">
       <AdminSidebar activeTab={resource} />
       <div className="min-w-0 pl-0 lg:pl-72">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-border bg-card/95 pl-14 pr-4 backdrop-blur-md sm:px-6 sm:pl-16 lg:pl-6">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground">
-            Admin <span className="mx-2 text-subtle">/</span> {title}
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-border bg-card pl-14 pr-4 sm:px-6 sm:pl-16 lg:pl-8">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Admin <span className="mx-2 text-subtle">/</span>
+            <span className="text-foreground">{title}</span>
           </div>
         </header>
-        <main id="main-content" className="min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-          <div>
-            <h1 className="font-heading text-3xl font-bold uppercase tracking-wide">
+        <main id="main-content" className="min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div className="border-b border-border pb-5">
+            <p className="eyebrow text-accent-ink">Admin Workspace</p>
+            <h1 className="mt-2 font-heading text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {title}
             </h1>
-            <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               {description}
             </p>
           </div>
@@ -330,7 +332,11 @@ function Alert({
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
-      className={`border px-4 py-3 text-sm ${kind === "error" ? "border-destructive/50 bg-destructive/10 text-destructive-soft" : "border-success/40 bg-success/10 text-success"}`}
+      className={`rounded-[2px] border px-4 py-3 text-sm ${
+        kind === "error"
+          ? "border-destructive/50 bg-destructive/10 text-destructive"
+          : "border-success/40 bg-success/10 text-success"
+      }`}
     >
       {children}
     </div>
@@ -339,9 +345,9 @@ function Alert({
 
 function Card({ children, title }: { children: ReactNode; title?: string }) {
   return (
-    <section className="overflow-hidden border border-border bg-card">
+    <section className="overflow-hidden rounded-[2px] border border-border bg-card">
       {title && (
-        <h2 className="border-b border-border px-5 py-4 text-sm font-bold uppercase tracking-wider">
+        <h2 className="border-b border-border px-5 py-4 font-heading text-xl font-medium text-foreground">
           {title}
         </h2>
       )}
@@ -353,7 +359,7 @@ function Card({ children, title }: { children: ReactNode; title?: string }) {
 function LoadingState() {
   return (
     <div
-      className="border border-border bg-card px-5 py-8 text-sm text-muted-foreground"
+      className="px-5 py-8 text-sm text-muted-foreground"
       role="status"
     >
       Loading data...
@@ -552,7 +558,7 @@ function ResourcePage({
       {notice && <Alert kind="success">{notice}</Alert>}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.8fr)]">
         <Card title="Records">
-          <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
+          <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap gap-2">
               {config.filters?.map((filter) => (
                 <label
@@ -575,7 +581,7 @@ function ResourcePage({
                         [filter.param]: event.target.value,
                       }));
                     }}
-                    className="border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground"
                   >
                     {filter.options.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -598,7 +604,7 @@ function ResourcePage({
                 type="button"
                 disabled={page === 1 || rowsQuery.isFetching}
                 onClick={() => setPage((current) => current - 1)}
-                className="border border-subtle px-3 py-2 text-xs disabled:opacity-50"
+                className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground transition-colors hover:border-primary disabled:opacity-50"
               >
                 Previous
               </button>
@@ -606,14 +612,14 @@ function ResourcePage({
                 type="button"
                 disabled={rows.length < 100 || rowsQuery.isFetching}
                 onClick={() => setPage((current) => current + 1)}
-                className="border border-subtle px-3 py-2 text-xs disabled:opacity-50"
+                className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground transition-colors hover:border-primary disabled:opacity-50"
               >
                 Next
               </button>
               <button
                 type="button"
                 onClick={() => startCreate()}
-                className="bg-primary text-primary-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-primary-hover"
+                className="rounded-[2px] bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 New record
               </button>
@@ -628,21 +634,21 @@ function ResourcePage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-background text-[10px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-background text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                   <tr>
                     {config.columns.map((column) => (
-                      <th key={column.key} className="px-4 py-3 font-semibold">
+                      <th key={column.key} className="px-4 py-3 font-bold">
                         {column.label}
                       </th>
                     ))}
-                    <th className="px-4 py-3">Actions</th>
+                    <th className="px-4 py-3 font-bold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {rows.map((row) => (
                     <tr
                       key={String(row.id)}
-                      className="align-top hover:bg-hover"
+                      className="align-top transition-colors hover:bg-hover"
                     >
                       {config.columns.map((column) => {
                         const value = getValue(row, column.key);
@@ -659,16 +665,16 @@ function ResourcePage({
                               typeof value === "string" ? (
                                 <Image
                                   src={value}
-                                  alt={String(row.title ?? row.name ?? "Foto")}
+                                  alt={String(row.title ?? row.name ?? "Photo")}
                                   width={112}
                                   height={72}
                                   unoptimized
-                                  className="h-16 w-24 object-cover"
+                                  className="h-16 w-24 rounded-[2px] border border-border object-cover"
                                 />
                               ) : (
                                 <span className="text-xs text-warning">
                                   {column.key === "photoUrl"
-                                    ? "Foto belum diunggah."
+                                    ? "Photo not uploaded yet."
                                     : "Image missing - upload a replacement."}
                                 </span>
                               )
@@ -698,14 +704,14 @@ function ResourcePage({
                         <button
                           type="button"
                           onClick={() => startEdit(row)}
-                          className="mr-3 text-xs font-semibold text-info hover:text-foreground"
+                          className="mr-3 text-xs font-semibold text-accent-ink underline decoration-primary/50 underline-offset-4 transition-colors hover:text-foreground"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => void archive(row)}
-                          className="text-xs font-semibold text-destructive hover:text-foreground"
+                          className="text-xs font-semibold text-destructive transition-colors hover:text-foreground"
                         >
                           {config.archiveLabel || "Archive"}
                         </button>
@@ -750,12 +756,12 @@ function ResourcePage({
                     }))
                   : item.options || [];
               const controlClass =
-                "mt-1 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary";
+                "mt-1.5 w-full rounded-[2px] border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-primary focus:bg-card";
               const fileValue = value instanceof File ? value : null;
               return (
                 <label
                   key={item.name}
-                  className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
                 >
                   {item.label}
                   {item.required && (
@@ -814,8 +820,8 @@ function ResourcePage({
                       <span className="mt-1 block normal-case text-muted-foreground">
                         {fileValue?.name ??
                           (editing
-                            ? "Pilih file untuk mengganti gambar."
-                            : "JPEG, PNG, atau WebP - Maksimal 5 MB")}
+                            ? "Choose a file to replace the image."
+                            : "JPEG, PNG, or WebP - Maximum 5 MB")}
                       </span>
                     </>
                   ) : (
@@ -848,7 +854,7 @@ function ResourcePage({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bg-primary text-primary-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-primary-hover disabled:opacity-50"
+                className="rounded-[2px] bg-primary px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
               >
                 {isSaving ? "Saving..." : editing ? "Save changes" : "Create"}
               </button>
@@ -856,7 +862,7 @@ function ResourcePage({
                 <button
                   type="button"
                   onClick={() => startCreate()}
-                  className="border border-subtle px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-muted"
+                  className="rounded-[2px] border border-border px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-primary hover:bg-hover"
                 >
                   Cancel
                 </button>
@@ -967,7 +973,7 @@ function BookingsPage({
     <PageShell
       resource="bookings"
       title="Bookings"
-      description="Review booking yang masuk dan ubah status booking sesuai kondisi real."
+      description="Review incoming bookings and update booking status to match real-world conditions."
     >
       {(error ||
         (bookingsQuery.error instanceof Error
@@ -997,7 +1003,7 @@ function BookingsPage({
       )}
       {notice && <Alert kind="success">{notice}</Alert>}
       <Card title="Booking queue">
-        <div className="flex flex-wrap gap-3 border-b border-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3.5 sm:px-5">
           <label className="sr-only" htmlFor="booking-branch">
             Filter by branch
           </label>
@@ -1008,7 +1014,7 @@ function BookingsPage({
               setPage(1);
               setBranchId(event.target.value);
             }}
-            className="border border-border bg-background px-3 py-2 text-xs text-foreground"
+            className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground"
           >
             <option value="">All branches</option>
             {branches.map((branch) => (
@@ -1027,7 +1033,7 @@ function BookingsPage({
               setPage(1);
               setStatus(event.target.value);
             }}
-            className="border border-border bg-background px-3 py-2 text-xs text-foreground"
+            className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground"
           >
             <option value="">All statuses</option>
             {bookingStatuses.map((value) => (
@@ -1036,7 +1042,7 @@ function BookingsPage({
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-2 self-center">
+          <div className="flex items-center gap-2 self-center sm:ml-auto">
             <span className="text-xs text-muted-foreground">
               Page {page} - {rows.length} loaded
             </span>
@@ -1044,7 +1050,7 @@ function BookingsPage({
               type="button"
               disabled={page === 1 || bookingsQuery.isFetching}
               onClick={() => setPage((current) => current - 1)}
-              className="border border-subtle px-3 py-2 text-xs disabled:opacity-50"
+              className="rounded-[2px] border border-border px-3 py-2 text-xs text-foreground transition-colors hover:border-primary disabled:opacity-50"
             >
               Previous
             </button>
@@ -1052,7 +1058,7 @@ function BookingsPage({
               type="button"
               disabled={rows.length < 100 || bookingsQuery.isFetching}
               onClick={() => setPage((current) => current + 1)}
-              className="border border-subtle px-3 py-2 text-xs disabled:opacity-50"
+              className="rounded-[2px] border border-border px-3 py-2 text-xs text-foreground transition-colors hover:border-primary disabled:opacity-50"
             >
               Next
             </button>
@@ -1088,11 +1094,11 @@ function BookingsPage({
               return (
                 <article
                   key={id}
-                  className="border border-border bg-background p-4"
+                  className="rounded-[2px] border border-border bg-background p-4 transition-colors hover:border-primary/50"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="font-semibold">
+                      <div className="font-semibold text-foreground">
                         {String(customer?.name || row.guestName || "Guest")}{" "}
                         <span className="text-muted-foreground">
                           -{" "}
@@ -1113,14 +1119,14 @@ function BookingsPage({
                         {services || "No service details"}
                       </div>
                     </div>
-                    <span className="border border-subtle px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
+                    <span className="rounded-[2px] border border-border bg-card px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-accent-ink">
                       {String(row.status || "UNKNOWN").replaceAll("_", " ")}
                     </span>
                   </div>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(160px,0.7fr)_minmax(220px,1fr)_auto]">
+                  <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-[minmax(160px,0.7fr)_minmax(220px,1fr)_auto]">
                     {allowedStatuses.length ? (
                       <>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                           Set status
                           <select
                             value={bookingUpdate.status}
@@ -1133,7 +1139,7 @@ function BookingsPage({
                                 },
                               }))
                             }
-                            className="mt-1 w-full border border-border bg-card px-3 py-2 text-xs text-foreground"
+                            className="mt-1.5 w-full rounded-[2px] border border-border bg-card px-3 py-2 text-xs text-foreground"
                           >
                             {allowedStatuses.map((value) => (
                               <option key={value} value={value}>
@@ -1142,7 +1148,7 @@ function BookingsPage({
                             ))}
                           </select>
                         </label>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                           Note (optional)
                           <input
                             value={bookingUpdate.note}
@@ -1156,14 +1162,14 @@ function BookingsPage({
                               }))
                             }
                             maxLength={500}
-                            className="mt-1 w-full border border-border bg-card px-3 py-2 text-xs text-foreground"
+                            className="mt-1.5 w-full rounded-[2px] border border-border bg-card px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
                           />
                         </label>
                         <button
                           type="button"
                           disabled={bookingMutation.isPending}
                           onClick={() => void updateBooking(id)}
-                          className="self-end bg-primary text-primary-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-primary-hover disabled:opacity-50"
+                          className="self-end rounded-[2px] bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
                         >
                           {bookingMutation.isPending &&
                           bookingMutation.variables?.id === id
@@ -1172,7 +1178,7 @@ function BookingsPage({
                         </button>
                       </>
                     ) : (
-                      <p className="self-center text-xs text-muted-foreground">
+                      <p className="self-center text-xs text-muted-foreground sm:col-span-3">
                         No admin status changes are available.
                       </p>
                     )}
@@ -1379,7 +1385,7 @@ function SchedulesPage() {
       {notice && <Alert kind="success">{notice}</Alert>}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.8fr)]">
         <Card title="Schedules">
-          <div className="border-b border-border px-5 py-3">
+          <div className="border-b border-border px-4 py-3.5 sm:px-5">
             <label htmlFor="schedule-type" className="sr-only">
               Schedule type
             </label>
@@ -1390,7 +1396,7 @@ function SchedulesPage() {
                 setType(event.target.value as ScheduleType);
                 setEditing(null);
               }}
-              className="border border-border bg-background px-3 py-2 text-xs text-foreground"
+              className="rounded-[2px] border border-border bg-background px-3 py-2 text-xs text-foreground"
             >
               <option value="branch">Branch hours</option>
               <option value="barber">Barber shifts</option>
@@ -1405,31 +1411,31 @@ function SchedulesPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="bg-background text-[10px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-background text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3">
+                    <th className="px-4 py-3 font-bold">
                       {type === "branch" ? "Branch" : "Barber"}
                     </th>
-                    <th className="px-4 py-3">Day</th>
-                    <th className="px-4 py-3">Hours</th>
-                    {type === "barber" && <th className="px-4 py-3">Break</th>}
-                    <th className="px-4 py-3">Actions</th>
+                    <th className="px-4 py-3 font-bold">Day</th>
+                    <th className="px-4 py-3 font-bold">Hours</th>
+                    {type === "barber" && <th className="px-4 py-3 font-bold">Break</th>}
+                    <th className="px-4 py-3 font-bold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {rows.map((row) => (
-                    <tr key={String(row.id)}>
-                      <td className="px-4 py-3">{label(row)}</td>
-                      <td className="px-4 py-3">
+                    <tr key={String(row.id)} className="transition-colors hover:bg-hover">
+                      <td className="px-4 py-3 text-foreground">{label(row)}</td>
+                      <td className="px-4 py-3 tabular-nums text-foreground">
                         {dayNames[Number(row.dayOfWeek)] || "-"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 tabular-nums text-foreground">
                         {type === "branch"
                           ? `${timeValue(row.openMinute)}-${timeValue(row.closeMinute)}`
                           : `${timeValue(row.startMinute)}-${timeValue(row.endMinute)}`}
                       </td>
                       {type === "barber" && (
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 tabular-nums text-muted-foreground">
                           {row.breakStartMinute == null
                             ? "-"
                             : `${timeValue(row.breakStartMinute)}-${timeValue(row.breakEndMinute)}`}
@@ -1439,14 +1445,14 @@ function SchedulesPage() {
                         <button
                           type="button"
                           onClick={() => startEdit(row)}
-                          className="mr-3 text-xs font-semibold text-info hover:text-foreground"
+                          className="mr-3 text-xs font-semibold text-accent-ink underline decoration-primary/50 underline-offset-4 transition-colors hover:text-foreground"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => void remove(row)}
-                          className="text-xs font-semibold text-destructive hover:text-foreground"
+                          className="text-xs font-semibold text-destructive transition-colors hover:text-foreground"
                         >
                           Remove
                         </button>
@@ -1462,7 +1468,7 @@ function SchedulesPage() {
           <form onSubmit={submit} className="space-y-4 p-5">
             {!editing && (
               <>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                   {type === "branch" ? "Branch" : "Barber"}
                   <select
                     required
@@ -1473,7 +1479,7 @@ function SchedulesPage() {
                         entityId: event.target.value,
                       }))
                     }
-                    className="mt-1 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+                    className="mt-1.5 w-full rounded-[2px] border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:bg-card"
                   >
                     <option value="">Select...</option>
                     {entityOptions.map((option) => (
@@ -1483,7 +1489,7 @@ function SchedulesPage() {
                     ))}
                   </select>
                 </label>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                   Day of week
                   <select
                     value={values.dayOfWeek}
@@ -1493,7 +1499,7 @@ function SchedulesPage() {
                         dayOfWeek: event.target.value,
                       }))
                     }
-                    className="mt-1 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+                    className="mt-1.5 w-full rounded-[2px] border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:bg-card"
                   >
                     {dayNames.map((day, index) => (
                       <option key={day} value={index}>
@@ -1518,7 +1524,7 @@ function SchedulesPage() {
             ).map(([name, text]) => (
               <label
                 key={name}
-                className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
               >
                 {text}
                 <input
@@ -1531,15 +1537,15 @@ function SchedulesPage() {
                       [name]: event.target.value,
                     }))
                   }
-                  className="mt-1 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+                  className="mt-1.5 w-full rounded-[2px] border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:bg-card"
                 />
               </label>
             ))}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
                 disabled={mutation.isPending}
-                className="bg-primary text-primary-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-primary-hover disabled:opacity-50"
+                className="rounded-[2px] bg-primary px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
               >
                 {mutation.isPending
                   ? "Saving..."
@@ -1551,7 +1557,7 @@ function SchedulesPage() {
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="border border-subtle px-4 py-2.5 text-xs font-bold uppercase tracking-wider"
+                  className="rounded-[2px] border border-border px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-primary hover:bg-hover"
                 >
                   Cancel
                 </button>
@@ -1634,10 +1640,10 @@ function ReportsPage({
             Refresh failed; showing the last loaded reports.
           </p>
         )}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label
           htmlFor="report-branch"
-          className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
+          className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
         >
           Branch
         </label>
@@ -1645,7 +1651,7 @@ function ReportsPage({
           id="report-branch"
           value={branchId}
           onChange={(event) => setBranchId(event.target.value)}
-          className="border border-border bg-card px-3 py-2 text-xs text-foreground"
+          className="rounded-[2px] border border-border bg-card px-3 py-2 text-xs text-foreground"
         >
           <option value="">All branches</option>
           {branches.map((branch) => (
@@ -1662,7 +1668,7 @@ function ReportsPage({
       ) : (
         <div className="space-y-6">
           <Card title="Operational summary">
-            <div className="grid gap-px bg-muted sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   label: "Bookings today",
@@ -1685,11 +1691,13 @@ function ReportsPage({
                   ),
                 },
               ].map((item) => (
-                <div key={item.label} className="bg-card p-4">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div key={item.label} className="bg-card p-5">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                     {item.label}
                   </div>
-                  <div className="mt-2 text-2xl font-bold">{item.text}</div>
+                  <div className="mt-2 font-heading text-3xl font-medium text-foreground">
+                    {item.text}
+                  </div>
                 </div>
               ))}
             </div>
@@ -1707,33 +1715,33 @@ function ReportsPage({
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-background text-[10px] uppercase text-muted-foreground">
+                    <thead className="bg-background text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                       <tr>
-                        <th className="px-4 py-3">Service</th>
-                        <th className="px-4 py-3">Price</th>
-                        <th className="px-4 py-3">Orders</th>
-                        <th className="px-4 py-3">Share</th>
+                        <th className="px-4 py-3 font-bold">Service</th>
+                        <th className="px-4 py-3 font-bold">Price</th>
+                        <th className="px-4 py-3 font-bold">Orders</th>
+                        <th className="px-4 py-3 font-bold">Share</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                       {data.services.distribution.map((row) => (
                         <tr key={String(row.id)}>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 text-foreground">
                             {displayValue(row.name, { locale: activeLocale })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 tabular-nums text-foreground">
                             {formatMoney(
                               row.priceMinor,
                               activeCurrency,
                               activeLocale,
                             )}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 tabular-nums text-foreground">
                             {displayValue(row.orderCount, {
                               locale: activeLocale,
                             })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 tabular-nums text-foreground">
                             {displayValue(row.percentage, {
                               locale: activeLocale,
                             })}
@@ -1755,36 +1763,36 @@ function ReportsPage({
                 {displayValue(data.barbers.totalChairs, {
                   locale: activeLocale,
                 })}{" "}
-                capsters
+                barbers
               </p>
               {data.barbers.roster.length === 0 ? (
                 <EmptyState>No barber data returned by the API.</EmptyState>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-background text-[10px] uppercase text-muted-foreground">
+                    <thead className="bg-background text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                       <tr>
-                        <th className="px-4 py-3">Barber</th>
-                        <th className="px-4 py-3">Branch</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Cuts today</th>
+                        <th className="px-4 py-3 font-bold">Barber</th>
+                        <th className="px-4 py-3 font-bold">Branch</th>
+                        <th className="px-4 py-3 font-bold">Status</th>
+                        <th className="px-4 py-3 font-bold">Cuts today</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                       {data.barbers.roster.map((row) => (
                         <tr key={String(row.id)}>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 text-foreground">
                             {displayValue(row.name, { locale: activeLocale })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 text-muted-foreground">
                             {displayValue(row.branch, { locale: activeLocale })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 text-muted-foreground">
                             {displayValue(row.statusText, {
                               locale: activeLocale,
                             })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 tabular-nums text-foreground">
                             {displayValue(row.todayCuts, {
                               locale: activeLocale,
                             })}
@@ -1803,25 +1811,25 @@ function ReportsPage({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-background text-[10px] uppercase text-muted-foreground">
+                  <thead className="bg-background text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                     <tr>
-                      <th className="px-4 py-3">Day</th>
-                      <th className="px-4 py-3">Bookings</th>
-                      <th className="px-4 py-3">Revenue</th>
+                      <th className="px-4 py-3 font-bold">Day</th>
+                      <th className="px-4 py-3 font-bold">Bookings</th>
+                      <th className="px-4 py-3 font-bold">Revenue</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {data.weeklyTrends.map((row) => (
                       <tr key={String(row.day)}>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 text-foreground">
                           {displayValue(row.day, { locale: activeLocale })}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 tabular-nums text-foreground">
                           {displayValue(row.bookings, {
                             locale: activeLocale,
                           })}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 tabular-nums text-foreground">
                           {formatMoney(
                             row.revenue,
                             activeCurrency,

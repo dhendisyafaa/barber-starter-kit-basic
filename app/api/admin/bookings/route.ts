@@ -23,14 +23,14 @@ export async function GET(request: NextRequest) {
     const rawStatus = params.get('status');
     const status = BOOKING_STATUSES.find((candidate) => candidate === rawStatus);
     if (rawStatus && !status) {
-      throw validationError('status booking tidak valid');
+      throw validationError('Invalid booking status');
     }
     const rawBranchId = params.get('branchId');
     const branchId = rawBranchId && rawBranchId !== 'all'
-      ? parseUuid(rawBranchId, 'ID cabang')
+      ? parseUuid(rawBranchId, 'branchId')
       : rawBranchId;
     const rawBarberId = params.get('barberId');
-    const barberId = rawBarberId ? parseUuid(rawBarberId, 'ID capster') : null;
+    const barberId = rawBarberId ? parseUuid(rawBarberId, 'barberId') : null;
     const { page, limit, skip } = parsePagination(request);
 
     const bookingsQuery = db.orm.public.Booking

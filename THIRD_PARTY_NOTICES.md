@@ -2,7 +2,7 @@
 
 Barber Starter Kit Basic incorporates third-party open-source software and fonts. This file provides attribution notices for the distribution; full license texts are shipped inside each package in `node_modules/` (after `npm ci`) and in upstream distributions. See [docs/licensing.md](./docs/licensing.md) for the audit method and product-license note.
 
-> **Product license status:** The license for this repository's own source code is **TBD by the product owner**. No `LICENSE` file exists yet; until the owner adds one, do not redistribute this repository as a licensed product.
+> **Product license:** The repository's own source code is proprietary and licensed under the terms in [LICENSE](LICENSE). Third-party components remain under their respective licenses described below.
 
 ## Direct dependencies
 
@@ -63,8 +63,8 @@ The lockfile contains 971 package entries under MIT, Apache-2.0, ISC, BSD-2-Clau
 
 ## Fonts
 
-- **Inter** — Copyright The Inter Project Authors, licensed under the **SIL Open Font License, Version 1.1** (https://openfontlicense.org).
-- **Oswald** — Copyright The Oswald Project Authors, licensed under the **SIL Open Font License, Version 1.1** (https://openfontlicense.org).
+- **Bodoni Moda** — Copyright The Bodoni Moda Project Authors, licensed under the **SIL Open Font License, Version 1.1** (https://openfontlicense.org).
+- **Manrope** — Copyright The Manrope Project Authors, licensed under the **SIL Open Font License, Version 1.1** (https://openfontlicense.org).
 
 Fonts are currently requested from Google Fonts at runtime (`app/layout.tsx`), not bundled. If self-hosting, include the OFL-1.1 license text with the font files.
 
@@ -126,4 +126,6 @@ Full texts are available in the respective package directories (`node_modules/ax
 
 ## Project assets
 
-`public/brand-mark.svg`, `public/manifest.json`, `app/icon.tsx`, `app/apple-icon.tsx`, and `app/opengraph-image.tsx` are original neutral demo assets created for this starter. No third-party logos or client-owned assets are included.
+`public/brand-mark.svg`, `public/manifest.json`, `app/icon.tsx`, `app/apple-icon.tsx`, and `app/opengraph-image.tsx` are original assets created for this starter under the Dhens Barbershop starter brand. No third-party logos or client-owned assets are included.
+
+`public/hero-background.jpg` is an owner-supplied hero image generated with Gemini AI. It is an AI-assisted asset, not a third-party photograph. Keep the generation record and prompt with the project, and confirm the applicable AI service terms before redistribution. AI-generated output may not be copyrightable in every jurisdiction.

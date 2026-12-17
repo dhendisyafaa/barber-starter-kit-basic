@@ -25,12 +25,11 @@
 - Guest suite skips unless `E2E_FULL_STACK=true` and the isolated database has committed migrations + `npm run seed:demo`; Admin suite skips without `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` provisioned via `npm run seed:admin`.
 - Full details in [e2e.md](./e2e.md).
 
-### Login problems (Google OAuth / `?error=google` or `?error=setup`)
+### Customer/member login routes return 404
 
-- `/auth/callback` only accepts verified Google accounts. If the user has no Google provider/verified email, the session is signed out and redirects to `/login?error=google`.
-- `error=setup` means account provisioning failed (e.g. database not migrated or `Profile`/`Customer` write failed). Check server logs (sanitized) and migration state.
-- Confirm Supabase Auth → Providers → Google is enabled and `https://<your-domain>/auth/callback` (or `http://localhost:3000/auth/callback`) is an allowed redirect URL.
-- Confirm `NEXT_PUBLIC_APP_URL` matches your deployment origin.
+- Basic has no customer/member login, registration, or account pages: `/login`, `/register`, `/account`, `/auth/callback`, `/api/auth/logout`, and `/api/customer/*` are intentionally absent and return `404`.
+- Guests book through `/booking` with name and phone and receive an access token for payment actions. No Google OAuth provider setup is needed.
+- Admin sign-in is at `/admin/login`; see the next section.
 
 ### Admin login fails or redirects back to login
 
@@ -42,7 +41,7 @@
 
 - Default `NOTIFICATION_EMAIL_PROVIDER=noop` intentionally sends nothing (deliveries recorded as skipped).
 - For delivery use `webhook` with a valid HTTPS `NOTIFICATION_EMAIL_WEBHOOK_URL` (HTTP only allowed for `localhost`/`127.0.0.1`). An invalid provider/URL fails closed and logs a sanitized error; booking flows continue.
-- Missing customer email or unconfigured admin email (`NOTIFICATION_ADMIN_EMAIL` / Site Settings contact email) results in no recipient.
+- Guest bookings have no customer recipient; an unconfigured admin email (`NOTIFICATION_ADMIN_EMAIL` / Site Settings contact email) results in no recipient.
 - Duplicate event retries are prevented by unique `NotificationDelivery.idempotencyKey` (migration `20261216T1405_add_notification_deliveries` must be applied).
 - See [notifications.md](./notifications.md).
 
@@ -50,7 +49,7 @@
 
 - `413 PAYLOAD_TOO_LARGE`: file > 5 MB or multipart request > 5 MB + 64 KB.
 - `415`/`422`: unsupported type or magic bytes mismatch; allowed JPEG/PNG/WebP only; extension must match MIME.
-- `403`: guest must send valid `X-Booking-Access-Token`; customers must own the booking.
+- `403`: the guest must send a valid `X-Booking-Access-Token`; public bookings are guest-only.
 - `422`: booking not `PENDING_PAYMENT` or hold expired; create a new booking.
 - `429`: in-process upload/cash rate limit hit (10/minute).
 - Storage errors: confirm `SUPABASE_SECRET_KEY` is valid server-side and allowed to manage Storage; check bucket privacy (`payment-proofs`, `barber-photos`, `payment-options`, `site-logos`). See [upload-policy.md](./upload-policy.md).

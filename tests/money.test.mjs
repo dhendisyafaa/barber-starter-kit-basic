@@ -20,7 +20,7 @@ import {
 
 test("validates ISO 4217 currency codes and normalizes casing", () => {
   assert.equal(DEFAULT_CURRENCY, "IDR");
-  assert.equal(DEFAULT_LOCALE, "id-ID");
+  assert.equal(DEFAULT_LOCALE, "en-US");
   assert.equal(isValidCurrency("IDR"), true);
   assert.equal(isValidCurrency("USD"), true);
   assert.equal(isValidCurrency("JPY"), true);

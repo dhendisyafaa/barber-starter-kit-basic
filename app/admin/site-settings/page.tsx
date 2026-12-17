@@ -3,7 +3,7 @@ import { AdminSiteSettingsWorkbench } from "@/components/admin/admin-site-settin
 import { requireAdminPage } from "@/lib/admin/page-auth";
 
 export const metadata: Metadata = {
-  title: "Pengaturan Situs",
+  title: "Site Settings",
   alternates: {
     canonical: "/admin/site-settings",
   },

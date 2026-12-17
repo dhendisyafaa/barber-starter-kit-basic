@@ -5,20 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-asphalt-black: #09090b;
-  --color-garage-gray: #1a1a1d;
-  --color-chrome-gray: #27272a;
-  --color-checkerboard-white: #fafafa;
-  --color-royal-blue: #0033a0;
-  --color-royal-blue-hover: #00277f;
-  --color-crimson-red: #ff2a2a;
-  --color-muted-gray: #a1a1aa;
-  --color-disabled-gray: #52525b;
-
-  --font-oswald: "Oswald", sans-serif;
-  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Oswald", sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Bodoni Moda", "Iowan Old Style", "Georgia", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -35,6 +23,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-ink: var(--accent-ink);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
@@ -52,81 +41,88 @@
 
 :root {
   color-scheme: light;
-  --background: #eef2f7;
-  --foreground: #132038;
-  --card: #ffffff;
-  --card-foreground: #132038;
-  --popover: #ffffff;
-  --popover-foreground: #132038;
-  --primary: #d72f3f;
-  --primary-foreground: #fafafa;
-  --primary-hover: #b92534;
-  --secondary: #dfe6f0;
-  --secondary-foreground: #132038;
-  --muted: #e4eaf2;
-  --muted-foreground: #53627a;
-  --accent: #d7e0ec;
-  --accent-foreground: #132038;
-  --destructive: #d72f3f;
-  --destructive-foreground: #fff;
-  --destructive-soft: #ff9aa4;
-  --border: #c4cfdd;
-  --input: #aebdce;
-  --ring: #d72f3f;
-  --inset: #e3eaf3;
-  --hover: #e0e8f2;
-  --subtle: #687891;
-  --subtle-foreground: #34445e;
-  --info: #294db8;
-  --success: #047857;
-  --warning: #a16207;
-  --shadow: #aebdce;
+  --background: #f4efe6;
+  --foreground: #1c1917;
+  --card: #fbf8f1;
+  --card-foreground: #1c1917;
+  --popover: #fbf8f1;
+  --popover-foreground: #1c1917;
+  --primary: #b08d57;
+  --primary-foreground: #1c1917;
+  --primary-hover: #9c7b48;
+  --secondary: #e9e2d6;
+  --secondary-foreground: #1c1917;
+  --muted: #ece5d9;
+  --muted-foreground: #5c5449;
+  --accent: #e6decf;
+  --accent-foreground: #1c1917;
+  --accent-ink: #7a5a2b;
+  --destructive: #b3392b;
+  --destructive-foreground: #fff8f1;
+  --destructive-soft: #8e2a1f;
+  --border: #dcd3c4;
+  --input: #c7bba8;
+  --ring: #b08d57;
+  --inset: #eee7db;
+  --hover: #ebe3d6;
+  --subtle: #6f6558;
+  --subtle-foreground: #3f382f;
+  --info: #3d5a7a;
+  --success: #2f6b52;
+  --warning: #8a6317;
+  --shadow: #8a7a63;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0c1528;
-  --foreground: #f5f7fb;
-  --card: #172238;
-  --card-foreground: #f5f7fb;
-  --popover: #172238;
-  --popover-foreground: #f5f7fb;
-  --primary: #d72f3f;
-  --primary-foreground: #fafafa;
-  --primary-hover: #b92534;
-  --secondary: #202c42;
-  --secondary-foreground: #f5f7fb;
-  --muted: #202c42;
-  --muted-foreground: #aeb8ca;
-  --accent: #26344d;
-  --accent-foreground: #f5f7fb;
-  --destructive: #d72f3f;
-  --destructive-foreground: #fff;
-  --destructive-soft: #ff9aa4;
-  --border: #2c3a52;
-  --input: #35445e;
-  --ring: #d72f3f;
-  --inset: #101b30;
-  --hover: #202d45;
-  --subtle: #748199;
-  --subtle-foreground: #d2d9e5;
-  --info: #aebdff;
-  --success: #6ee7b7;
-  --warning: #fcd34d;
-  --shadow: #050a14;
+  --background: #12100e;
+  --foreground: #f4efe6;
+  --card: #1a1714;
+  --card-foreground: #f4efe6;
+  --popover: #1a1714;
+  --popover-foreground: #f4efe6;
+  --primary: #b08d57;
+  --primary-foreground: #16120e;
+  --primary-hover: #c4a16b;
+  --secondary: #24201b;
+  --secondary-foreground: #f4efe6;
+  --muted: #211d19;
+  --muted-foreground: #b8ada0;
+  --accent: #2a241d;
+  --accent-foreground: #f4efe6;
+  --accent-ink: #d6b680;
+  --destructive: #e06c5c;
+  --destructive-foreground: #1f120f;
+  --destructive-soft: #f3a79c;
+  --border: #2e2822;
+  --input: #3a322a;
+  --ring: #b08d57;
+  --inset: #161310;
+  --hover: #221e19;
+  --subtle: #8f8476;
+  --subtle-foreground: #d6cbbb;
+  --info: #a8bdd8;
+  --success: #7fb99a;
+  --warning: #d9b46a;
+  --shadow: #000000;
 }
 
 @layer base {
   * {
     border-color: var(--border);
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-inter), sans-serif;
+    font-family: var(--font-sans), sans-serif;
+    font-feature-settings: "ss01" on, "cv11" on;
   }
   h1, h2, h3, h4, .font-display {
-    font-family: var(--font-oswald), sans-serif;
+    font-family: var(--font-heading), serif;
+    font-optical-sizing: auto;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -152,66 +148,68 @@
   }
 }
 
-.hero-surface {
-  background:
-    radial-gradient(circle at 75% 35%, rgba(215, 47, 63, 0.1), transparent 32%),
-    linear-gradient(180deg, #f8fafc 0%, var(--background) 75%);
+@layer utilities {
+  .eyebrow {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .hairline {
+    border-color: var(--border);
+  }
+  .field-base {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background-color: var(--background);
+    padding: 0.7rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--foreground);
+    outline: none;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .field-base::placeholder {
+    color: var(--subtle);
+  }
+  .field-base:focus {
+    border-color: var(--primary);
+    background-color: var(--card);
+  }
+  .field-base:disabled,
+  .field-base[readonly] {
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+  .hero-headline {
+    font-size: clamp(2.75rem, 7.6vw, 6.9rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
 }
 
-.dark .hero-surface {
-  background:
-    radial-gradient(circle at 75% 35%, rgba(215, 47, 63, 0.18), transparent 32%),
-    linear-gradient(180deg, #0f1b31 0%, var(--background) 75%);
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Custom Racing & Industrial Dividers */
-.racing-divider {
-  height: 1px;
-  width: 100%;
-  background: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--foreground) 10px, var(--foreground) 20px);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.racing-divider-red {
-  height: 2px;
-  width: 100%;
-  background: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--destructive) 10px, var(--destructive) 20px);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-/* Hard Drop Shadow with 0px blur per design.md */
-.hard-shadow-blue {
-  box-shadow: 4px 4px 0px 0px var(--primary);
-}
-
-.hard-shadow-white {
-  box-shadow: 4px 4px 0px 0px var(--foreground);
-}
-
-.hard-shadow-red {
-  box-shadow: 4px 4px 0px 0px var(--destructive);
-}
-
-/* Theme-aware decorative patterns */
-.checkerboard-default {
-  background-image: linear-gradient(90deg, var(--border), var(--border));
-}
-
-.checkerboard-crimson {
-  background-image: linear-gradient(90deg, var(--primary), var(--primary));
-}
-
-.checkerboard-blue {
-  background-image: linear-gradient(90deg, var(--primary), var(--primary));
-}
-
-.stripe-blue {
-  background-image: repeating-linear-gradient(45deg, var(--background), var(--background) 10px, var(--primary) 10px, var(--primary) 20px);
-}
-
-.dot-grid {
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 20px 20px;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-rise-1 {
+    animation-delay: 90ms;
+  }
+  .hero-rise-2 {
+    animation-delay: 180ms;
+  }
 }

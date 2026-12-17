@@ -11,7 +11,7 @@ Sign in as Admin and open **Site Settings** (`/admin/site-settings`). Values are
 - Primary color and accent color (`#RRGGBB`), applied via CSS variables (`--primary`, `--accent`, `--ring`, hover) to public site and Admin shell.
 - Contact phone, contact email, WhatsApp phone (international format required; stored digits and converted to `https://wa.me/<digits>`), Instagram/TikTok/Facebook URLs (http/https validated).
 
-Static fallbacks live in `lib/site-config.ts` (`Demo Barbershop`, `/brand-mark.svg`, neutral colors) so a fresh database renders a coherent neutral demo brand even before Site Settings are edited. The default app icon and Open Graph image (`app/icon.tsx`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`) and `public/manifest.json` use a neutral demo identity; update those files/asset if you want a custom static icon/OG layout.
+Static fallbacks live in `lib/site-config.ts` (`Dhens Barbershop`, `/brand-mark.svg`, warm ink/bone/brass colors) so a fresh database renders a coherent brand even before Site Settings are edited. The default app icon and Open Graph image (`app/icon.tsx`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`) and `public/manifest.json` use the same identity; update those files/assets for a custom static icon or OG layout.
 
 The final commercial product brand is owner-owned/TBD; keep client-specific assets out of the Basic repository.
 
@@ -27,7 +27,7 @@ Each branch has an IANA timezone (`Branch.timezone`), managed in Admin > Branche
 
 ## Currency and locale (no code edits)
 
-Site Settings > Currency and Locale accept ISO 4217 currency codes and BCP 47 locales (defaults `IDR`, `id-ID`). Examples: `IDR` + `id-ID`, `USD` + `en-US`, `JPY` + `ja-JP`, `KWD` + `ar-KW`.
+Site Settings > Currency and Locale accept ISO 4217 currency codes and BCP 47 locales (app/seed defaults `IDR`, `en-US`; legacy `id-ID` remains valid). Examples: `IDR` + `en-US`, `USD` + `en-US`, `JPY` + `ja-JP`, `KWD` + `ar-KW`.
 
 - Money is stored as exact integer **minor units** (`priceMinor`, `unitPriceMinorSnapshot`, `totalAmountMinor`, `amountMinor`) with currency snapshots on bookings/transactions/payments.
 - Minor-unit precision follows the currency via `Intl` (0 decimals for IDR/JPY, 2 for USD, 3 for KWD/BHD, 4 for CLF); arithmetic uses `BigInt` and formatting avoids floating-point money math. See [timezone-and-money.md](./timezone-and-money.md).
@@ -47,7 +47,7 @@ Site Settings > Currency and Locale accept ISO 4217 currency codes and BCP 47 lo
 
 ## Theme and code-level customization
 
-- Design tokens (colors, typography scale, light/dark variables) are in `app/globals.css`; fonts Inter and Oswald are loaded via Google Fonts link in `app/layout.tsx` (SIL Open Font License 1.1). To self-host or change fonts, update the link/import and CSS variables.
-- Shared UI components live under `components/` (`home`, `booking`, `admin`, `customer`, `ui`); route pages under `app/`. Follow `AGENTS.md` (Next.js 16 docs under `node_modules/next/dist/docs/`) before changing framework APIs.
-- Notification subject/body copy is in `lib/notifications/templates.ts` (plain-text templates; edit and run `npm run test:unit` afterward).
+- Design tokens (colors, typography scale, light/dark variables) are in `app/globals.css`; the warm ink/bone/brass palette uses CSS variables, with `--primary`/`--accent` optionally overridden from Site Settings. Display font Bodoni Moda and body font Manrope are loaded via Google Fonts link in `app/layout.tsx` (SIL Open Font License 1.1). To self-host or change fonts, update the link/import and `--font-heading`/`--font-sans` variables.
+- Shared UI components live under `components/` (`home`, `booking`, `admin`, `ui`); route pages under `app/`. Customer/member auth/account folders are removed and only Admin authentication remains. Follow `AGENTS.md` (Next.js 16 docs under `node_modules/next/dist/docs/`) before changing framework APIs.
+- Notification subject/body copy is in `lib/notifications/templates.ts` (plain-text universal English templates; edit and run `npm run test:unit` afterward).
 - Pricing/licensing of the starter itself is an owner decision; see [licensing.md](./licensing.md).

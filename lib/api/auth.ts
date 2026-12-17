@@ -76,7 +76,7 @@ export async function getProfile() {
   if (!user) throw unauthorized();
 
   const profile = await db.orm.public.Profile.first({ authUserId: user.id });
-  if (!profile) throw unauthorized('Profil tidak ditemukan');
+  if (!profile) throw unauthorized('Profile not found');
   return profile;
 }
 
@@ -90,30 +90,15 @@ export async function requireAdmin(request?: Request) {
     try {
       requestOrigin = new URL(request.url).origin;
     } catch {
-      throw unauthorized('Origin request tidak valid');
+      throw unauthorized('Invalid request origin');
     }
 
     if (!origin || origin !== requestOrigin) {
-      throw forbidden('Request lintas-origin tidak diizinkan');
+      throw forbidden('Cross-origin requests are not allowed');
     }
   }
 
   const profile = await getProfile();
   if (profile.role !== 'ADMIN') throw forbidden();
   return profile;
-}
-
-/**
- * Requires any authenticated user (CUSTOMER or ADMIN).
- * Returns the profile.
- */
-export async function requireAuth(request?: Request) {
-  if (request && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
-    const origin = request.headers.get('origin');
-    if (!origin || origin !== new URL(request.url).origin) {
-      throw forbidden('Request lintas-origin tidak diizinkan');
-    }
-  }
-
-  return getProfile();
 }

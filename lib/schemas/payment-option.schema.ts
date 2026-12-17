@@ -22,7 +22,7 @@ export const paymentOptionInputSchema = z.object({
         context.addIssue({
           code: 'custom',
           path: [field],
-          message: 'Wajib diisi untuk metode transfer bank',
+          message: 'Required for bank transfer methods',
         });
       }
     }

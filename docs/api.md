@@ -2,7 +2,7 @@
 
 This reference lists only API routes that exist in this repository. Basic is a server-rendered Next.js application: mutations are performed through same-origin `fetch` calls from the app UI. Requests must include a same-origin `Origin` header for all state-changing routes.
 
-No Premium endpoints exist (`/api/public/haircut-models`, `/api/customer/membership`, `/api/admin/memberships*`, `/api/admin/career*`, etc. return `404`). No external payment gateway endpoints exist.
+No Premium endpoints exist (`/api/public/haircut-models`, `/api/customer/membership`, `/api/admin/memberships*`, `/api/admin/career*`, etc. return `404`). Customer/member authentication endpoints (`/auth/callback`, `/api/auth/logout`, `/api/customer/*`, and `/login`, `/register`, `/account` pages) are also removed and return `404`; only Admin authentication at `/admin/login` remains. No external payment gateway endpoints exist.
 
 ## Conventions
 
@@ -19,14 +19,14 @@ Paginated endpoints include `meta` (`page` default `1`, `limit` default `20`, ma
 Error responses:
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "Pesan kesalahan", "details": [] } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "Error message", "details": [] } }
 ```
 
 | HTTP | Code | Meaning |
 | --- | --- | --- |
 | 400 | `VALIDATION_ERROR` | Zod/input/UUID/query/date validation failure, or malformed JSON |
 | 401 | `UNAUTHORIZED` | Missing/invalid Supabase session |
-| 403 | `FORBIDDEN` | Authenticated but not allowed (cross-origin/not admin/wrong customer/guest token invalid) |
+| 403 | `FORBIDDEN` | Not allowed (cross-origin/not admin/guest token invalid) |
 | 404 | `NOT_FOUND` | Resource missing |
 | 409 | `CONFLICT` | Duplicate slug, booking slot conflict, concurrent transition/state conflict |
 | 413 | `PAYLOAD_TOO_LARGE` | JSON or multipart body above limit |
@@ -42,8 +42,7 @@ All API responses include `Cache-Control: private, no-store, max-age=0` and `X-C
 | Access level | Mechanism |
 | --- | --- |
 | Public | No session required. Mutating public routes require same-origin. |
-| Guest booking owner | `X-Booking-Access-Token` header carrying the HMAC-signed token returned once by `POST /api/public/bookings` for guest bookings (bound to booking id and `holdExpiresAt`). |
-| Customer | Supabase session whose `Profile.role = CUSTOMER` and own `Customer` row; customer routes scope to the session's own `customerId`. |
+| Guest booking owner | `X-Booking-Access-Token` header carrying the HMAC-signed token returned once by `POST /api/public/bookings` (bound to booking id and `holdExpiresAt`). Public bookings are guest-only. |
 | Admin | Supabase session whose `Profile.role = ADMIN`; every `/api/admin/*` handler calls `requireAdmin(request)` (also enforces same-origin on mutating methods). Admin pages redirect non-admins to `/admin/login`. |
 
 Rate limits are in-process best-effort (see [security-checklist.md](./security-checklist.md)); production multi-instance deployments should also enforce limits at the edge.
@@ -86,7 +85,7 @@ Returns available slots for a branch/barber on a local calendar date in the bran
 
 ### `POST /api/public/bookings`
 
-Same-origin required. Rate limit: 20 requests/minute. JSON body limit 16 KB. Optional authenticated session attaches the customer's own `Customer` record.
+Same-origin required. Rate limit: 20 requests/minute. JSON body limit 16 KB. Public bookings are guest-only; no session is required or attached.
 
 Body (`createBookingSchema`, strict):
 
@@ -96,9 +95,9 @@ Body (`createBookingSchema`, strict):
   "barberId": "<uuid>",
   "serviceIds": ["<uuid>"],
   "startsAt": "2026-12-20T02:00:00.000Z",
-  "note": "opsional",
-  "guestName": "Wajib untuk guest",
-  "guestPhone": "Wajib untuk guest"
+  "note": "optional",
+  "guestName": "Required guest name",
+  "guestPhone": "Required guest phone"
 }
 ```
 
@@ -118,16 +117,16 @@ Body (`createBookingSchema`, strict):
     "barberId": "...",
     "currency": "IDR",
     "items": [],
-    "guestAccessToken": "only-present-for-guest-bookings"
+    "guestAccessToken": "signed-token-returned-once"
   }
 }
 ```
 
-`guestAccessToken` is returned only when the request had no authenticated customer; store it to submit cash/proof for the booking (send as `X-Booking-Access-Token`). Guests must supply `guestName` and `guestPhone` (`400`/`422` otherwise).
+`guestAccessToken` is returned for every booking; store it to submit cash/proof for the booking (send as `X-Booking-Access-Token`). Guests must supply `guestName` and `guestPhone` (`400`/`422` otherwise).
 
 ### `POST /api/public/bookings/[id]/cash-payment`
 
-Same-origin required. Rate limit: 10/minute. Access: booking's customer session owner, or valid `X-Booking-Access-Token` guest token; otherwise `403`.
+Same-origin required. Rate limit: 10/minute. Access: valid `X-Booking-Access-Token` guest token; otherwise `403`.
 
 Body (strict): `{ "paymentOptionId": "<uuid>" }` (must be an active `CASH` option).
 
@@ -137,7 +136,7 @@ Response: `{ "data": { "bookingId": "<uuid>", "bookingStatus": "CONFIRMED", "pay
 
 ### `POST /api/public/bookings/[id]/payment-proof`
 
-Same-origin required. Rate limit: 10/minute. Access: customer owner or valid guest token; booking must be `PENDING_PAYMENT` and hold unexpired (`422` otherwise). Content type must be `multipart/form-data` with boundary; explicit `Content-Length` required; total request limit 5 MB + 64 KB.
+Same-origin required. Rate limit: 10/minute. Access: valid `X-Booking-Access-Token` guest token; booking must be `PENDING_PAYMENT` and hold unexpired (`422` otherwise). Content type must be `multipart/form-data` with boundary; explicit `Content-Length` required; total request limit 5 MB + 64 KB.
 
 Multipart fields:
 
@@ -148,27 +147,9 @@ Multipart fields:
 
 Effect: uploads object to private `payment-proofs` bucket (`<bookingId>/<uuid>.<ext>`), atomically transitions `PENDING_PAYMENT -> AWAITING_CONFIRMATION`, creates/updates transaction (`PENDING`) and `Payment` (`PROOF_SUBMITTED`) with status event. If the database write fails after upload, the uploaded object is deleted. Successful response returns the updated booking/payment summary (never a public object URL). Invalid size returns `413`/`422`, invalid MIME/signature/extension returns `415`/`422`, and malformed multipart returns `400`.
 
-### `GET /auth/callback`
-
-Supabase OAuth code exchange endpoint. Accepts `?code=...&next=...`; only verified Google accounts are accepted (`email_confirmed_at` and provider includes `google`), otherwise the local session is signed out and the user is redirected to `/login?error=google`. Provisioning errors redirect to `/login?error=setup`. Same-origin redirect targets only.
-
-> Note on logout: session sign-out is `POST /api/auth/logout` (same-origin required, returns `{ "data": { "signedOut": true } }`).
-
 ---
 
-## Customer API (Supabase authenticated customer)
-
-All handlers call `requireAuth(request)`, scope to the authenticated profile's own `Customer` row, and mutations require same-origin.
-
-| Route | Method | Description |
-| --- | --- | --- |
-| `/api/customer/account` | `POST` | Provision or update the authenticated user's customer account (`Profile` `CUSTOMER` + `Customer`). Strict body: optional `name` (1–100), optional `phone` (5–20 or `""`). Only verified Google-authenticated users pass; returns `{ "ready": true }`. |
-| `/api/customer/profile` | `GET` | Returns `{ profile: { id, role }, customer }` for own customer row (`404` if missing). |
-| `/api/customer/profile` | `PATCH` | Updates own `name`/`email`/`phone` (at least one; strict schema; empty string clears email/phone). |
-| `/api/customer/bookings` | `GET` | Paginated own bookings with branch/barber/items snapshots. |
-| `/api/customer/transactions` | `GET` | Paginated own transactions with branch, items and payments (method/status/amountMinor/currency). |
-
-Cross-customer access is prevented by scoping every query to `profileId` → own `Customer.id`; public booking access endpoints use `canAccessBookingAsCustomerOrGuest`.
+> Removed customer/member authentication: `/auth/callback`, `/api/auth/logout`, and all `/api/customer/*` routes are no longer built and return `404`. Admin sign-out is handled client-side via Supabase `auth.signOut({ scope: "local" })` in the Admin sidebar.
 
 ---
 
@@ -236,7 +217,7 @@ There is no `DELETE` payment-option endpoint; deactivate options via `PATCH` wit
 | Route | Method | Description |
 | --- | --- | --- |
 | `/api/admin/site-settings` | `GET` | Current site settings. |
-| `/api/admin/site-settings` | `PATCH` | Same-origin + admin. Multipart fields: `businessName` (1–80), `tagline` (1–120), `description` (1–500), `currency` (ISO 4217, e.g. `IDR`/`USD`), `locale` (BCP 47, e.g. `id-ID`/`en-US`), `primaryColor`/`accentColor` (`#RRGGBB`), optional `contactPhone` (8–15 digits), `contactEmail`, `instagramUrl`/`tiktokUrl`/`facebookUrl` (http/https or empty), `whatsappPhone` (international format, 8–15 digits, not starting with `0`), optional file `logo` (JPEG/PNG/WebP ≤ 5 MB), optional `clearLogo=true\|false`. Sending `logo` and `clearLogo=true` together → `400`. Old logo object cleanup on replacement/reset; failed DB write removes newly uploaded object. |
+| `/api/admin/site-settings` | `PATCH` | Same-origin + admin. Multipart fields: `businessName` (1–80), `tagline` (1–120), `description` (1–500), `currency` (ISO 4217, e.g. `IDR`/`USD`), `locale` (BCP 47, e.g. `en-US`/`en-GB`; legacy `id-ID` remains valid), `primaryColor`/`accentColor` (`#RRGGBB`), optional `contactPhone` (8–15 digits), `contactEmail`, `instagramUrl`/`tiktokUrl`/`facebookUrl` (http/https or empty), `whatsappPhone` (international format, 8–15 digits, not starting with `0`), optional file `logo` (JPEG/PNG/WebP ≤ 5 MB), optional `clearLogo=true\|false`. Sending `logo` and `clearLogo=true` together → `400`. Old logo object cleanup on replacement/reset; failed DB write removes newly uploaded object. |
 
 ### Reports (Admin only, JSON)
 

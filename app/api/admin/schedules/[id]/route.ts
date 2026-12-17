@@ -20,32 +20,32 @@ export async function PATCH(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID jadwal');
+    const id = parseUuid(rawId, 'schedule ID');
     const body = await readJson(request);
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      throw validationError('Body request harus berupa objek JSON');
+      throw validationError('Request body must be a JSON object');
     }
     const { scheduleType, ...rest } = body as { scheduleType?: string; [key: string]: unknown };
 
     if (scheduleType === 'branch') {
       const input = updateBranchScheduleSchema.parse(rest);
       const existing = await db.orm.public.BranchSchedule.first({ id });
-      if (!existing) throw notFound('Jadwal cabang');
+      if (!existing) throw notFound('Branch schedule');
       const updated = await db.orm.public.BranchSchedule.where({ id }).update(input);
-      if (!updated) throw notFound('Jadwal cabang');
+      if (!updated) throw notFound('Branch schedule');
       return ok(updated);
     }
 
     if (scheduleType === 'barber') {
       const input = updateBarberScheduleSchema.parse(rest);
       const existing = await db.orm.public.BarberSchedule.first({ id });
-      if (!existing) throw notFound('Jadwal capster');
+      if (!existing) throw notFound('Barber schedule');
       const updated = await db.orm.public.BarberSchedule.where({ id }).update(input);
-      if (!updated) throw notFound('Jadwal capster');
+      if (!updated) throw notFound('Barber schedule');
       return ok(updated);
     }
 
-    throw validationError('scheduleType harus "branch" atau "barber"');
+    throw validationError('scheduleType must be "branch" or "barber"');
   } catch (error) {
     return handleError(error);
   }
@@ -62,24 +62,24 @@ export async function DELETE(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID jadwal');
+    const id = parseUuid(rawId, 'schedule ID');
     const type = request.nextUrl.searchParams.get('type');
 
     if (type === 'branch') {
       const existing = await db.orm.public.BranchSchedule.first({ id });
-      if (!existing) throw notFound('Jadwal cabang');
+      if (!existing) throw notFound('Branch schedule');
       await db.orm.public.BranchSchedule.where({ id }).delete();
       return noContent();
     }
 
     if (type === 'barber') {
       const existing = await db.orm.public.BarberSchedule.first({ id });
-      if (!existing) throw notFound('Jadwal capster');
+      if (!existing) throw notFound('Barber schedule');
       await db.orm.public.BarberSchedule.where({ id }).delete();
       return noContent();
     }
 
-    throw validationError('Query param "type" harus "branch" atau "barber"');
+    throw validationError('Query param "type" must be "branch" or "barber"');
   } catch (error) {
     return handleError(error);
   }

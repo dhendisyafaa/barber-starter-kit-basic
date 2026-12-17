@@ -6,7 +6,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Admin Operations Console",
-  description: "HQ Operations Dashboard untuk manajemen booking, verifikasi pembayaran soft-lock, jadwal capster, dan ringkasan transaksi.",
+  description: "Operations dashboard for managing bookings, soft-lock payment verification, barber schedules, and transaction summaries.",
   alternates: {
     canonical: "/admin",
   },

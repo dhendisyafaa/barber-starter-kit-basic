@@ -9,8 +9,6 @@ export const size = {
 };
 export const contentType = "image/png";
 
-const checkerBlocks = Array.from({ length: 30 }, (_, index) => index);
-
 export default async function Image() {
   await connection();
   const settings = await getSiteSettings();
@@ -24,8 +22,8 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#12100e",
+          color: "#f4efe6",
           padding: "64px 72px 56px",
           position: "relative",
         }}
@@ -36,21 +34,10 @@ export default async function Image() {
             top: 0,
             left: 0,
             right: 0,
-            height: 20,
-            display: "flex",
+            height: 8,
+            background: settings.primaryColor,
           }}
-        >
-          {checkerBlocks.map((block) => (
-            <div
-              key={block}
-              style={{
-                flex: 1,
-                height: "100%",
-                background: block % 2 === 0 ? settings.primaryColor : "#fafafa",
-              }}
-            />
-          ))}
-        </div>
+        />
 
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <div
@@ -60,10 +47,10 @@ export default async function Image() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              border: `3px solid ${settings.primaryColor}`,
-              background: "#1a1a1d",
+              border: `1px solid ${settings.primaryColor}`,
+              background: "#1a1714",
               fontSize: 36,
-              fontWeight: 800,
+              fontWeight: 600,
               color: settings.primaryColor,
             }}
           >
@@ -72,9 +59,9 @@ export default async function Image() {
           <div
             style={{
               display: "flex",
-              fontSize: 22,
-              fontWeight: 700,
-              letterSpacing: 4,
+              fontSize: 20,
+              fontWeight: 600,
+              letterSpacing: 5,
               color: settings.primaryColor,
             }}
           >
@@ -82,16 +69,16 @@ export default async function Image() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div
             style={{
               display: "flex",
               maxWidth: 1000,
               wordBreak: "break-word",
-              fontSize: 64,
-              fontWeight: 800,
-              letterSpacing: -2,
-              lineHeight: 1,
+              fontSize: 76,
+              fontWeight: 500,
+              letterSpacing: -1,
+              lineHeight: 1.02,
             }}
           >
             {settings.businessName.toUpperCase()}
@@ -101,10 +88,10 @@ export default async function Image() {
               display: "flex",
               maxWidth: 1000,
               wordBreak: "break-word",
-              fontSize: 36,
-              fontWeight: 700,
+              fontSize: 30,
+              fontWeight: 500,
               letterSpacing: 1,
-              color: "#fafafa",
+              color: "#b8ada0",
             }}
           >
             {settings.tagline.toUpperCase()}
@@ -116,7 +103,7 @@ export default async function Image() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "2px solid #27272a",
+            borderTop: "1px solid #2e2822",
             paddingTop: 26,
           }}
         >
@@ -126,9 +113,9 @@ export default async function Image() {
               maxWidth: 760,
               overflow: "hidden",
               fontSize: 20,
-              fontWeight: 600,
-              color: "#a1a1aa",
-              letterSpacing: 1,
+              fontWeight: 500,
+              color: "#b8ada0",
+              letterSpacing: 0.5,
             }}
           >
             {settings.description.slice(0, 100)}
@@ -138,38 +125,17 @@ export default async function Image() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: settings.accentColor,
-              color: "#fafafa",
-              fontSize: 22,
+              border: `1px solid ${settings.primaryColor}`,
+              background: settings.primaryColor,
+              color: "#16120e",
+              fontSize: 18,
               fontWeight: 700,
-              letterSpacing: 2,
+              letterSpacing: 3,
               padding: "14px 24px",
             }}
           >
-            BOOKING ONLINE
+            BOOK ONLINE
           </div>
-        </div>
-
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 12,
-            display: "flex",
-          }}
-        >
-          {checkerBlocks.map((block) => (
-            <div
-              key={block}
-              style={{
-                flex: 1,
-                height: "100%",
-                background: block % 2 === 0 ? "#fafafa" : "#ff2a2a",
-              }}
-            />
-          ))}
         </div>
       </div>
     ),

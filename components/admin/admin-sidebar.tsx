@@ -43,7 +43,7 @@ export function AdminSidebar({
       fetchApiData<SiteSettingsData>("/api/public/site-settings"),
     staleTime: 30 * 60 * 1000,
   });
-  const businessName = siteSettingsQuery.data?.businessName ?? "Demo Barbershop";
+  const businessName = siteSettingsQuery.data?.businessName ?? "Dhens Barbershop";
   const logoUrl = siteSettingsQuery.data?.logoUrl ?? "/brand-mark.svg";
 
   useEffect(() => {
@@ -131,160 +131,140 @@ export function AdminSidebar({
     },
   ];
 
+  const renderNavLink = (item: {
+    id: string;
+    label: string;
+    icon: typeof LayoutGrid;
+    href: string;
+  }) => {
+    const isActive = activeTab === item.id;
+    const Icon = item.icon;
+
+    return (
+      <Link
+        key={item.id}
+        href={item.href}
+        onClick={() => setIsOpen(false)}
+        aria-current={isActive ? "page" : undefined}
+        className={`group flex items-center justify-between rounded-[2px] px-3 py-2.5 text-left transition-colors ${
+          isActive
+            ? "bg-primary text-primary-foreground"
+            : "text-subtle-foreground hover:bg-hover hover:text-foreground"
+        }`}
+      >
+        <span className="flex items-center gap-3">
+          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+            {item.label}
+          </span>
+        </span>
+        <ChevronRight
+          className={`h-3.5 w-3.5 ${
+            isActive
+              ? "text-primary-foreground"
+              : "text-subtle group-hover:text-foreground"
+          }`}
+          aria-hidden="true"
+        />
+      </Link>
+    );
+  };
+
   return (
     <>
       <button
         type="button"
-        aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+        aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
         aria-expanded={isOpen}
         aria-controls="admin-navigation"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed left-3 top-3 z-[60] inline-flex h-10 w-10 items-center justify-center border border-subtle bg-background text-foreground shadow-lg lg:hidden"
+        className="fixed left-3 top-3 z-[60] inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-border bg-background text-foreground lg:hidden"
       >
-        {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        {isOpen ? (
+          <X className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        )}
       </button>
       {isOpen && (
         <button
           type="button"
-          aria-label="Tutup menu navigasi"
+          aria-label="Close navigation menu"
           onClick={() => setIsOpen(false)}
           className="fixed inset-0 z-40 bg-black/70 lg:hidden"
         />
       )}
       <aside
         id="admin-navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col justify-between overflow-y-auto border-r border-border bg-card select-none transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] select-none flex-col justify-between overflow-y-auto border-r border-border bg-card transition-transform duration-200 lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex flex-col">
-          {/* Brand Bar */}
-          <div className="flex h-16 items-center justify-between border-b border-border bg-background pl-14 pr-4 lg:px-4">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative h-8 w-8 overflow-hidden border border-border bg-background shrink-0">
+          <div className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background pl-14 pr-4 lg:px-4">
+            <Link href="/" className="group flex items-center gap-3">
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[2px] border border-border bg-card">
                 <Image
                   src={logoUrl}
                   alt={businessName}
                   fill
                   unoptimized
-                  className="object-cover"
+                  className="object-contain p-1"
                   priority
                 />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-heading text-lg uppercase tracking-wider text-foreground font-bold">
+              </span>
+              <span className="flex flex-col leading-tight">
+                <span className="font-heading text-lg font-medium text-foreground">
                   {businessName}
                 </span>
-                <span className="text-[10px] tracking-widest text-muted-foreground uppercase font-semibold">
-                  ADMIN
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-ink">
+                  Admin
                 </span>
-              </div>
+              </span>
             </Link>
             {siteSettingsQuery.error && (
               <p role="alert" className="mt-2 text-[10px] text-destructive">
-                Logo situs gagal dimuat.
+                Failed to load site logo.
               </p>
             )}
           </div>
 
-          {/* System Live Status */}
-          <div className="px-4 py-2 border-b border-border bg-inset flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase text-muted-foreground tracking-wider">
-              ADMIN WORKSPACE
+          <div className="flex items-center justify-between border-b border-border bg-inset px-4 py-2.5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Admin Workspace
             </span>
           </div>
 
-          {/* Section Header */}
-          <div className="px-4 pt-4 pb-2">
-            <span className="text-[10px] uppercase text-subtle tracking-wider font-bold">
-              OPERATIONAL CONSOLE
+          <div className="px-4 pb-2 pt-5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle">
+              Operational Console
             </span>
           </div>
 
-          {/* Navigation Items */}
-          <nav className="flex flex-col px-2 gap-1">
-            {navItems.map((item) => {
-              const isActive = activeTab === item.id;
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`group flex items-center justify-between px-3 py-2.5 transition-all text-left ${
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold border-l-4 border-destructive shadow-[2px_2px_0px_0px_var(--primary)]"
-                      : "text-subtle-foreground hover:bg-hover hover:text-foreground border-l-4 border-transparent"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 shrink-0 text-current" />
-                    <span className="text-xs uppercase tracking-wider font-semibold">
-                      {item.label}
-                    </span>
-                  </div>
-
-                  <ChevronRight
-                    className={`w-3.5 h-3.5 ${
-                      isActive
-                        ? "text-primary-foreground"
-                        : "text-subtle group-hover:text-foreground"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
+          <nav aria-label="Operations navigation" className="flex flex-col gap-1 px-2">
+            {navItems.map(renderNavLink)}
           </nav>
 
-          <div className="px-4 pt-5 pb-2">
-            <span className="text-[10px] uppercase text-subtle tracking-wider font-bold">
-              RESOURCE MANAGEMENT
+          <div className="px-4 pb-2 pt-5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle">
+              Resource Management
             </span>
           </div>
-          <nav className="flex flex-col px-2 gap-1">
-            {resourceItems.map((item) => {
-              const isActive = activeTab === item.id;
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`group flex items-center justify-between px-3 py-2.5 transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold border-l-4 border-destructive shadow-[2px_2px_0px_0px_var(--primary)]"
-                      : "text-subtle-foreground hover:bg-hover hover:text-foreground border-l-4 border-transparent"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 shrink-0 text-current" />
-                    <span className="text-xs uppercase tracking-wider font-semibold">
-                      {item.label}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className={`w-3.5 h-3.5 ${isActive ? "text-primary-foreground" : "text-subtle group-hover:text-foreground"}`}
-                  />
-                </Link>
-              );
-            })}
+          <nav aria-label="Resource navigation" className="flex flex-col gap-1 px-2 pb-4">
+            {resourceItems.map(renderNavLink)}
           </nav>
         </div>
 
-        <div className="p-3 border-t border-border bg-background flex flex-col gap-2">
+        <div className="flex flex-col gap-2 border-t border-border bg-background p-3">
           <ThemeToggle showLabel />
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center justify-between px-1 pt-1">
             <button
               type="button"
               onClick={() => void signOut()}
               disabled={isSigningOut}
-              className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase text-muted-foreground hover:text-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               {isSigningOut ? "Signing out…" : "Sign out"}
             </button>
           </div>

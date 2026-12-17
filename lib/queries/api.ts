@@ -14,17 +14,17 @@ export async function fetchApiData<T>(url: string, init?: RequestInit): Promise<
   try {
     body = await response.json() as { data?: T; error?: { message?: string } };
   } catch {
-    throw new ApiResponseError('Respons server bukan JSON yang valid.', response.status);
+    throw new ApiResponseError('The server response is not valid JSON.', response.status);
   }
 
   if (!response.ok) {
     throw new ApiResponseError(
-      body?.error?.message || `Permintaan gagal (${response.status}).`,
+      body?.error?.message || `Request failed (${response.status}).`,
       response.status,
     );
   }
   if (!body || !Object.hasOwn(body, 'data')) {
-    throw new ApiResponseError('Respons server tidak memiliki data.', response.status);
+    throw new ApiResponseError('The server response contains no data.', response.status);
   }
   return body.data as T;
 }
@@ -38,11 +38,4 @@ export const publicQueryKeys = {
   siteSettings: ['public', 'site-settings'] as const,
   availability: (branchId: string, barberId: string, date: string, duration: number) =>
     ['public', 'availability', { branchId, barberId, date, duration }] as const,
-};
-
-export const customerQueryKeys = {
-  profile: ['customer', 'profile'] as const,
-  bookingProfile: ['customer', 'booking-profile'] as const,
-  bookings: ['customer', 'bookings'] as const,
-  transactions: ['customer', 'transactions'] as const,
 };

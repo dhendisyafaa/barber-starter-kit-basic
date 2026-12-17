@@ -74,7 +74,7 @@ export async function PATCH(request: NextRequest) {
             ...values,
           }),
         );
-    if (!saved) throw notFound("Pengaturan situs");
+    if (!saved) throw notFound("Site settings");
     settingsSaved = true;
 
     if (existing?.logoPath && existing.logoPath !== logoPath) {

@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Navbar } from "@/components/home/navbar";
 import { HeroSection } from "@/components/home/hero-section";
-import { CheckerboardDivider } from "@/components/home/checkerboard-divider";
+import { BookingFeatureSection } from "@/components/home/booking-feature-section";
 import { ServicesSection } from "@/components/home/services-section";
 import { BarbersSection } from "@/components/home/barbers-section";
 import { BranchesSection } from "@/components/home/branches-section";
@@ -20,7 +20,7 @@ export default async function Home() {
   ]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+    <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
       <StructuredData
         data={buildSiteStructuredData({
           branches: data.branches,
@@ -29,16 +29,14 @@ export default async function Home() {
         })}
       />
       <Navbar logoUrl={settings.logoUrl} businessName={settings.businessName} />
-      <main id="main-content" className="flex-1 w-full flex flex-col">
+      <main id="main-content" className="flex w-full flex-1 flex-col pt-[72px]">
         <HeroSection
           branchCount={data.branches.length}
           barberCount={data.barberCount}
-          logoUrl={settings.logoUrl}
-          businessName={settings.businessName}
           tagline={settings.tagline}
           description={settings.description}
         />
-        <CheckerboardDivider variant="crimson" />
+        <BookingFeatureSection />
         <ServicesSection
           services={data.services}
           currency={settings.currency}
@@ -49,7 +47,6 @@ export default async function Home() {
         <FeedbackSection whatsappUrl={settings.whatsappUrl} />
       </main>
 
-      {/* Footer */}
       <Footer settings={settings} />
     </div>
   );

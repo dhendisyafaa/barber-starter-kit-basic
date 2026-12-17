@@ -15,7 +15,7 @@ This starter handles three private-upload categories. All use private Supabase S
 | File signature | Magic-byte check matches the declared allowlisted MIME type |
 | Empty / malformed | Rejected |
 | Rate limit | `10` uploads per minute per client identifier |
-| Access | Same-origin requirement + customer-owner check or guest HMAC token; booking must be `PENDING_PAYMENT` and hold unexpired |
+| Access | Same-origin requirement + guest HMAC token (`X-Booking-Access-Token`); booking must be `PENDING_PAYMENT` and hold unexpired |
 
 The proof route validates `Content-Type: multipart/form-data` with boundary, explicit positive `Content-Length` within the request limit, field `proof` as a `File`, field `paymentOptionId` as a UUID, metadata (size/type/extension) and the file's magic bytes before uploading. The UI mirrors size/type/extension validation and shows server errors without leaking internals.
 
@@ -24,7 +24,7 @@ The proof route validates `Content-Type: multipart/form-data` with boundary, exp
 - Upload object path: `<bookingId>/<uuid>.<ext>` in the private `payment-proofs` bucket (not guessable/public).
 - `getPrivateStorageBucket` in `lib/supabase/private-storage.ts` creates/verifies the bucket as private (`public: false`) with the same `5MB` size limit and allowed MIME list; existing buckets are updated if policy drifted.
 - If the booking/payment DB update fails after upload, the route removes the newly uploaded object and logs only a sanitized error context.
-- Proof objects are never returned as public URLs. Admins obtain a short-lived signed URL (60 seconds) through `GET /api/admin/bookings/[id]/payment-proof` after `requireAdmin`; customers/guests cannot fetch arbitrary objects or signed URLs.
+- Proof objects are never returned as public URLs. Admins obtain a short-lived signed URL (60 seconds) through `GET /api/admin/bookings/[id]/payment-proof` after `requireAdmin`; public visitors cannot fetch arbitrary objects or signed URLs.
 - Access tokens, signing secrets, and signed URLs are not logged; server error logging sanitizes authorization headers, passwords/secrets/tokens/API keys, and connection-string passwords.
 
 ## Barber photos, payment-option images and site logos
@@ -45,7 +45,7 @@ All three use the same private-bucket helper and server-side signed URLs:
 ## Tests and verification
 
 - `tests/payment-proof.test.mjs` — size/extension/MIME metadata, magic-byte signature validation, spoofed MIME/empty/oversized rejection.
-- `tests/security.test.mjs` — admin route authorization, same-origin public mutations, guest-token and customer-ownership predicates, no server-only secrets in client components.
+- `tests/security.test.mjs` — admin route authorization, same-origin public mutations, guest-only booking token/route checks, removed customer auth paths, no server-only secrets in client components.
 - Static/config checks in `npm run test:unit`; live API smoke on local PostgreSQL 15.17 (2026-12-16) verified invalid proof file type returns 400 before Storage and missing/cross-origin guest token returns 403. Live bucket policy/signed-URL expiry/real upload success requires a configured Supabase project (blocked: user's Supabase free-tier quota exhausted).
 - E2E upload validation scenario is defined in `tests/e2e/guest-booking.spec.ts` (requires isolated Supabase + DB + browser; unrun).
 

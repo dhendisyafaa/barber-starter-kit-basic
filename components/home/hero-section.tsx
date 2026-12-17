@@ -1,84 +1,81 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, Calendar } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 export function HeroSection({
   branchCount,
   barberCount,
-  logoUrl,
-  businessName,
   tagline,
   description,
 }: {
   branchCount: number;
   barberCount: number;
-  logoUrl: string;
-  businessName: string;
   tagline: string;
   description: string;
 }) {
   return (
-    <section className="hero-surface relative flex min-h-[680px] items-center overflow-hidden pt-28 sm:min-h-[760px]">
-      <div className="absolute -right-32 top-32 h-80 w-80 rounded-full border border-primary/20 sm:h-[30rem] sm:w-[30rem]" />
-      <div className="absolute -right-20 top-44 h-64 w-64 rounded-full border border-primary/10 sm:h-96 sm:w-96" />
+    <section className="w-full">
+      <div className="relative overflow-hidden bg-[#12100e] text-[#f4efe6]">
+        <Image
+          src="/hero-background.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          priority
+          sizes="100vw"
+          unoptimized
+          className="pointer-events-none object-cover object-center opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12100e]/70 via-[#12100e]/20 to-[#12100e]/80"
+        />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div>
-          <h1 className="max-w-3xl font-heading text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
-            {tagline}
-          </h1>
-          <p className="mt-7 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-            {description}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition hover:bg-primary-hover"
-            >
-              <Calendar className="h-4 w-4" />
-              Book Your Slot
-            </Link>
-            <a
-              href="#pricelist"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-foreground transition hover:border-primary"
-            >
-              <ArrowDown className="h-4 w-4" />
-              Lihat layanan
-            </a>
-          </div>
-        </div>
-
-        <div className="relative mx-auto flex aspect-square w-full max-w-[420px] items-center justify-center rounded-[2.5rem] border border-border bg-card/70 p-10 shadow-[0_24px_70px_-35px_var(--shadow)]">
-          <div className="absolute inset-5 rounded-[2rem] border border-primary/20" />
-          <Image
-            src={logoUrl}
-            alt={businessName}
-            fill
-            sizes="(max-width: 1024px) 90vw, 420px"
-            unoptimized
-            className="relative z-10 object-contain p-20 sm:p-24"
-            priority
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:max-w-2xl">
-          <div className="rounded-2xl border border-border bg-card/80 p-4">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              Cabang
+        <div className="relative mx-auto w-full max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10 lg:pb-24">
+          <div className="flex items-center justify-between gap-4 border-b border-[#f4efe6]/10 pb-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#c9bfb1] sm:pb-5 sm:tracking-[0.2em]">
+            <span className="flex shrink-0 items-center gap-2.5">
+              Barbershop
             </span>
-            <strong className="mt-2 block font-heading text-3xl text-foreground">
-              {branchCount}
-            </strong>
-            <span className="text-xs text-muted-foreground">cabang aktif</span>
-          </div>
-          <div className="rounded-2xl border border-border bg-card/80 p-4">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              Barber
+            <span className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
+              <span>
+                {branchCount} {branchCount === 1 ? "branch" : "branches"}
+              </span>
+              <span aria-hidden="true">/</span>
+              <span>
+                {barberCount} {barberCount === 1 ? "barber" : "barbers"}
+              </span>
             </span>
-            <strong className="mt-2 block font-heading text-3xl text-foreground">
-              {barberCount}
-            </strong>
-            <span className="text-xs text-muted-foreground">barber aktif</span>
+          </div>
+
+          <div className="relative mx-auto flex max-w-5xl flex-col items-center pt-12 text-center sm:pt-16 lg:pt-20">
+            <h1 className="hero-headline hero-rise max-w-5xl break-words font-heading font-medium uppercase text-[#f4efe6] text-balance">
+              {tagline}
+            </h1>
+            <p className="hero-rise hero-rise-1 mt-6 max-w-xl text-pretty text-sm leading-7 text-[#c9bfb1] sm:text-base">
+              {description}
+            </p>
+            <div className="hero-rise hero-rise-2 mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+              <Link
+                href="/booking"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-primary px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 motion-reduce:transform-none"
+              >
+                Book Now
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+              </Link>
+              <a
+                href="#pricelist"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] border border-[#b08d57]/75 px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f4efe6] transition-colors duration-200 hover:border-[#b08d57] hover:bg-[#b08d57]/10 hover:text-[#d6b680]"
+              >
+                <ArrowDown
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+                View services
+              </a>
+            </div>
           </div>
         </div>
       </div>

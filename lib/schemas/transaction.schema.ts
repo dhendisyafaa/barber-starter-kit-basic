@@ -4,13 +4,13 @@ import { normalizeCurrency } from '@/lib/money';
 const currencySchema = z
   .string()
   .refine((value) => normalizeCurrency(value) !== null, {
-    message: 'Mata uang harus berupa kode ISO 4217 yang valid, misalnya IDR atau USD',
+    message: 'Currency must be a valid ISO 4217 code, for example IDR or USD',
   })
   .transform((value) => normalizeCurrency(value)!);
 
 const minorAmountSchema = z
   .number()
-  .int('Nominal harus berupa bilangan bulat satuan minor')
+  .int('Amount must be an integer in minor units')
   .min(0)
   .max(Number.MAX_SAFE_INTEGER);
 
@@ -30,11 +30,11 @@ export const createTransactionSchema = z.object({
         unitPriceMinorSnapshot: minorAmountSchema,
       }),
     )
-    .min(1, 'Minimal satu item transaksi'),
+    .min(1, 'At least one transaction item is required'),
 });
 
 export const updatePaymentSchema = z.object({
-  paymentId: z.string().uuid('paymentId tidak valid'),
+  paymentId: z.string().uuid('Invalid paymentId'),
   status: z.enum(['VERIFIED', 'REJECTED']),
   note: z.string().max(500).optional(),
 });

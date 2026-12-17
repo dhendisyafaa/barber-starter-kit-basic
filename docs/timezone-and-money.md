@@ -35,12 +35,14 @@ When resolving a branch-local date and time to a UTC instant:
 
 The shared helpers live in `lib/timezone.ts` and back availability generation,
 booking creation, the booking UI, admin dashboard/bookings/reports, receipts,
-public structured data, and customer account pages.
+and public structured data.
 
 ## Currency-aware money
 
-- `SiteSetting.currency` stores a validated ISO 4217 code (default `IDR`) and
-  `SiteSetting.locale` stores a validated BCP 47 locale (default `id-ID`).
+- `SiteSetting.currency` stores a validated ISO 4217 code (app/seed default
+  `IDR`) and `SiteSetting.locale` stores a validated BCP 47 locale (app/seed
+  default `en-US`; legacy `id-ID` values remain valid, and the applied
+  migration's database default was `id-ID`).
 - Money columns are currency-neutral and store safe integer **minor units**:
   - `Service.priceMinor`
   - `BookingItem.unitPriceMinorSnapshot`
@@ -68,7 +70,8 @@ Migration `20261216T1227_add_timezone_and_currency`:
   without updating, casting, dropping, or recreating data, so existing
   integer Rupiah values are preserved exactly;
 - adds currency columns defaulting to `IDR`, `SiteSetting.locale` defaulting
-  to `id-ID`, and `Branch.timezone` defaulting to `Asia/Jakarta`.
+  to `id-ID` at the database level (a later app/seed default is `en-US`), and
+  `Branch.timezone` defaulting to `Asia/Jakarta`.
 
 Because `IDR` has zero minor-unit decimals, legacy integer Rupiah amounts are
 already exact IDR minor units; no numeric conversion is required.

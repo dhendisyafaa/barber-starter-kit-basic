@@ -84,7 +84,7 @@ test("demo seed refuses production-looking database names and hosts", () => {
   );
 });
 
-test("demo seed data is fictional, Core-only and does not create credentials", () => {
+test("starter seed data is Core-only and does not create credentials", () => {
   const source = readFileSync(new URL("../scripts/seed-demo.mjs", import.meta.url), "utf8");
   assert.ok(source.includes(DEMO_NOTE_PREFIX));
   assert.ok(source.includes(DEMO_EMAIL_DOMAIN));
@@ -95,5 +95,5 @@ test("demo seed data is fictional, Core-only and does not create credentials", (
   }
   assert.ok(!/createUser\s*\(/.test(source), "seed must not create Auth users");
   assert.ok(!/ADMIN_PASSWORD\s*=/.test(source), "seed must not contain an admin password");
-  assert.match(source, /\.example|example\.com/, "demo contact details must be fictional");
+  assert.match(source, /dhensbarbershop\.test/, "seed contact details must use a reserved domain");
 });

@@ -1,104 +1,102 @@
 import Link from "next/link";
 import {
-  Clock,
-  CheckCircle2,
-  Lock,
   ArrowRight,
-  Smartphone,
+  ArrowUpRight,
   CalendarCheck2,
+  CheckCircle2,
+  Clock,
+  Lock,
+  Store,
 } from "lucide-react";
 
 export function BookingFeatureSection() {
   const steps = [
     {
       step: "01",
-      title: "Pilih Cabang & Capster",
+      title: "Choose a Branch & Barber",
       description:
-        "Pilih cabang aktif, lihat barber yang tersedia, lalu tentukan jadwal sesuai operasional masing-masing.",
-      icon: StoreIcon,
+        "Select an active branch, see available barbers, and pick a time that fits each location's hours.",
+      icon: Store,
     },
     {
       step: "02",
-      title: "Kunci Slot 15 Menit",
+      title: "Lock the Slot for 15 Minutes",
       description:
-        "Pilih tanggal dan jam potong. Begitu kamu klik pesan, slot itu otomatis di-lock selama 15 menit khusus untuk kamu. Tidak akan diserobot orang lain!",
+        "Pick a date and time. As soon as you confirm, that slot is locked for 15 minutes just for you, so no one else can take it.",
       icon: Lock,
       highlight: true,
     },
     {
       step: "03",
-      title: "Upload Bukti & Beres",
+      title: "Upload Proof & You're Set",
       description:
-        "Lakukan transfer manual dan upload bukti bayarnya sebelum 15 menit habis. Admin langsung mengonfirmasi jadwal kamu dan kamu tinggal datang sesuai jamnya.",
+        "Complete the manual transfer and upload your payment proof before the 15 minutes are up. Admin confirms your schedule and you just arrive on time.",
       icon: CalendarCheck2,
     },
   ];
 
-  function StoreIcon(props: React.ComponentProps<"svg">) {
-    return <Smartphone {...props} />;
-  }
-
   return (
-    <section id="booking-info" className="relative w-full overflow-hidden border-t border-border bg-card py-24">
-      {/* Background Subtle Accent */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-border pb-8 lg:flex-row lg:items-end">
+    <section
+      id="booking-info"
+      className="w-full border-t border-border bg-card py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mb-12 flex flex-col justify-between gap-8 border-b border-border pb-8 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-destructive mb-2">
-              <Clock className="w-4 h-4 text-destructive" />
-              SISTEM BOOKING PRESISI
-            </div>
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase text-foreground tracking-tight">
-              BOOKING JADWAL CEPAT & ANTI BENTROK
+            <p className="eyebrow flex items-center gap-2 text-accent-ink">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              Precise Booking System
+            </p>
+            <h2 className="mt-3 max-w-3xl font-heading text-4xl font-medium leading-[1.02] text-foreground sm:text-5xl">
+              Fast booking with no scheduling conflicts
             </h2>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mt-2">
-              Tidak perlu download aplikasi tambahan atau daftar akun yang rumit. Kamu
-              juga bisa memesan sebagai tamu dalam waktu singkat.
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              No extra app to download and no complicated account setup. You can
+              book as a guest in just a few moments.
             </p>
           </div>
 
           <Link
             href="/booking"
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-primary bg-primary px-8 py-4 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-all duration-150 hover:bg-primary-hover lg:self-end"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[2px] bg-primary px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary-hover lg:self-end"
           >
-            <span>MULAI BOOKING SEKARANG</span>
-            <ArrowRight className="w-4 h-4" />
+            Start Booking Now
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* 3 Step Flow Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {steps.map((item, idx) => {
+        <div className="mb-12 grid grid-cols-1 border-t border-border md:grid-cols-3">
+          {steps.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={idx}
-                className={`relative flex flex-col justify-between rounded-3xl border border-border bg-background p-6 transition-colors hover:border-primary ${
-                  item.highlight ? "border-primary/60 ring-1 ring-primary/30" : ""
+                key={item.step}
+                className={`flex flex-col justify-between border-b border-border p-6 md:border-r md:last:border-r-0 ${
+                  item.highlight ? "bg-background" : ""
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="font-heading text-3xl font-extrabold text-primary">
+                  <div className="mb-7 flex items-start justify-between gap-4">
+                    <span className="font-heading text-4xl font-medium leading-none text-accent-ink">
                       {item.step}
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground">
-                      <Icon className="w-5 h-5 text-foreground" />
-                    </div>
+                    <Icon
+                      className="h-5 w-5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </div>
-
-                  <h3 className="font-heading text-xl font-bold uppercase text-foreground mb-2">
+                  <h3 className="mb-3 font-heading text-2xl font-medium leading-tight text-foreground">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     {item.description}
                   </p>
                 </div>
 
                 {item.highlight && (
-                  <div className="mt-6 pt-3 border-t border-border flex items-center gap-2 text-xs text-destructive font-semibold">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Countdown timer aktif saat checkout</span>
+                  <div className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-xs font-semibold text-accent-ink">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Countdown timer active at checkout</span>
                   </div>
                 )}
               </div>
@@ -106,20 +104,23 @@ export function BookingFeatureSection() {
           })}
         </div>
 
-        {/* Reassurance Box */}
-        <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-border bg-background p-6 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-6 h-6 text-primary shrink-0" />
-            <p className="text-xs sm:text-sm text-foreground">
-              <strong>Bisa Guest Booking:</strong> Tanpa harus ribet bikin akun atau password,
-              kamu sudah bisa booking jadwal langsung!
+        <div className="flex flex-col items-start justify-between gap-4 border border-border bg-background p-6 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <CheckCircle2
+              className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink"
+              aria-hidden="true"
+            />
+            <p className="text-sm leading-6 text-foreground">
+              <strong className="font-bold">Guest booking available:</strong> No
+              account or password needed. Book your schedule directly!
             </p>
           </div>
           <Link
             href="/booking"
-            className="text-xs font-bold uppercase tracking-wider text-primary hover:text-foreground underline underline-offset-4 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.16em] text-accent-ink underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-foreground"
           >
-            Buka Form Pemesanan &rarr;
+            Open Booking Form
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>

@@ -8,7 +8,7 @@ const read = (relativePath) =>
 test("root layout exposes a skip link and configurable viewport", () => {
   const layout = read("app/layout.tsx");
   assert.match(layout, /href="#main-content"/);
-  assert.match(layout, /Lewati ke konten utama/);
+  assert.match(layout, /Skip to main content/);
   assert.match(layout, /export async function generateViewport/);
 });
 
@@ -16,15 +16,12 @@ test("primary public and Admin views mark their main landmark", () => {
   const files = [
     "app/page.tsx",
     "app/booking/page.tsx",
-    "app/login/page.tsx",
-    "app/register/page.tsx",
     "app/admin/login/page.tsx",
     "components/home/public-page-frame.tsx",
     "components/admin/admin-dashboard-workbench.tsx",
     "components/admin/admin-resource-workbench.tsx",
     "components/admin/admin-site-settings-workbench.tsx",
     "components/admin/admin-payment-options-workbench.tsx",
-    "components/customer/customer-account-workbench.tsx",
   ];
   for (const file of files) {
     assert.match(read(file), /<main id="main-content"/, `${file} needs main#main-content`);
@@ -63,6 +60,27 @@ test("public navigation exposes no Premium-only destinations", () => {
   }
   assert.match(navbar, /aria-expanded=\{menuOpen\}/);
   assert.match(navbar, /aria-controls="mobile-navigation"/);
+
+  const hero = read("components/home/hero-section.tsx");
+  assert.match(hero, /\{tagline\}/);
+  assert.match(hero, /\{description\}/);
+  assert.match(hero, /href="\/booking"/);
+  assert.match(hero, /href="#pricelist"/);
+  assert.match(hero, /src="\/hero-background\.jpg"/);
+  assert.match(hero, /alt=""/);
+  assert.doesNotMatch(hero, /MASTER THE CUT|GENTLEMEN'S BARBER SHOP/i);
+  assert.doesNotMatch(hero, /hero-wordmark/);
+
+  const footer = read("components/home/footer.tsx");
+  assert.doesNotMatch(footer, /facebookUrl|Facebook/);
+
+  const siteConfig = read("lib/site-config.ts");
+  assert.match(siteConfig, /Dhens Barbershop/);
+  assert.doesNotMatch(siteConfig, /Demo Barbershop|demo\.example/);
+
+  const themeToggle = read("components/theme-toggle.tsx");
+  assert.match(themeToggle, /aria-label="Toggle theme"/);
+  assert.doesNotMatch(themeToggle, /Ganti tema/);
 });
 
 test("E2E specs stay within Basic-only journeys and avoid committed credentials", () => {

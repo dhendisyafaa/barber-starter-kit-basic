@@ -13,15 +13,15 @@ export async function PATCH(
   try {
     await requireAdmin(request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID layanan');
+    const id = parseUuid(rawId, 'service ID');
     const body = await readJson(request);
     const input = updateServiceSchema.parse(body);
 
     const existing = await db.orm.public.Service.first({ id });
-    if (!existing) throw notFound('Layanan');
+    if (!existing) throw notFound('Service');
 
     const updated = await db.orm.public.Service.where({ id }).update(input);
-    if (!updated) throw notFound('Layanan');
+    if (!updated) throw notFound('Service');
     return ok(updated);
   } catch (error) {
     return handleError(error);
@@ -35,10 +35,10 @@ export async function DELETE(
   try {
     await requireAdmin(_request);
     const { id: rawId } = await params;
-    const id = parseUuid(rawId, 'ID layanan');
+    const id = parseUuid(rawId, 'service ID');
 
     const existing = await db.orm.public.Service.first({ id });
-    if (!existing) throw notFound('Layanan');
+    if (!existing) throw notFound('Service');
 
     // Soft delete — archive
     await db.orm.public.Service.where({ id }).update({ isActive: false });

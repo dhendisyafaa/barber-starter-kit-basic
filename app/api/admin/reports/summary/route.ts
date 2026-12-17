@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return handleError(validationError('branchId tidak valid'));
+      return handleError(validationError('Invalid branchId'));
     }
     return handleError(error);
   }

@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 export const createBookingSchema = z.object({
-  branchId: z.string().uuid('branchId tidak valid'),
-  barberId: z.string().uuid('barberId tidak valid'),
+  branchId: z.string().uuid('Invalid branchId'),
+  barberId: z.string().uuid('Invalid barberId'),
   serviceIds: z
     .array(z.string().uuid())
-    .min(1, 'Minimal satu layanan harus dipilih'),
-  startsAt: z.string().datetime({ message: 'Format tanggal/waktu tidak valid (ISO 8601)' }),
+    .min(1, 'Select at least one service'),
+  startsAt: z.string().datetime({ message: 'Invalid date/time format (ISO 8601)' }),
   note: z.string().max(500).optional(),
-  // Guest fields — required if no authenticated customer
+  // Guest fields — required for every public booking
   guestName: z.string().min(1).max(100).optional(),
   guestPhone: z.string().min(5).max(20).optional(),
 }).strict();

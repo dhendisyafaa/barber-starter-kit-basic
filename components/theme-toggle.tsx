@@ -19,10 +19,10 @@ export function ThemeToggle({ showLabel = false, className }: ThemeToggleProps) 
       variant="outline"
       size={showLabel ? "default" : "icon"}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Ganti tema"
-      title="Ganti tema"
+      aria-label="Toggle theme"
+      title="Toggle theme"
       className={cn(
-        "border-border bg-background text-muted-foreground hover:border-primary hover:bg-muted hover:text-foreground",
+        "border-border bg-transparent text-muted-foreground hover:border-primary hover:bg-hover hover:text-foreground",
         showLabel && "w-full justify-start gap-2 px-3 normal-case tracking-normal",
         className,
       )}

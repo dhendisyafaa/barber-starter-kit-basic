@@ -3,8 +3,8 @@ import { z } from 'zod';
 const minuteRange = z
   .number()
   .int()
-  .min(0, 'Menit harus >= 0')
-  .max(1439, 'Menit harus <= 1439');
+  .min(0, 'Minutes must be >= 0')
+  .max(1439, 'Minutes must be <= 1439');
 
 const rawBranchScheduleObject = z.object({
   branchId: z.string().uuid(),
@@ -16,7 +16,7 @@ const rawBranchScheduleObject = z.object({
 export const createBranchScheduleSchema = rawBranchScheduleObject.refine(
   (d) => d.closeMinute > d.openMinute,
   {
-    message: 'closeMinute harus lebih besar dari openMinute',
+    message: 'closeMinute must be greater than openMinute',
     path: ['closeMinute'],
   },
 );
@@ -33,7 +33,7 @@ const rawBarberScheduleObject = z.object({
 export const createBarberScheduleSchema = rawBarberScheduleObject.refine(
   (d) => d.endMinute > d.startMinute,
   {
-    message: 'endMinute harus lebih besar dari startMinute',
+    message: 'endMinute must be greater than startMinute',
     path: ['endMinute'],
   },
 );

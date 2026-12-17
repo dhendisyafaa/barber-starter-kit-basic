@@ -8,9 +8,9 @@ Basic uses a provider-neutral manual payment boundary. **No external payment gat
 
 | Method | Proof required | Destination fields | Baseline behavior |
 | --- | --- | --- | --- |
-| `CASH` | No | None | Customer/guest selects cash at booking time; booking becomes `CONFIRMED` and `holdExpiresAt` is cleared. A `Payment` starts `PENDING`, paid at the branch, and settles to `VERIFIED` when the Admin completes the booking. |
-| `BANK_TRANSFER` | Yes | `bankName`, `accountNumber`, `accountHolder`, optional instructions | Customer/guest uploads payment proof. Booking moves to `AWAITING_CONFIRMATION`; `Payment` is `PROOF_SUBMITTED`. Admin verifies or rejects. |
-| `QRIS` | Yes | Uploaded QR image (private bucket), optional instructions | Same proof flow as bank transfer; the QR image is shown to the customer via a short-lived signed URL returned only by public payment-option APIs. |
+| `CASH` | No | None | Guest selects cash at booking time; booking becomes `CONFIRMED` and `holdExpiresAt` is cleared. A `Payment` starts `PENDING`, paid at the branch, and settles to `VERIFIED` when the Admin completes the booking. |
+| `BANK_TRANSFER` | Yes | `bankName`, `accountNumber`, `accountHolder`, optional instructions | Guest uploads payment proof. Booking moves to `AWAITING_CONFIRMATION`; `Payment` is `PROOF_SUBMITTED`. Admin verifies or rejects. |
+| `QRIS` | Yes | Uploaded QR image (private bucket), optional instructions | Same proof flow as bank transfer; the QR image is shown to the guest via a short-lived signed URL returned only by public payment-option APIs. |
 
 Any number of active `PaymentOption` rows can be created per method. `label` is a configurable display name; inactive options cannot be chosen. Bank transfer and QRIS options must be complete (bank details / image) before use. The UI copy and public API expose the configured options—not a hardcoded "QRIS only" method.
 
@@ -65,8 +65,8 @@ Rules:
 
 - `GET /api/public/payment-options` — active configured options with signed QR URL (when applicable).
 - `POST /api/public/bookings` — creates a `PENDING_PAYMENT` booking.
-- `POST /api/public/bookings/[id]/cash-payment` — body `{ paymentOptionId }`; requires same-origin, rate limit, and customer-owner or guest-token access; confirms cash booking.
-- `POST /api/public/bookings/[id]/payment-proof` — multipart `proof` + `paymentOptionId`; requires same-origin, rate limit, customer-owner or guest-token access, valid unexpired `PENDING_PAYMENT` booking, allowed image type/signature/size, private storage upload and cleanup on failure.
+- `POST /api/public/bookings/[id]/cash-payment` — body `{ paymentOptionId }`; requires same-origin, rate limit, and valid guest-token access; confirms cash booking.
+- `POST /api/public/bookings/[id]/payment-proof` — multipart `proof` + `paymentOptionId`; requires same-origin, rate limit, valid guest-token access, valid unexpired `PENDING_PAYMENT` booking, allowed image type/signature/size, private storage upload and cleanup on failure.
 - `GET /api/admin/bookings/[id]/payment-proof` — Admin-only; returns a 60-second signed URL for the latest proof object.
 - `PATCH /api/admin/bookings/[id]` — Admin-only status transitions with transaction/payment effects; see [booking-lifecycle.md](./booking-lifecycle.md).
 

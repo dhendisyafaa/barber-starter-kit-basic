@@ -10,7 +10,7 @@ A booking's calendar-blocked interval is:
 [startsAt, endsAt + bufferMinutesSnapshot)
 ```
 
-- `startsAt` and `endsAt` remain the customer-visible service interval. The service duration is stored and displayed unchanged.
+- `startsAt` and `endsAt` remain the guest-visible service interval. The service duration is stored and displayed unchanged.
 - The buffer is applied **after** the service (clean-up / turnaround), never before it.
 - `bufferMinutesSnapshot` is persisted on the `Booking` row at creation time from the current `BookingPolicy.bufferMinutes`. Later policy changes do not rewrite existing bookings; each booking is evaluated with its own snapshot.
 - New bookings reserve the current policy buffer, and the slot generator uses that same buffer for the candidate booking.

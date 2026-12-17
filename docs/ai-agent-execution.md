@@ -25,7 +25,7 @@ Productize this repository as the standalone Basic edition. Follow GitHub issues
 - Store timestamps as UTC instants and convert using each branch's IANA timezone.
 - Do not use floating-point arithmetic for money. Use a safe integer/minor-unit or Decimal approach and explicit ISO 4217 currency.
 - Validate booking/payment state transitions on the server and preserve audit history atomically.
-- Enforce Admin/customer/guest authorization on every protected server operation.
+- Enforce Admin and guest authorization on every protected server operation. Customer/member login, registration, and self-service accounts are not part of Basic; keep Admin authentication because it protects the Admin Dashboard/API.
 - Keep Supabase service-role credentials server-only and private uploads private.
 - Keep migrations backward-safe where existing data must be preserved; never run destructive commands on production.
 

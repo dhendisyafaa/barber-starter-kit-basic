@@ -17,21 +17,21 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 
-export const DEMO_EMAIL_DOMAIN = 'demo.example';
-export const DEMO_BRANCH_SLUGS = ['demo-menteng', 'demo-brooklyn'];
+export const DEMO_EMAIL_DOMAIN = 'dhensbarbershop.test';
+export const DEMO_BRANCH_SLUGS = ['dhens-menteng', 'dhens-brooklyn'];
 export const DEMO_SERVICE_NAMES = [
-  'Demo Classic Cut',
-  'Demo Skin Fade',
-  'Demo Beard Trim',
-  'Demo Hair Wash & Styling',
-  'Demo Kids Cut',
-  'Demo Hot Towel Shave',
+  'Classic Cut',
+  'Skin Fade',
+  'Beard Trim',
+  'Hair Wash & Styling',
+  'Kids Cut',
+  'Hot Towel Shave',
 ];
 export const DEMO_PAYMENT_LABELS = {
-  CASH: 'Demo Cash at Branch',
-  BANK_TRANSFER: 'Demo Bank Transfer',
+  CASH: 'Cash at Branch',
+  BANK_TRANSFER: 'Bank Transfer',
 };
-export const DEMO_NOTE_PREFIX = '[demo-seed:v1]';
+export const DEMO_NOTE_PREFIX = '[starter-seed:v1]';
 
 function isLocalHost(hostname) {
   return (
@@ -223,22 +223,22 @@ async function upsertDemo({ db, timezone }, reset) {
 
   if (reset) await deleteOrder();
 
-  // Site settings (neutral demo brand).
+  // Site settings (starter brand).
   const siteSettings = {
-    businessName: 'Demo Barbershop',
-    tagline: 'Fictional demo booking starter',
+    businessName: 'Dhens Barbershop',
+    tagline: 'Cut with intention.',
     description:
-      'Fictional barbershop demo content for Barber Starter Kit Basic. Replace in Admin > Site Settings.',
+      'Classic cuts, clean fades, and hot-towel shaves in a calm, considered space. Book your chair online in a few minutes.',
     currency: 'IDR',
-    locale: 'id-ID',
-    primaryColor: '#d72f3f',
-    accentColor: '#f5b942',
-    contactPhone: '+62 21 0000 0000',
+    locale: 'en-US',
+    primaryColor: '#b08d57',
+    accentColor: '#2a241d',
+    contactPhone: '+62 21 5550 0188',
     contactEmail: `hello@${DEMO_EMAIL_DOMAIN}`,
-    instagramUrl: 'https://example.com/demo/instagram',
-    tiktokUrl: 'https://example.com/demo/tiktok',
-    facebookUrl: 'https://example.com/demo/facebook',
-    whatsappPhone: '+62 812 0000 0000',
+    instagramUrl: 'https://www.instagram.com/dhensbarbershop',
+    tiktokUrl: 'https://www.tiktok.com/@dhensbarbershop',
+    facebookUrl: 'https://www.facebook.com/dhensbarbershop',
+    whatsappPhone: '+62 811 5500 188',
   };
   const existingSettings = await db.orm.public.SiteSetting.first({ id: 'default' });
   if (existingSettings) {
@@ -268,7 +268,7 @@ async function upsertDemo({ db, timezone }, reset) {
     {
       method: 'CASH',
       label: DEMO_PAYMENT_LABELS.CASH,
-      instructions: 'Fictional demo: pay cash at the branch.',
+      instructions: 'Pay in cash at the branch when your service is done.',
       isActive: true,
       sortOrder: 0,
     },
@@ -279,10 +279,10 @@ async function upsertDemo({ db, timezone }, reset) {
     {
       method: 'BANK_TRANSFER',
       label: DEMO_PAYMENT_LABELS.BANK_TRANSFER,
-      bankName: 'Demo Bank',
+      bankName: 'Bank Central',
       accountNumber: '000-000-0000',
-      accountHolder: 'Demo Barbershop',
-      instructions: 'Fictional demo bank account. Upload payment proof after transfer.',
+      accountHolder: 'Dhens Barbershop',
+      instructions: 'Transfer to the account shown, then upload your payment proof.',
       isActive: true,
       sortOrder: 1,
     },
@@ -290,21 +290,21 @@ async function upsertDemo({ db, timezone }, reset) {
 
   const services = [];
   const serviceDefs = [
-    ['Demo Classic Cut', 75000, 30],
-    ['Demo Skin Fade', 95000, 45],
-    ['Demo Beard Trim', 45000, 20],
-    ['Demo Hair Wash & Styling', 65000, 30],
-    ['Demo Kids Cut', 55000, 25],
-    ['Demo Hot Towel Shave', 85000, 30],
+    ['Classic Cut', 75000, 30, 'A precise scissor cut, finished with a hot towel and styling.'],
+    ['Skin Fade', 95000, 45, 'A clean gradient fade with sharp edges and a soft finish.'],
+    ['Beard Trim', 45000, 20, 'Shape, line, and condition for a beard that sits right.'],
+    ['Hair Wash & Styling', 65000, 30, 'A scalp cleanse and blow-dry finish for the day ahead.'],
+    ['Kids Cut', 55000, 25, 'A patient, tidy cut for younger clients.'],
+    ['Hot Towel Shave', 85000, 30, 'A traditional straight-razor shave with warm towels and balm.'],
   ];
-  for (const [index, [name, priceMinor, durationMinutes]] of serviceDefs.entries()) {
+  for (const [index, [name, priceMinor, durationMinutes, description]] of serviceDefs.entries()) {
     services.push(
       await findOrCreate(
         db.orm.public.Service,
         { name },
         {
           name,
-          description: `Fictional demo service: ${name}`,
+          description,
           priceMinor,
           durationMinutes,
           isActive: true,
@@ -317,22 +317,22 @@ async function upsertDemo({ db, timezone }, reset) {
   const branches = [];
   const branchDefs = [
     {
-      name: 'Demo Branch Menteng',
+      name: 'Dhens Barbershop Menteng',
       slug: DEMO_BRANCH_SLUGS[0],
-      address: 'Jl. Demo Contoh No. 1 (fictional)',
+      address: '27 Menteng Boulevard',
       city: 'Jakarta',
-      phone: '+62 21 0000 0001',
+      phone: '+62 21 5550 0188',
       timezone: 'Asia/Jakarta',
-      mapsUrl: 'https://example.com/demo/maps/menteng',
+      mapsUrl: 'https://maps.google.com/?q=Dhens+Barbershop+Menteng',
     },
     {
-      name: 'Demo Branch Brooklyn',
+      name: 'Dhens Barbershop Brooklyn',
       slug: DEMO_BRANCH_SLUGS[1],
-      address: '100 Demo Street (fictional)',
+      address: '88 Marlow Street',
       city: 'Brooklyn',
-      phone: '+1 555 010 0002',
+      phone: '+1 555 010 0188',
       timezone: 'America/New_York',
-      mapsUrl: 'https://example.com/demo/maps/brooklyn',
+      mapsUrl: 'https://maps.google.com/?q=Dhens+Barbershop+Brooklyn',
     },
   ];
   for (const def of branchDefs) {
@@ -361,10 +361,10 @@ async function upsertDemo({ db, timezone }, reset) {
 
   const barbers = [];
   const barberDefs = [
-    [0, 'Demo Barber Alex', 'Fictional demo barber in Menteng.'],
-    [0, 'Demo Barber Bima', 'Fictional demo barber in Menteng.'],
-    [1, 'Demo Barber Casey', 'Fictional demo barber in Brooklyn.'],
-    [1, 'Demo Barber Drew', 'Fictional demo barber in Brooklyn.'],
+    [0, 'Alex Rivera', 'Senior barber at the Menteng chair. Classic cuts and sharp fades.'],
+    [0, 'Bima Pratama', 'Menteng barber focused on textured cuts and beard work.'],
+    [1, 'Casey Monroe', 'Brooklyn barber known for skin fades and clean line-ups.'],
+    [1, 'Drew Santos', 'Brooklyn chair for classic cuts and hot-towel shaves.'],
   ];
   for (const [branchIndex, name, bio] of barberDefs) {
     const branch = branches[branchIndex];
@@ -397,14 +397,14 @@ async function upsertDemo({ db, timezone }, reset) {
     }
   }
 
-  // Fictional customers without Supabase Auth accounts (login requires Google).
+  // Starter customers without Supabase Auth accounts.
   const customers = [];
   for (const [index, name] of [
-    'Demo Customer One',
-    'Demo Customer Two',
-    'Demo Customer Three',
+    'Ari Wibowo',
+    'Sofia Lindqvist',
+    'Maya Chen',
   ].entries()) {
-    const email = `demo.customer${index + 1}@${DEMO_EMAIL_DOMAIN}`;
+    const email = `customer${index + 1}@${DEMO_EMAIL_DOMAIN}`;
     customers.push(
       await findOrCreate(
         db.orm.public.Customer,
@@ -452,7 +452,7 @@ async function upsertDemo({ db, timezone }, reset) {
     {
       key: 'pending-brooklyn',
       customerId: null,
-      guestName: 'Demo Guest',
+      guestName: 'Rafi Pratama',
       guestPhone: '+1 555 010 0199',
       branch: branches[1],
       barber: barbers[2],
@@ -501,7 +501,7 @@ async function upsertDemo({ db, timezone }, reset) {
         events.create({
           fromStatus: null,
           toStatus: isPending ? 'PENDING_PAYMENT' : 'CONFIRMED',
-          note: 'Seed demo',
+          note: 'Initial seed',
         }),
     });
 
@@ -530,25 +530,25 @@ async function upsertDemo({ db, timezone }, reset) {
         methodLabelSnapshot: def.paymentOption.label,
         destinationSnapshot:
           def.paymentMethod === 'CASH'
-            ? 'Tunai di cabang saat layanan selesai'
-            : 'Demo Bank - 000-000-0000 a.n. Demo Barbershop',
+            ? 'Cash at the branch when the service is completed'
+            : 'Bank Central - 000-000-0000, Account holder: Dhens Barbershop',
         status: def.paymentStatus,
         amountMinor: def.service.priceMinor,
         currency: 'IDR',
         verifiedAt: def.paymentStatus === 'VERIFIED' ? new Date() : null,
-        reference: `DEMO-${def.key.toUpperCase()}`,
+        reference: `DHENS-${def.key.toUpperCase()}`,
         statusEvents: (events) =>
           events.create({
             fromStatus: def.paymentStatus === 'VERIFIED' ? 'PENDING' : null,
             toStatus: def.paymentStatus,
-            note: 'Seed demo',
+            note: 'Initial seed',
           }),
       });
       await db.orm.public.BookingStatusEvent.create({
         bookingId: booking.id,
         fromStatus: 'CONFIRMED',
         toStatus: def.status,
-        note: 'Seed demo',
+        note: 'Initial seed',
       });
       void payment;
     }
@@ -571,7 +571,7 @@ async function main() {
     try {
       const summary = await upsertDemo(runtime, reset);
       console.log(
-        `${reset ? 'Reset and seeded' : 'Seeded'} fictional Basic demo data:`,
+        `${reset ? 'Reset and seeded' : 'Seeded'} starter data:`,
         JSON.stringify(summary),
       );
       console.log(
