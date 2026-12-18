@@ -130,6 +130,6 @@ See `docs/customization.md` and `docs/configuration.md`.
 
 ## License
 
-This starter kit is proprietary software licensed under the terms in [LICENSE](LICENSE). Evaluation copies are for local, non-production evaluation only. Commercial use, modification, deployment or distribution requires a purchased commercial license. Third-party dependencies and assets remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+This starter kit is proprietary software licensed under the terms in [LICENSE](LICENSE). Evaluation copies are for local, non-production evaluation only. A purchased commercial license covers personal projects and client website deployments within the project count stated in your purchase agreement, including client use of the finished website. Reselling or redistributing the starter kit source is not permitted. Third-party dependencies and assets remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Support and update terms are defined by your purchase agreement.

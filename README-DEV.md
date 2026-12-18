@@ -98,7 +98,7 @@ Read [AGENTS.md](AGENTS.md) before changing framework APIs; this repository uses
 
 ## Owner decisions still open
 
-- **Product license:** proprietary commercial license drafted in `LICENSE`; legal review and final terms are still recommended.
+- **Product license:** proprietary commercial license drafted in `LICENSE`; allows personal projects and client deployments within the purchased project count, and prohibits reselling the starter kit source. Legal review and final terms are still recommended.
 - **Pricing and support policy:** TBD — no pricing claims are made in the repository.
 - **Final brand:** Dhens Barbershop starter brand is in place; the buyer may replace it. Fonts (Bodoni Moda/Manrope) are loaded from Google Fonts under SIL OFL 1.1 (see [docs/licensing.md](docs/licensing.md)).
 

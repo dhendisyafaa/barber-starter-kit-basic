@@ -4,7 +4,7 @@
 
 ## Repository-owned / original material
 
-The following were created for Basic (neutral demo identity) and are original to this repository, subject to the owner's product-license decision above:
+The following were created for Basic and are original to this repository, subject to the proprietary license above:
 
 - Application source code (`app/`, `components/`, `lib/`, `scripts/`, `tests/`, configuration files).
 - Dhens Barbershop starter brand mark: `public/brand-mark.svg`.

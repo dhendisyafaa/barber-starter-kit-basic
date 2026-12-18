@@ -1,4 +1,4 @@
-Copyright (c) 2026 Dhens Barbershop. All rights reserved.
+Copyright (c) 2026 Dhendi Syafa. All rights reserved.
 
 PROPRIETARY COMMERCIAL LICENSE
 
@@ -17,27 +17,50 @@ when the buyer purchases a commercial license.
 
 2. COMMERCIAL USE
 
-Commercial use, modification, deployment or distribution requires a paid
-commercial license from the copyright holder. A purchased license grants the
-buyer a non-exclusive, non-transferable right to use the Software for the
-buyer's own projects, subject to the terms in the purchase agreement. The buyer
-may modify the Software for its own use, but may not resell, sublicense,
-publish or redistribute the Software or any derivative as a starter kit,
-template or competing product without written permission.
+A paid commercial license grants the buyer a non-exclusive, non-transferable
+right (except for the limited client handover in section 3) to:
 
-3. NO REDISTRIBUTION
+(a) use the Software for the buyer's own personal or internal business
+    projects;
+(b) modify the Software;
+(c) deploy the Software as a website for the buyer's clients;
+(d) grant an end client the right to use the finished website deployed for
+    that client.
 
-Except as expressly allowed in a written license, you may not copy, publish,
-share, sublicense, sell or otherwise make the Software available to any third
-party.
+The number of client projects covered by a license is the number stated in
+the purchase agreement. If no number is stated, one (1) project is covered.
+No unlimited or multi-project use is granted unless it is expressly stated in
+the purchase agreement.
 
-4. THIRD-PARTY COMPONENTS
+3. CLIENT DELIVERABLES
+
+When the buyer delivers a project to a client, the buyer may:
+
+(a) deploy the finished website for the client;
+(b) grant the client a perpetual, non-exclusive right to use that website;
+(c) if the client needs the customized source code to operate or maintain
+    that website, provide that customized project source to the client under
+    a written agreement that prohibits the client from reusing, reselling,
+    sublicensing or redistributing it as a starter kit, template or competing
+    product.
+
+This limited handover does not transfer the buyer's license to the Software
+itself, and the client receives no rights beyond operating and maintaining the
+delivered website.
+
+4. NO REDISTRIBUTION OF THE STARTER KIT
+
+Except as allowed in section 3, you may not sell, resell, sublicense, publish,
+share or distribute the Software or any derivative as a starter kit, template,
+boilerplate or competing product, whether modified or unmodified.
+
+5. THIRD-PARTY COMPONENTS
 
 Third-party dependencies and assets remain under their own licenses. See
 THIRD_PARTY_NOTICES.md. Those licenses may grant you additional rights;
 nothing in this license limits them.
 
-5. NO WARRANTY
+6. NO WARRANTY
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -46,7 +69,7 @@ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-6. CONTACT
+7. CONTACT
 
 For commercial licensing, support or permissions, contact the seller through
 the channel used for your purchase or evaluation.
